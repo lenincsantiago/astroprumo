@@ -1,0 +1,103 @@
+// Dados das fases (só configuração, sem lógica). Unidades: metros, kg, m/s², radianos.
+// Ângulos: θ = 0 no topo da Lua, cresce no sentido horário (o mesmo sentido da órbita).
+// start: alt = altura do módulo sobre o raio da Lua; orbit = começa em órbita circular.
+// corpo: mundo da fase (js/bodies.js; padrão lua). modulo: troca o módulo (js/physics.js). ventoMs: vento do ar (corpos com atmosfera).
+// objetivo e modificadores: veja js/missions.js (omitidos = pista, sem modificadores).
+// wind.amp: aceleração lateral máxima aproximada (m/s²); freq: Hz das rajadas.
+const LIMITES = { vy: 2, vx: 1, tiltDeg: 10 };
+
+export const LEVELS = [
+  {
+    id: 1, nome: 'Mar da Tranquilidade',
+    fuel: 600, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
+    terrain: { seed: 11, amp: 3, craters: [{ angle: -0.1, r: 40, depth: 4 }, { angle: 0.085, r: 50, depth: 6 }] },
+    platform: { angle: 0, halfWidth: 14 },
+    start: { angle: 0, alt: 90 }, // aula: começa em cima da pista, só precisa frear
+  },
+  {
+    id: 2, nome: 'Planície Rochosa',
+    fuel: 560, wind: { amp: 0.05, freq: 0.08 }, limits: LIMITES,
+    terrain: { seed: 23, amp: 7, craters: [{ angle: 2.17, r: 45, depth: 8 }, { angle: 2.01, r: 35, depth: 6 }] },
+    platform: { angle: 2.1, halfWidth: 10 },
+    start: { angle: 0, alt: 250, orbit: true },
+    objetivo: { tipo: 'descarga', segundos: 3 }, // reabastecimento da base
+  },
+  {
+    id: 3, nome: 'Montes Altos',
+    fuel: 520, wind: { amp: 0.12, freq: 0.07 }, limits: LIMITES,
+    terrain: { seed: 37, amp: 16, craters: [{ angle: -2.67, r: 50, depth: 10 }, { angle: -2.48, r: 40, depth: 9 }] },
+    platform: { angle: -2.6, halfWidth: 50 }, // aqui é o campo plano em volta do farol (não há pista)
+    start: { angle: 2.083, alt: 250, orbit: true }, // o farol (θ = −2,6) fica 3,2 km à frente, no sentido da órbita: a seta do painel aponta → e ele surge no horizonte
+    objetivo: { tipo: 'farol', raio: 50 }, modificadores: ['noite'], // resgate noturno
+  },
+  {
+    id: 4, nome: 'Tempestade Solar',
+    fuel: 480, wind: { amp: 0.3, freq: 0.09 }, limits: LIMITES,
+    terrain: { seed: 41, amp: 12, craters: [{ angle: 3.07, r: 45, depth: 8 }, { angle: 2.9, r: 55, depth: 12 }] },
+    platform: { angle: 3.0, halfWidth: 7 },
+    start: { angle: 0, alt: 250, orbit: true },
+    modificadores: ['motor_falho'], // empuxo a ~60%, oscilando
+  },
+  {
+    id: 5, nome: 'Cratera Tycho',
+    fuel: 440, wind: { amp: 0.34, freq: 0.12 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
+    terrain: { seed: 59, amp: 10, craters: [{ angle: 3.1, r: 70, depth: 22 }, { angle: 3.0, r: 40, depth: 8 }] },
+    platform: { angle: 3.1, halfWidth: 6 }, // perto da emenda (θ = ±π): a volta da Lua não pode ter costura
+    start: { angle: -1.0, alt: 250, orbit: true },
+    objetivo: { tipo: 'descarga', segundos: 3 }, // instrumentos científicos no piso da cratera
+  },
+  {
+    id: 6, nome: 'Cratera Jezero', corpo: 'marte',
+    // Marte: g = 3,71 m/s², ar fino (0,020 kg/m³) com arrasto real e vento de poeira (rajadas de até 12 m/s).
+    fuel: 550, wind: { amp: 0, freq: 0.1 }, ventoMs: { amp: 12, freq: 0.05 }, limits: LIMITES,
+    terrain: { seed: 71, amp: 9, craters: [{ angle: 2.48, r: 45, depth: 8 }, { angle: 2.3, r: 35, depth: 6 }] },
+    platform: { angle: 2.4, halfWidth: 9 },
+    start: { angle: 0, alt: 250, orbit: true },
+    objetivo: { tipo: 'descarga', segundos: 3 }, // sensor sísmico
+  },
+  {
+    id: 7, nome: 'Conamara Chaos', corpo: 'europa',
+    // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
+    fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
+    terrain: { seed: 83, amp: 5, craters: [{ angle: -2.12, r: 40, depth: 5 }, { angle: -2.34, r: 50, depth: 7 }] },
+    platform: { angle: -2.2, halfWidth: 5 },
+    start: { angle: 0, alt: 250, orbit: true },
+  },
+  {
+    id: 8, nome: 'Local Nightingale', corpo: 'bennu',
+    // Bennu: tamanho e gravidade reais (raio 245 m, g = 6e-5 m/s²). Propulsores de controle fino (30 N): toque e arremetida.
+    fuel: 60, wind: { amp: 0, freq: 0.1 }, limits: { vy: 0.2, vx: 0.2, tiltDeg: 10 },
+    modulo: { dryMass: 1500, maxThrust: 30, maxFuelFlow: 0.0139 },
+    terrain: { seed: 97, amp: 6, craters: [{ angle: 0.8, r: 12, depth: 3 }] },
+    platform: { angle: 0.3, halfWidth: 8 },
+    start: { angle: 0.22, alt: 60, vr: -0.3, vt: 0.08 }, // já descendo a 0,3 m/s (cair do repouso levaria 27 min)
+    objetivo: { tipo: 'amostra', segundos: 5 },
+  },
+  {
+    id: 9, nome: 'Encontro orbital', // lua
+    // Estação em órbita circular lunar (js/docking.js). O módulo está na MESMA órbita, ~15 m atrás da porta e já com o
+    // nariz apontado para ela: a aproximação é só com o RCS. A força de Coriolis da órbita empurra o módulo para o lado;
+    // o assistente (docking.js) corrige isso sozinho e freia até uma velocidade segura quando o jogador solta I/K.
+    fuel: 260, rcsFuel: 20, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
+    terrain: { seed: 101, amp: 4, craters: [{ angle: 3.15, r: 40, depth: 4 }] },
+    platform: { angle: 3.05, halfWidth: 8 }, // não usada (sem pouso), mas o terreno exige
+    start: { angle: 0, alt: 250, orbit: true, nariz: Math.PI / 2 },
+    alvo: {
+      tipo: 'estacao', angle0: 0.0103, alt: 250, rs: 6, // 0,0103 rad × 2250 m ≈ 23 m entre os centros (porta a ~15 m)
+      captura: 0.6, limites: { axial: 0.20, lateral: 0.10, desvio: 0.6, alinhamentoDeg: 10, giroDegS: 1 }, assistente: true,
+    },
+    objetivo: { tipo: 'acoplagem', segundos: 3 },
+  },
+  {
+    id: 10, nome: 'Depósito em órbita profunda', corpo: 'espaco',
+    // Espaço profundo: sem planeta, gravidade ou atmosfera. Depósito de combustível girando a 0,5°/s; a origem é o depósito.
+    fuel: 40, rcsFuel: 16, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
+    terrain: { seed: 1, amp: 0, craters: [] },
+    platform: { angle: 0, halfWidth: 8 }, // não usada
+    // Começa ~25 m à frente da porta, 2 m fora do eixo, com o nariz nela e girando junto com o depósito (velocidade
+    // = giro × distância): na linha de aproximação verde. O assistente (docking.js) segura o lado e a velocidade.
+    start: { x: 18.00, y: 29.85, vx: 0.2605, vy: -0.1571, angle: -2.5416 },
+    alvo: { tipo: 'deposito', ang0: 0.6, giroGrausS: 0.5, rs: 7.5, distMax: 800, assistente: true }, // porta na ponta do tanque (cúpula até 6,5 m)
+    objetivo: { tipo: 'acoplagem', segundos: 3 },
+  },
+];

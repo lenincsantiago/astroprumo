@@ -1,0 +1,17 @@
+{
+  "name": "Astroprumo",
+  "short_name": "Astroprumo",
+  "description": "Pilote um módulo espacial em 10 missões: pouse na Lua, em Marte, em Europa e num asteroide, e acople numa estação.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    { "src": "assets/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icone.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

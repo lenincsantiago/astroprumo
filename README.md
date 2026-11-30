@@ -1,0 +1,69 @@
+# Astroprumo
+
+Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular. Você pilota um módulo em **10 missões com física real**: pousa na Lua, em Marte, em Europa e num asteroide, e se encontra e acopla com uma estação e um depósito de combustível em movimento.
+
+**Jogue aqui:** https://lenincsantiago.github.io/astroprumo/ (também em https://alert-ivory-pony-34.hostingersite.com/)
+
+![O módulo chegando à pista da Base Prumo, na Lua](imagens/01-lua-base.jpg)
+
+<table>
+  <tr>
+    <td><img src="imagens/02-marte-jezero.jpg" alt="Pouso em Marte, na cratera Jezero"><br><sub>Marte: gravidade de 3,71 m/s² e ar com arrasto</sub></td>
+    <td><img src="imagens/03-europa-jupiter.jpg" alt="Órbita sobre o gelo de Europa, com Júpiter no céu"><br><sub>Europa: gelo e Júpiter no céu</sub></td>
+  </tr>
+  <tr>
+    <td><img src="imagens/04-acoplagem-estacao.jpg" alt="Aproximação da porta da Estação Prumo, em órbita da Lua"><br><sub>Acoplagem com a estação em órbita da Lua</sub></td>
+    <td><img src="imagens/05-espaco-deposito.jpg" alt="Aproximação do depósito de combustível em espaço profundo"><br><sub>Depósito girando no espaço profundo</sub></td>
+  </tr>
+</table>
+
+## As missões
+
+| Missão | Mundo | Objetivo |
+| --- | --- | --- |
+| 1 | Lua | Pouso de qualificação sobre a pista da Base Prumo (a aula) |
+| 2 | Lua | Reabastecimento da base, a partir da órbita: a carga é frágil |
+| 3 | Lua | Resgate noturno: achar o farol de um módulo caído |
+| 4 | Lua | Pouso com falha parcial do motor (60% do empuxo, oscilando) |
+| 5 | Lua | Instrumentos científicos no fundo da cratera Tycho |
+| 6 | Marte | Sensor sísmico na cratera Jezero (g = 3,71 m/s²) |
+| 7 | Europa | Pouso de precisão no gelo do Conamara Chaos |
+| 8 | Bennu (asteroide) | Coleta de amostra por toque e arremetida, a menos de 0,1 m/s |
+| 9 | Lua | Encontro e acoplagem com a Estação Prumo, em órbita |
+| 10 | Espaço profundo | Acoplagem num depósito de combustível que gira |
+
+Todas as missões ficam liberadas desde o começo.
+
+## Física real
+
+- Gravidade de Newton, `g = GM/r²`, com a **gravidade real** de cada mundo: Lua 1,62, Marte 3,71, Europa 1,31 e Bennu 0,00006 m/s².
+- Órbitas de verdade: acelerar para a frente sobe a órbita e você fica para trás.
+- Arrasto do ar em Marte e vento de poeira.
+- Propulsores de translação (RCS) com tanque próprio e regras de acoplagem baseadas nas reais: aproximação de até 0,10 m/s, lateral de até 0,05 m/s, alinhamento de até 5°.
+- Assistente de acoplagem: segure `I` (no celular, toque no botão **Auto**) e ele leva o módulo pela linha verde até a porta, sem passar da velocidade segura.
+- Lua, Marte e Europa estão em escala reduzida (2 km de raio), porque as velocidades orbitais reais não cabem num jogo. Bennu usa tamanho e gravidade reais.
+
+## Controles
+
+| Entrada | Ação |
+| --- | --- |
+| `←` `→` ou `A` `D` | girar o módulo |
+| `Espaço`, `↑` ou `W` | ligar o motor |
+| `I` `K` `J` `L` | propulsores de translação (RCS): frente, trás, esquerda, direita (nas acoplagens, segure `I`) |
+| `P` ou `Esc` | pausar |
+| `R` | reiniciar a fase |
+| `M` | ligar ou desligar o som |
+| Toque | botões na tela (nas acoplagens, setas do RCS e o botão Auto do assistente) |
+| Controle de jogo | analógico esquerdo gira, gatilho acelera, analógico direito faz o RCS |
+
+## Tecnologia
+
+HTML5, CSS3 e JavaScript puro (módulos ES), com [three.js](https://threejs.org/). Sem framework e sem etapa de build. Sons gerados por código (Web Audio). O progresso fica salvo no navegador.
+
+## Rodar no seu computador
+
+```bash
+python3 -m http.server 8000
+```
+
+Depois abra <http://localhost:8000/> no navegador.

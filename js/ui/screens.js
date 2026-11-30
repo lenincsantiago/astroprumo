@@ -1,0 +1,116 @@
+import { T } from './strings.pt-br.js';
+import { bodyOf } from '../bodies.js';
+import { textoResultado } from './resultado.js';
+
+// Cria um elemento: h('button', {class: 'x', onclick}, 'texto', outroNo)
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...kids.flat().filter((x) => x != null && x !== false));
+  return e;
+}
+
+const FOCUSABLE = 'button:not([disabled]), summary, [href], input, select, [tabindex]:not([tabindex="-1"])';
+
+// Telas (menu, fases, pausa, resultado, fim). Cada uma é um diálogo modal acessível.
+// actions: { play, levels, back, resume, restart, menu, next, retry, playAgain, startLevel(i) }
+export function createScreens(root, actions) {
+  let current = null;
+  let opener = null;
+
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !current) return;
+    const f = [...current.querySelectorAll(FOCUSABLE)];
+    if (!f.length) return;
+    const first = f[0], last = f.at(-1);
+    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  });
+
+  function open(kind, titleText, ...content) {
+    const id = `t-${kind}`;
+    const sec = h('section', { class: `tela tela-${kind}`, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': id },
+      h('h2', { id }, titleText), ...content);
+    root.replaceChildren(sec);
+    root.hidden = false;
+    current = sec;
+    const first = sec.querySelector('button:not([disabled])');
+    opener ??= document.activeElement;
+    first?.focus({ preventScroll: true });
+  }
+
+  const btn = (label, onclick, cls = '') => h('button', { type: 'button', class: `botao ${cls}`.trim(), onclick }, label);
+  const lines = (pairs) => h('dl', { class: 'resumo' }, pairs.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v)))));
+
+  return {
+    hide() {
+      root.hidden = true; root.replaceChildren(); current = null;
+      if (opener && opener.isConnected && opener !== document.body) opener.blur?.();
+      opener = null;
+    },
+    get open() { return !root.hidden; },
+
+    menu() {
+      open('menu', T.titulo,
+        h('p', { class: 'sub' }, T.subtitulo),
+        h('div', { class: 'botoes' }, btn(T.jogar, actions.play, 'principal'), btn(T.selecionarFase, actions.levels)),
+        h('details', { class: 'ajuda' }, h('summary', {}, T.comoJogar),
+          h('dl', { class: 'controles' }, T.controles.map(([k, v]) => h('div', {}, h('dt', {}, h('kbd', {}, k)), h('dd', {}, v)))),
+          h('p', { class: 'dica' }, T.dica),
+          h('p', { class: 'dica' }, T.dicaOrbita)));
+    },
+
+    levels(levels, game) {
+      open('fases', T.selecionarFase,
+        h('ul', { class: 'lista-fases' }, levels.map((lv, i) => {
+          const livre = i < game.unlocked;
+          const best = game.best[lv.id];
+          return h('li', {}, h('button', {
+            type: 'button', class: 'botao fase', disabled: !livre, onclick: () => actions.startLevel(i),
+          }, h('span', { class: 'fase-nome' }, T.fase(lv.id, lv.nome)),
+          h('span', { class: 'fase-info' }, livre ? `${T.melhor}: ${best ?? T.semPontos}` : T.bloqueada)));
+        })),
+        h('div', { class: 'botoes' }, btn(T.voltar, actions.back)));
+    },
+
+    // Briefing da missão: história curta + objetivo. Enter (foco inicial no botão) inicia; Esc volta ao menu (main.js).
+    briefing(missao, level, actions) {
+      open('briefing', `${T.briefing.missao(level.id)} — ${missao.titulo}`,
+        h('p', { class: 'mundo' }, T.briefing.mundo(bodyOf(level).nome, bodyOf(level).g)),
+        h('div', { class: 'briefing-texto' }, missao.linhas.map((l) => h('p', {}, l))),
+        h('p', { class: 'objetivo-caixa' }, h('b', {}, `${T.briefing.objetivo}: `), missao.objetivo),
+        h('div', { class: 'botoes' }, btn(T.briefing.iniciar, actions.begin, 'principal'), btn(T.menuPrincipal, actions.menu)));
+    },
+
+    pause() {
+      open('pausa', T.pausado, h('div', { class: 'botoes' },
+        btn(T.continuar, actions.resume, 'principal'), btn(T.reiniciar, actions.restart), btn(T.menuPrincipal, actions.menu)));
+    },
+
+    result(game) {
+      const r = game.lastResult;
+      const txt = textoResultado(r);
+      const crash = r.outcome === 'crash';
+      open('resultado', txt.titulo,
+        h('p', { class: `sub ${crash ? 'ruim' : 'bom'}` }, txt.texto),
+        crash && r.reasons.length ? h('ul', { class: 'motivos' }, r.reasons.map((m) => h('li', {}, T.motivos[m] ?? m))) : null,
+        lines(crash
+          ? [[T.hud.vidas, T.vidasRestantes(game.lives)]]
+          : [[T.pontosFase, r.score], [T.melhor, game.best[game.levelIndex + 1]], [T.total, game.totalScore]]),
+        h('div', { class: 'botoes' },
+          crash ? btn(T.tentarDeNovo(game.lives), actions.retry, 'principal') : btn(T.proximaFase, actions.next, 'principal'),
+          btn(T.menuPrincipal, actions.menu)));
+    },
+
+    gameover(game) {
+      open('fim', game.won ? T.vitoria : T.fimDeJogo,
+        h('p', { class: `sub ${game.won ? 'bom' : 'ruim'}` }, game.won ? T.vitoriaTexto : T.derrota),
+        lines([[T.pontuacaoFinal, game.totalScore]]),
+        h('div', { class: 'botoes' }, btn(T.jogarNovamente, actions.playAgain, 'principal'), btn(T.menuPrincipal, actions.menu)));
+    },
+  };
+}
