@@ -8,7 +8,7 @@ export function createHud(root) {
   const q = (s) => root.querySelector(s);
   const el = {
     alt: q('#d-alt'), vy: q('#d-vy'), vx: q('#d-vx'), tilt: q('#d-tilt'), base: q('#d-base'),
-    fase: q('#h-fase'), comb: q('#h-comb'), barra: q('.barra-comb'), fill: q('.barra-comb i'),
+    fase: q('#h-fase'), comb: q('#h-comb'), barra: q('.painel-missao .barra-comb'), fill: q('.painel-missao .barra-comb i'),
     pontos: q('#h-pontos'), vidas: q('#h-vidas'), obj: q('#h-obj'),
     painelVoo: root.querySelector('.painel-voo'), acopl: document.getElementById('painel-acoplagem'),
     a: { dist: q('#a-dist'), closing: q('#a-closing'), lat: q('#a-lat'), desvio: q('#a-desvio'), align: q('#a-align'), giro: q('#a-giro') },
