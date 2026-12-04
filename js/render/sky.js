@@ -67,11 +67,17 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   group.add(stars);
 
   const earth = new THREE.Mesh(
-    new THREE.SphereGeometry(160, 48, 24),
+    new THREE.SphereGeometry(130, 48, 24),
     new THREE.MeshStandardMaterial({ map: makeEarthTexture(), roughness: 1, emissive: 0x0a2040, emissiveIntensity: 0.6, fog: false }),
   );
-  earth.position.set(-520, 230, -2200);
-  earth.rotation.set(0.3, 1.2, 0.4);
+  new THREE.TextureLoader().load('assets/terra.jpg', (foto) => { // sem a foto, fica a pintura procedural
+    foto.colorSpace = THREE.SRGBColorSpace;
+    const m = earth.material;
+    m.map = m.emissiveMap = foto;
+    m.emissive.set(0xffffff);
+    m.emissiveIntensity = 0.55; // brilho próprio: a Terra aparece também na missão noturna
+    m.needsUpdate = true;
+  });
   group.add(earth);
 
   const jupiter = new THREE.Mesh(
@@ -88,8 +94,15 @@ export function createSky(tier, corpoNoCeu = 'terra') {
     group,
     update(cameraPosition, dt) {
       group.position.copy(cameraPosition);
-      earth.rotation.y += dt * 0.01;
+      earth.rotateY(dt * 0.001); // eixo polar; lento para a face não mudar na partida
       jupiter.rotation.y += dt * 0.02;
+    },
+    // Posição e face da Terra na fase (js/missions.js orientarTerra); null = fase sem Terra.
+    setTerra(o) {
+      if (!o) return;
+      earth.position.fromArray(o.pos);
+      const eixos = [o.eixoX, o.eixoY, o.eixoZ].map((e) => new THREE.Vector3().fromArray(e));
+      earth.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...eixos));
     },
     // Troca o corpo visível no céu quando a fase muda de mundo.
     setCorpo(corpo) { earth.visible = corpo === 'terra'; jupiter.visible = corpo === 'jupiter'; },

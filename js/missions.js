@@ -25,3 +25,22 @@ export function motorFactor(level, t) {
   if (Math.sin(2 * Math.PI * 0.23 * t) > 0.92) return 0.3;
   return 0.6 * (0.9 + 0.1 * Math.sin(2 * Math.PI * 0.8 * t));
 }
+
+// Terra no céu lunar: posição e orientação para a face level.terra ficar voltada para a câmera.
+// A posição gira junto com o alvo (pista, ou o início nas acoplagens) para ficar no mesmo lugar do céu.
+const TERRA_POS = [-520, -20, -2200]; // baixa: perto do solo a câmera olha para baixo e só vê o horizonte
+const unit = (v) => v.map((c) => c / Math.hypot(...v));
+const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// base ortonormal (frente, norte, lado) a partir de uma direção unitária; o norte puxa para +Y
+const base = (f) => { const n = unit([-f[1] * f[0], 1 - f[1] * f[1], -f[1] * f[2]]); return [f, n, cruz(f, n)]; };
+
+export function orientarTerra(level) {
+  if (!level.terra) return null;
+  const g = Math.PI / 180, { lat, lon } = level.terra;
+  const local = base([Math.cos(lat * g) * Math.cos(lon * g), Math.sin(lat * g), -Math.cos(lat * g) * Math.sin(lon * g)]);
+  const mundo = base(unit(TERRA_POS.map((c) => -c)));
+  const a = level.alvo ? level.start.angle : level.platform.angle;
+  const girar = ([x, y, z]) => [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a), z];
+  const eixo = (i) => girar([0, 1, 2].map((k) => mundo[0][k] * local[0][i] + mundo[1][k] * local[1][i] + mundo[2][k] * local[2][i]));
+  return { pos: girar(TERRA_POS), eixoX: eixo(0), eixoY: eixo(1), eixoZ: eixo(2) };
+}

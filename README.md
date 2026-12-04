@@ -77,3 +77,5 @@ Depois abra <http://localhost:8000/> no navegador.
 Os modelos 3D do módulo lunar, dos habitats e da cúpula da base (`assets/modelos/`) foram gerados com o Tripo, no plano gratuito. Eles estão aqui apenas para demonstração, sem fins comerciais, e não fazem parte de nenhuma licença de código deste projeto. O uso segue os termos do Tripo: https://www.tripo3d.ai/terms
 
 O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos 3D em `assets/modelos/` ficam fora dela.
+
+A imagem da Terra (`assets/terra.jpg`) é da NASA Earth Observatory, *Blue Marble: Next Generation*, reduzida para 2048×1024 e com os oceanos clareados. Fonte: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg

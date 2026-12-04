@@ -3,7 +3,7 @@ import { gravityAt } from '../physics.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
 import { terrainHeightAt, groundRadius, wrapAngle } from '../terrain.js';
 import { localFrame, altitude as altitudeOf } from '../orbit.js';
-import { modificadoresDe } from '../missions.js';
+import { modificadoresDe, orientarTerra } from '../missions.js';
 import { alvoEstado } from '../docking.js';
 import { createEstacao } from './estacao.js';
 import { createDeposito } from './deposito.js';
@@ -90,6 +90,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   }
 
   function setLevel(lv) {
+    sky.setTerra(orientarTerra(lv)); // também ao reiniciar: o giro lento não se acumula
     if (lv !== currentLevel) {
       // Sol mais perto da pista que da partida (45% do caminho): a pista, onde se pousa, fica bem iluminada;
       // o lado oposto da Lua fica escuro.
