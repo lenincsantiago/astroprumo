@@ -77,8 +77,12 @@ export function createBase(raio = 2000) {
   });
 
   // Painéis solares inclinados em duas fileiras: moldura, divisões, mastro com sapata e travessa.
-  for (const z of [-64, -68]) {
-    for (const x of [-21, -7, 7, 21]) {
+  const pn = AJUSTE_BASE.painel;
+  let inicio = group.children.length;
+  // Move as peças criadas desde `inicio` para um grupo próprio, que sai inteiro quando o modelo carrega.
+  const separar = () => new THREE.Group().add(...group.children.slice(inicio));
+  for (const z of pn.zs) {
+    for (const x of pn.xs) {
       const placa = add(new THREE.BoxGeometry(11, 0.16, 3.4), panel, x, 2.4, z, [0.5, 0, 0]);
       const filete = (w, d, px, pz) => {
         const f = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), trim);
@@ -93,8 +97,12 @@ export function createBase(raio = 2000) {
     }
   }
 
+  const reservaPaineis = separar();
+
   // Antena: torre em treliça (três pernas com travessas), prato com alimentador e luz vermelha piscante.
-  const ax = 24, az = -16;
+  const an = AJUSTE_BASE.antena;
+  const ax = an.x, az = an.z;
+  inicio = group.children.length;
   const barra = (a, b, r) => {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
     const m = add(new THREE.CylinderGeometry(r, r, va.distanceTo(vb), 6), trim, ...va.clone().add(vb).multiplyScalar(0.5).toArray());
@@ -110,6 +118,7 @@ export function createBase(raio = 2000) {
   prato.material.side = THREE.DoubleSide;
   barra([ax, 12, az], [ax, 12, az + 2.2], 0.12);
   barra([ax, 12, az], [ax, 12, az + 1.6], 0.2);
+  const reservaAntena = separar();
   const red = add(new THREE.SphereGeometry(0.45, 10, 8), redMat, ax, 18.4, az);
 
   // Balizas azuis nos cantos da área da base (aparecem no bloom e deixam achar a base no escuro).
@@ -119,15 +128,37 @@ export function createBase(raio = 2000) {
   }
 
   // Treliça, molduras e mastros são muitas peças paradas: uma malha por material, para não pesar no celular.
-  group.updateMatrixWorld(true);
-  for (const mat of [trim, panel]) {
-    const pecas = [];
-    group.traverse((o) => { if (o.material === mat) pecas.push(o); });
-    const junta = new THREE.Mesh(mergeGeometries(pecas.map((o) => o.geometry.applyMatrix4(o.matrixWorld))), mat);
-    junta.castShadow = junta.receiveShadow = true;
-    for (const o of pecas) o.removeFromParent();
-    group.add(junta);
+  for (const alvo of [reservaPaineis, reservaAntena, group]) {
+    alvo.updateMatrixWorld(true);
+    for (const mat of [trim, panel]) {
+      const pecas = [];
+      alvo.traverse((o) => { if (o.material === mat) pecas.push(o); });
+      if (!pecas.length) continue;
+      const junta = new THREE.Mesh(mergeGeometries(pecas.map((o) => o.geometry.applyMatrix4(o.matrixWorld))), mat);
+      junta.castShadow = junta.receiveShadow = true;
+      for (const o of pecas) o.removeFromParent();
+      alvo.add(junta);
+    }
   }
+  group.add(reservaPaineis, reservaAntena);
+
+  // Painéis e antena: mesma troca da forma básica pelo modelo externo.
+  const colocar = (modelo, { escala, y, giroY }, x, z) => {
+    modelo.scale.set(...escala);
+    modelo.rotation.y = giroY;
+    modelo.position.set(x, y - (x * x + z * z) / (2 * raio), z);
+    group.add(modelo);
+  };
+  carregar('SM_Painel', (modelo) => {
+    for (const x of pn.xs) for (const z of pn.zs) colocar(modelo.clone(), pn, x, z);
+    group.remove(reservaPaineis);
+  });
+  carregar('SM_Antena', (modelo) => {
+    colocar(modelo, an, an.x, an.z);
+    group.remove(reservaAntena);
+    // luz vermelha na ponta do mastro do modelo, que não fica bem no centro do arquivo
+    red.position.set(an.x - 0.29, 18.2 - (an.x * an.x + an.z * an.z) / (2 * raio), an.z - 0.27);
+  });
 
   group.userData.tick = (t) => { red.visible = Math.sin(t * 4) > -0.3; };
   return group;
