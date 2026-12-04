@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createBase } from './base.js';
 import { createFarol } from './farol.js';
 import { createTycho } from './tycho.js';
+import { createRochasLua } from './rochas-lua.js';
 import { objetivoDe } from '../missions.js';
 import { wrapAngle, FUNDO, plateauMalha, terrainHeightAt, platformY, meshAxis, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
@@ -144,11 +145,33 @@ function pintarDegraus(geo, level) {
 
 // Esfera da Lua. Colunas = ao longo do plano de jogo, começando na pista (a emenda fica no lado oposto da Lua);
 // linhas = latitude, com o centro na base. Posição = (R + h)·direção.
+function eixosDaMalha(level, tier) {
+  const half = Math.PI * raioDe(level);
+  return {
+    us: meshAxis(0, -half, half, 1.5, tier.moonCap.lon, plateauMalha(level)), // metros ao longo da superfície, a partir da pista
+    zs: meshAxis(-30, -half / 2, half / 2, 2.5, tier.moonCap.lat, 60, { from: 700, cap: tier.moonCap.latFar }), // metros em z (latitude)
+  };
+}
+
+// Altura do chão que se VÊ (interpolada nos triângulos da malha): longe da pista ela difere da fórmula,
+// e um objeto posto pela fórmula flutuaria ou afundaria.
+function alturaDesenhada(level, tier) {
+  const { us, zs } = eixosDaMalha(level, tier), R = raioDe(level), cache = new Map();
+  const h = (i, j) => { const k = j * us.length + i; let v = cache.get(k); if (v === undefined) cache.set(k, v = terrainHeightAt(level, level.platform.angle + us[i] / R, zs[j] / R)); return v; };
+  const casa = (eixo, v) => { let a = 0, b = eixo.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (eixo[c] <= v) a = c; else b = c; } return a; };
+  return (u, z) => {
+    const i = casa(us, u), j = casa(zs, z);
+    const fu = (u - us[i]) / (us[i + 1] - us[i]), fz = (z - zs[j]) / (zs[j + 1] - zs[j]);
+    return fu + fz <= 1 // mesma diagonal dos triângulos de buildMoonGeometry
+      ? h(i, j) + (h(i + 1, j) - h(i, j)) * fu + (h(i, j + 1) - h(i, j)) * fz
+      : h(i + 1, j + 1) + (h(i, j + 1) - h(i + 1, j + 1)) * (1 - fu) + (h(i + 1, j) - h(i + 1, j + 1)) * (1 - fz);
+  };
+}
+
 function buildMoonGeometry(level, tier, azulejo) {
   const R = raioDe(level);
   const half = Math.PI * R;
-  const us = meshAxis(0, -half, half, 1.5, tier.moonCap.lon, plateauMalha(level)); // metros ao longo da superfície, a partir da pista
-  const zs = meshAxis(-30, -half / 2, half / 2, 2.5, tier.moonCap.lat, 60, { from: 700, cap: tier.moonCap.latFar }); // metros em z (latitude)
+  const { us, zs } = eixosDaMalha(level, tier);
   const cols = us.length, rows = zs.length;
   const pos = new Float32Array(cols * rows * 3), uv = new Float32Array(cols * rows * 2);
   const py = platformY(level), hw = level.platform.halfWidth, M = 3; // M = folga (m) em volta da pista/base: a malha não pode passar acima da pista
@@ -209,11 +232,18 @@ export function createMoon(level, tier) {
   frame.position.set((R + py) * Math.sin(angle), (R + py) * Math.cos(angle), 0);
   frame.rotation.z = -angle;
   group.add(frame);
+  const ticks = []; // chamados pela cena a cada quadro, com o tempo e o estado do módulo
+  group.userData.tick = (t, estado) => { for (const f of ticks) f(t, estado); };
+  if (lua && !level.platform.semBase) { // a cratera Tycho tem o próprio cenário
+    const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
+    frame.add(rochas);
+    ticks.push(rochas.userData.tick);
+  }
 
   if (objetivoDe(level).tipo === 'farol') { // resgate: sem pista nem base, só o farol e o módulo caído
     const farol = createFarol(R, objetivoDe(level).raio);
     frame.add(farol);
-    group.userData.tick = farol.userData.tick;
+    ticks.push(farol.userData.tick);
     return group;
   }
 
@@ -254,13 +284,13 @@ export function createMoon(level, tier) {
   if (level.platform.semBase) { // cratera Tycho: no lugar da base, rover, destroços e rochas
     const cenario = createTycho(level);
     frame.add(cenario);
-    group.userData.tick = cenario.userData.tick;
+    ticks.push(cenario.userData.tick);
     return group;
   }
   if (corpo.id !== 'lua') return group; // só a Lua tem a base (Marte e Europa: apenas a pista)
   const base = createBase(R);
   frame.add(base);
-  group.userData.tick = base.userData.tick; // a cena chama a cada quadro (luz da antena)
+  ticks.push(base.userData.tick); // luz da antena
   return group;
 }
 

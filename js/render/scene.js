@@ -198,7 +198,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
     // rotate = -1|0|1: a tecla de giro apertada (para os jatos de giro).
     update(state, frameDt, rotate = 0, showTrail = true, simTime = 0) {
       time += frameDt;
-      moon?.userData.tick?.(time);
+      moon?.userData.tick?.(time, state);
       const lv = currentLevel;
       lander.group.position.set(state.x, state.y, 0);
       lander.group.rotation.z = -state.angle; // ângulo positivo = direita (horário)

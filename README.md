@@ -74,7 +74,7 @@ Depois abra <http://localhost:8000/> no navegador.
 
 ## Créditos e licença do modelo 3D
 
-Os modelos 3D do módulo lunar, dos habitats, da cúpula, dos painéis solares e da antena da base, e do rover, dos destroços e das rochas da cratera Tycho (`assets/modelos/`) foram gerados com o Tripo, no plano gratuito. Eles estão aqui apenas para demonstração, sem fins comerciais, e não fazem parte de nenhuma licença de código deste projeto. O uso segue os termos do Tripo: https://www.tripo3d.ai/terms
+Os modelos 3D do módulo lunar, dos habitats, da cúpula, dos painéis solares e da antena da base, do rover e dos destroços da cratera Tycho, e das rochas da Lua (`assets/modelos/`) foram gerados com o Tripo, no plano gratuito. Eles estão aqui apenas para demonstração, sem fins comerciais, e não fazem parte de nenhuma licença de código deste projeto. O uso segue os termos do Tripo: https://www.tripo3d.ai/terms
 
 O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos 3D em `assets/modelos/` ficam fora dela.
 
