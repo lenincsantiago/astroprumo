@@ -80,6 +80,8 @@ O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos
 
 Quatro das rochas são os modelos *Moon Rock 01, 02, 05 e 06*, do Poly Haven (https://polyhaven.com/models/nature), em domínio público (CC0), simplificados e acinzentados: `assets/modelos/SM_RochaC` a `SM_RochaF`.
 
+A marca de pneu do rover na cratera Tycho vem da textura *Moon Track 03*, do Poly Haven (https://polyhaven.com/a/moon_track_03), em domínio público (CC0): `assets/texturas/lua_trilha.jpg`.
+
 O solo da Lua usa a textura *Moon 02*, do Poly Haven (https://polyhaven.com/a/moon_02), em domínio público (CC0): `assets/texturas/`. No jogo a cor é puxada para o cinza.
 
 As manchas claras e escuras vistas de longe vêm do mapa de cor da sonda LRO, no *CGI Moon Kit* do Scientific Visualization Studio, da NASA (https://svs.gsfc.nasa.gov/4720): `assets/texturas/lua_nasa.jpg`. A NASA é a fonte da imagem e não endossa este jogo.

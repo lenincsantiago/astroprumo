@@ -241,7 +241,7 @@ export function createMoon(level, tier) {
     }
   }
   if (level.platform.semBase) { // cratera Tycho: no lugar da base, rover, destroços e rochas
-    const cenario = createTycho(level);
+    const cenario = createTycho(level, alturaDesenhada(level, tier));
     frame.add(cenario);
     ticks.push(cenario.userData.tick);
     return group;

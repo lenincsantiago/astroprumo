@@ -3,15 +3,17 @@ import { terrainHeightAt, platformY } from '../terrain.js';
 import { raioDe } from '../bodies.js';
 import { criarRochas, criarSombras, prepararRocha } from './rochas.js';
 import { ROVER, DESTROCOS, pedrasTycho } from './tycho-ajuste.js';
+import { criarTrilha } from './trilha.js';
 import { NOMES_ROCHA } from './rochas-ajuste.js';
 
 // Cenário da cratera Tycho no referencial da pista. Sem colisão: se um modelo não carregar, o jogo segue sem ele.
-export function createTycho(level) {
+// altura(u, z) = altura do chão desenhado (a trilha precisa colar nele).
+export function createTycho(level, altura) {
   const group = new THREE.Group();
   const R = raioDe(level), py = platformY(level);
   // ponto do chão (x, z) no referencial da pista, acompanhando a curva da Lua
-  const chao = (x, z) => {
-    const u = x / R, phi = z / R, r = R + terrainHeightAt(level, level.platform.angle + u, phi);
+  const chao = (x, z, h = terrainHeightAt(level, level.platform.angle + x / R, z / R)) => {
+    const u = x / R, phi = z / R, r = R + h;
     return new THREE.Vector3(r * Math.sin(u) * Math.cos(phi), r * Math.cos(u) * Math.cos(phi) - (R + py), r * Math.sin(phi));
   };
   async function carregar(nome, usar) {
@@ -45,6 +47,8 @@ export function createTycho(level) {
     comRover = true;
   });
   carregar('SM_Destrocos', (m) => apoiar(m, DESTROCOS));
+
+  group.add(criarTrilha((x, z) => chao(x, z, altura(x, z))));
 
   const pedras = pedrasTycho(level);
   group.add(criarSombras(pedras, chao));
