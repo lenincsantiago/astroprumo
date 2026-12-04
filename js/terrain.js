@@ -82,6 +82,27 @@ export function fieldCraters(level, count = 700) {
   return list;
 }
 
+// Crateras grandes ao fundo (z < 0), para a Lua vista de longe: a borda (até 1,5 raio) não chega à linha de voo.
+// Uma por trecho da volta; ficam de fora as que alcançariam a pista, a base ou a cratera em degraus.
+const bigCache = new WeakMap();
+export function bigCraters(level, count = 25) {
+  if (!level.terrain.campo) return [];
+  let list = bigCache.get(level);
+  if (list) return list;
+  const rnd = mulberry32(level.terrain.seed + 6000);
+  const R = raioDe(level), pista = level.platform.angle;
+  list = [];
+  for (let i = 0; i < count; i++) {
+    const angle = wrapAngle(((i + 0.2 + 0.6 * rnd()) / count) * 2 * Math.PI);
+    const r = 60 + 60 * rnd(), depth = r * (0.2 + 0.06 * rnd()), z = -(1.5 * r + 15 + 120 * rnd());
+    const naPista = Math.hypot(R * wrapAngle(angle - pista), z) <= 1.5 * r + 90;
+    const naGrande = level.terrain.craters.some((c) => c.degraus && Math.hypot(R * wrapAngle(angle - c.angle), z) <= 1.5 * (r + c.r));
+    if (!naPista && !naGrande) list.push({ angle, phi: z / R, r, depth });
+  }
+  bigCache.set(level, list);
+  return list;
+}
+
 // As crateras do campo separadas em fatias de ângulo: cada ponto só testa as da sua fatia (a malha tem ~180 mil pontos).
 const FATIAS = 256;
 const fatiaDe = (theta) => Math.floor(((wrapAngle(theta) + Math.PI) / (2 * Math.PI)) * FATIAS) % FATIAS;
@@ -139,6 +160,12 @@ function rawHeight(level, theta, phi = 0) {
   const alcance = campo ? 1.5 : 1;
   if (campo && Math.abs(z) < 250) { // fora da faixa do campo (±150 m + a maior borda) não há o que somar
     for (const c of craterasPerto(level, theta)) {
+      if (Math.abs(phi - c.phi) * R > 1.5 * c.r) continue;
+      h -= craterDrop(R, theta, phi, c, true);
+    }
+  }
+  if (phi < 0) {
+    for (const c of bigCraters(level)) {
       if (Math.abs(phi - c.phi) * R > 1.5 * c.r) continue;
       h -= craterDrop(R, theta, phi, c, true);
     }

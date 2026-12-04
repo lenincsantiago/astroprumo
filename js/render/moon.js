@@ -6,7 +6,7 @@ import { createRochasLua } from './rochas-lua.js';
 import { materialSoloLua } from './solo-lua.js';
 import { giroMapa } from './mapa-lua.js';
 import { objetivoDe } from '../missions.js';
-import { wrapAngle, FUNDO, plateauMalha, terrainHeightAt, platformY, meshAxis, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
+import { wrapAngle, FUNDO, plateauMalha, terrainHeightAt, platformY, meshAxis, bigCraters, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
 
 // Textura procedural do terreno dos outros mundos, no tom de cada um (corTerreno RGB): ruído, crateras pequenas e, em Europa,
@@ -102,6 +102,21 @@ function pintarDegraus(geo, level) {
   }
 }
 
+// Crateras grandes ao fundo: borda clara e interior escuro, para aparecerem de longe mesmo com o Sol de frente.
+function pintarBordas(geo, level) {
+  const p = geo.attributes.position, cor = geo.attributes.color, R = raioDe(level);
+  for (const c of bigCraters(level)) {
+    for (let i = 0; i < p.count; i++) {
+      const z = p.getZ(i);
+      if (Math.abs(z - R * Math.sin(c.phi)) > 1.4 * c.r) continue;
+      const x = p.getX(i), y = p.getY(i);
+      const d = Math.hypot(R * wrapAngle(Math.atan2(x, y) - c.angle), R * (Math.asin(z / Math.hypot(x, y, z)) - c.phi)) / c.r;
+      const k = 1 + 0.65 * Math.max(0, 1 - Math.abs(d - 1) / 0.3) - 0.35 * Math.max(0, 1 - d / 0.9);
+      if (k !== 1) cor.setXYZ(i, cor.getX(i) * k, cor.getY(i) * k, cor.getZ(i) * k);
+    }
+  }
+}
+
 // Esfera da Lua. Colunas = ao longo do plano de jogo, começando na pista (a emenda fica no lado oposto da Lua);
 // linhas = latitude, com o centro na base. Posição = (R + h)·direção.
 function eixosDaMalha(level, tier) {
@@ -178,7 +193,7 @@ export function createMoon(level, tier) {
   const lua = corpo.id === 'lua';
   const tex = lua ? null : makeMoonTexture(corpo.corTerreno, corpo.id);
   const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
-  if (lua) { pintarManchas(geo); pintarDegraus(geo, level); }
+  if (lua) { pintarManchas(geo); pintarDegraus(geo, level); pintarBordas(geo, level); }
   const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
   mesh.receiveShadow = true;
   group.add(mesh);
