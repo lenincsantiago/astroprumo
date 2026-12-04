@@ -78,7 +78,9 @@ export function createSky(tier, corpoNoCeu = 'terra') {
     m.emissiveIntensity = 0.55; // brilho próprio: a Terra aparece também na missão noturna
     m.needsUpdate = true;
   });
-  group.add(earth);
+  const ceuTerra = new THREE.Group(); // gira com o "para cima" da câmera: a Terra não se põe quando o módulo anda
+  ceuTerra.add(earth);
+  group.add(ceuTerra);
 
   const jupiter = new THREE.Mesh(
     new THREE.SphereGeometry(700, 64, 32),
@@ -92,8 +94,9 @@ export function createSky(tier, corpoNoCeu = 'terra') {
 
   return {
     group,
-    update(cameraPosition, dt) {
+    update(cameraPosition, cameraUp, dt) {
       group.position.copy(cameraPosition);
+      ceuTerra.rotation.z = -Math.atan2(cameraUp.x, cameraUp.y);
       earth.rotateY(dt * 0.001); // eixo polar; lento para a face não mudar na partida
       jupiter.rotation.y += dt * 0.02;
     },

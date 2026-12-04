@@ -269,7 +269,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
         ex = { alcance: Math.hypot(state.x - a.x, state.y - a.y), alvo: { x: a.x, y: a.y }, livre: semChao(lv) };
       }
       rig.update(state.x, state.y, altitude, frameDt, ex);
-      sky.update(camera.position, frameDt);
+      sky.update(camera.position, camera.up, frameDt);
     },
     // Toque suave/duro no chão: nuvem de poeira em volta dos pés (a câmera não treme).
     touch(state) {
