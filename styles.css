@@ -186,6 +186,7 @@ button.icone:hover { border-color: var(--acento); }
 .controles dt, .controles dd { margin: 0; }
 kbd { font: inherit; font-size: 0.85rem; padding: 2px 8px; border: 1px solid var(--borda); border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: var(--texto); }
 .dica { margin: 8px 0 0; }
+.curiosidade { text-align: left; margin: 12px 0 0; color: var(--suave); }
 
 #debug { position: fixed; bottom: 8px; left: 8px; z-index: 20; padding: 4px 8px; font: 12px/1.4 ui-monospace, monospace; background: rgba(0, 0, 0, 0.7); border-radius: 4px; white-space: pre; pointer-events: none; /* só aparece com ?debug; não pode bloquear os botões de toque */ }
 .aviso { padding: 1rem; }

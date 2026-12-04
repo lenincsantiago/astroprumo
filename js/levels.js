@@ -44,7 +44,7 @@ export const LEVELS = [
     terrain: { seed: 59, amp: 10, craters: [{ angle: 3.1, r: 70, depth: 22 }, { angle: 3.0, r: 40, depth: 8 }] },
     platform: { angle: 3.1, halfWidth: 6 }, // perto da emenda (θ = ±π): a volta da Lua não pode ter costura
     start: { angle: -1.0, alt: 250, orbit: true },
-    objetivo: { tipo: 'descarga', segundos: 3 }, // instrumentos científicos no piso da cratera
+    objetivo: { tipo: 'retorno', segundos: 3, altitude: 150 }, // recolhe os instrumentos e volta à órbita
   },
   {
     id: 6, nome: 'Cratera Jezero', corpo: 'marte',

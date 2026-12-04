@@ -20,19 +20,29 @@ export function evaluateLanding(s, level) {
 
   // cada pé: distância ao longo da superfície até o centro da pista (dá a volta pela emenda θ = ±π)
   const R = raioDe(level);
-  const noPouso = (p) => Math.abs(R * wrapAngle(Math.atan2(p.x, p.y) - angle)) <= halfWidth;
+  const distCentro = (p) => Math.abs(R * wrapAngle(Math.atan2(p.x, p.y) - angle));
+  const medidas = []; // o que passou do limite, para a tela de resultado: { nome, valor, limite }
+  const falha = (nome, valor, limite) => { reasons.push(nome); medidas.push({ nome, valor, limite }); };
   if (objetivo.tipo === 'farol') {
-    if (!(Math.abs(padOffset(s, level)) <= objetivo.raio)) reasons.push('fora_do_farol');
-  } else if (!feetPositions(s).every(noPouso)) reasons.push('fora_da_plataforma');
-  if (!(Math.abs(f.vr) < vy)) reasons.push('velocidade_vertical');
-  if (!(Math.abs(f.vt) < vx)) reasons.push('velocidade_horizontal');
-  if (!(tilt < tiltDeg)) reasons.push('inclinacao');
-  if (reasons.length) return { outcome: 'crash', reasons };
+    const d = Math.abs(padOffset(s, level));
+    if (!(d <= objetivo.raio)) falha('fora_do_farol', d, objetivo.raio);
+  } else {
+    const d = Math.max(...feetPositions(s).map(distCentro));
+    if (!(d <= halfWidth)) falha('fora_da_plataforma', d, halfWidth);
+  }
+  const toque = [['velocidade_vertical', Math.abs(f.vr), vy], ['velocidade_horizontal', Math.abs(f.vt), vx], ['inclinacao', tilt, tiltDeg]];
+  for (const [nome, v, l] of toque) if (!(v < l)) falha(nome, v, l);
+  if (reasons.length) return { outcome: 'crash', reasons, medidas };
 
   const perfect = Math.abs(f.vr) < vy * PERFECT_FRACTION
     && Math.abs(f.vt) < vx * PERFECT_FRACTION
     && tilt < tiltDeg * PERFECT_FRACTION;
-  if (!perfect && temEspera(objetivo)) return { outcome: 'crash', reasons: [objetivo.tipo === 'amostra' ? 'amostra_danificada' : 'carga_danificada'] };
+  if (!perfect && temEspera(objetivo)) { // carga/amostra: o limite que vale é a metade
+    return {
+      outcome: 'crash', reasons: [objetivo.tipo === 'amostra' ? 'amostra_danificada' : 'carga_danificada'],
+      medidas: toque.filter(([, v, l]) => !(v < l * PERFECT_FRACTION)).map(([nome, v, l]) => ({ nome, valor: v, limite: l * PERFECT_FRACTION })),
+    };
+  }
   return { outcome: perfect ? 'perfect' : 'hard', reasons };
 }
 

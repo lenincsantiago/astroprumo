@@ -1,7 +1,7 @@
 // Todos os textos do jogo (português do Brasil).
 export const T = {
   titulo: 'Astroprumo',
-  subtitulo: 'Pouse o módulo na plataforma com suavidade. O combustível é limitado.',
+  subtitulo: 'Pouse com suavidade e acople em órbita. O combustível é limitado.',
   jogar: 'Jogar',
   selecionarFase: 'Selecionar fase',
   voltar: 'Voltar',
@@ -16,7 +16,7 @@ export const T = {
     ['Toque', 'use os botões na tela'],
   ],
   dica: 'Pouse com os dois pés dentro da plataforma, devagar e na vertical.',
-  dicaOrbita: 'Fases 2 a 5: você começa em órbita. Procure a base (o painel mostra a distância e o lado), vire o módulo contra o sentido do voo e ligue o motor para frear. O traço laranja mostra onde você vai cair.',
+  dicaOrbita: 'Missões 2 a 7: você começa em órbita. O painel mostra a distância e o lado do objetivo, e a linha azul tracejada aponta para ele. Vire o módulo contra o sentido do voo e ligue o motor para frear.',
 
   fase: (n, nome) => `Fase ${n} — ${nome}`,
   briefing: {
@@ -28,7 +28,7 @@ export const T = {
   semPontos: 'sem pontos',
 
   hud: { altitude: 'Altitude', velV: 'Vel. vertical', velH: 'Vel. horizontal', inclinacao: 'Inclinação',
-    descarregando: 'Descarregando…', coletando: 'Coletando amostra…', travando: 'Travando…', base: 'Base', farol: 'Farol', pista: 'Pista', local: 'Local', combustivel: 'Combustível', pontos: 'Pontos', vidas: 'Vidas', pausa: 'Pausa', som: 'Som', mudo: 'Mudo' },
+    descarregando: 'Descarregando…', coletando: 'Coletando amostra…', recolhendo: 'Recolhendo instrumentos…', decole: (alt, v) => `Decole: suba a ${alt} m, incline para um lado e chegue a ${v} m/s de velocidade horizontal.`, travando: 'Travando…', base: 'Base', farol: 'Farol', pista: 'Pista', local: 'Local', combustivel: 'Combustível', pontos: 'Pontos', vidas: 'Vidas', pausa: 'Pausa', som: 'Som', mudo: 'Mudo' },
   status: { ok: 'seguro', warn: 'atenção', bad: 'perigo' },
 
   pausado: 'Jogo pausado',
@@ -63,6 +63,21 @@ export const T = {
     fora_do_farol: 'O pouso ficou longe demais do farol.',
     perdido_em_orbita: 'Sem combustível, o módulo ficou preso em órbita.',
   },
+  // valores medidos no toque ou na captura (v = medido, l = limite)
+  medidas: {
+    velocidade_vertical: (v, l) => `Velocidade vertical: ${v} m/s (precisa ser menor que ${l} m/s).`,
+    velocidade_horizontal: (v, l) => `Velocidade horizontal: ${v} m/s (precisa ser menor que ${l} m/s).`,
+    inclinacao: (v, l) => `Inclinação: ${v}° (precisa ser menor que ${l}°).`,
+    fora_da_plataforma: (v, l) => `Pé mais distante: ${v} m do centro da pista (máximo ${l} m).`,
+    fora_do_farol: (v, l) => `Distância do farol: ${v} m (máximo ${l} m).`,
+    aproximacao: (v, l) => `Velocidade de aproximação: ${v} m/s (máximo ${l} m/s).`,
+    lateral: (v, l) => `Velocidade lateral: ${v} m/s (máximo ${l} m/s).`,
+    desvio: (v, l) => `Desvio da porta: ${v} m (máximo ${l} m).`,
+    alinhamento: (v, l) => `Alinhamento: ${v}° (máximo ${l}°).`,
+    giro: (v, l) => `Giro relativo: ${v}°/s (máximo ${l}°/s).`,
+  },
+  curiosidade: 'Você sabia?',
+
   pontosFase: 'Pontos da fase',
   total: 'Total',
   proximaFase: 'Próxima fase',
@@ -85,6 +100,8 @@ export const T = {
     inicioOrbita: (n, nome, obj) => `Fase ${n}, ${nome}. Você começa em órbita. ${obj}`,
     descarregando: (s) => `Descarregando. Fique parado por ${s} segundos.`,
     coletando: (s) => `Contato. Fique em contato por ${s} segundos para coletar a amostra.`,
+    recolhendo: (s) => `Pouso concluído. Fique parado por ${s} segundos para recolher os instrumentos.`,
+    decole: (alt, v) => `Instrumentos a bordo. Decole, suba a ${alt} metros e chegue a ${v} metros por segundo de velocidade horizontal.`,
     travando: (s) => `Captura. Travando a acoplagem por ${s} segundos.`,
     pausado: 'Jogo pausado',
     retomado: 'Jogo retomado',

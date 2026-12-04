@@ -1,6 +1,7 @@
 import { T } from './strings.pt-br.js';
 import { bodyOf } from '../bodies.js';
-import { textoResultado } from './resultado.js';
+import { textoResultado, linhasMotivos } from './resultado.js';
+import { MISSOES } from './missions.pt-br.js';
 
 // Cria um elemento: h('button', {class: 'x', onclick}, 'texto', outroNo)
 function h(tag, attrs = {}, ...kids) {
@@ -44,6 +45,10 @@ export function createScreens(root, actions) {
   }
 
   const btn = (label, onclick, cls = '') => h('button', { type: 'button', class: `botao ${cls}`.trim(), onclick }, label);
+  const motivos = (r) => (r?.outcome === 'crash' && r.reasons.length ? h('ul', { class: 'motivos' }, linhasMotivos(r).map((t) => h('li', {}, t))) : null);
+  // só depois de uma missão cumprida; o índice da fase é o id − 1
+  const curiosidade = (game) => (game.lastResult && game.lastResult.outcome !== 'crash'
+    ? h('p', { class: 'curiosidade' }, h('b', {}, `${T.curiosidade} `), MISSOES[game.levelIndex + 1].curiosidade) : null);
   const lines = (pairs) => h('dl', { class: 'resumo' }, pairs.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v)))));
 
   return {
@@ -97,10 +102,11 @@ export function createScreens(root, actions) {
       const crash = r.outcome === 'crash';
       open('resultado', txt.titulo,
         h('p', { class: `sub ${crash ? 'ruim' : 'bom'}` }, txt.texto),
-        crash && r.reasons.length ? h('ul', { class: 'motivos' }, r.reasons.map((m) => h('li', {}, T.motivos[m] ?? m))) : null,
+        motivos(r),
         lines(crash
           ? [[T.hud.vidas, T.vidasRestantes(game.lives)]]
           : [[T.pontosFase, r.score], [T.melhor, game.best[game.levelIndex + 1]], [T.total, game.totalScore]]),
+        curiosidade(game),
         h('div', { class: 'botoes' },
           crash ? btn(T.tentarDeNovo(game.lives), actions.retry, 'principal') : btn(T.proximaFase, actions.next, 'principal'),
           btn(T.menuPrincipal, actions.menu)));
@@ -109,7 +115,9 @@ export function createScreens(root, actions) {
     gameover(game) {
       open('fim', game.won ? T.vitoria : T.fimDeJogo,
         h('p', { class: `sub ${game.won ? 'bom' : 'ruim'}` }, game.won ? T.vitoriaTexto : T.derrota),
+        motivos(game.lastResult),
         lines([[T.pontuacaoFinal, game.totalScore]]),
+        curiosidade(game),
         h('div', { class: 'botoes' }, btn(T.jogarNovamente, actions.playAgain, 'principal'), btn(T.menuPrincipal, actions.menu)));
     },
   };

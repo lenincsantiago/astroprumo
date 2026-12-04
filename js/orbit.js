@@ -1,6 +1,6 @@
 // Referencial local da Lua: converte o estado (x, y centrado na Lua) em "para cima / tangente / altitude".
 import { groundRadius, wrapAngle } from './terrain.js';
-import { raioDe, densidade, bodyOf } from './bodies.js';
+import { raioDe, densidade, bodyOf, velocidadeCircular } from './bodies.js';
 import { feetPositions, PHYS, gravityAt, moduloDe } from './physics.js';
 
 // Tangente = sentido da órbita (+θ). tilt > 0 = inclinado para esse sentido.
@@ -30,6 +30,24 @@ export const padOffset = (s, level) => raioDe(level) * wrapAngle(Math.atan2(s.x,
 // Sem combustível e numa trajetória que não toca o chão em 10 min: o módulo nunca mais pousa.
 export function isStranded(s, level) {
   return s.fuel <= 0 && !predictPath(s, level, { seconds: 600, dt: 1, max: 700 }).impact;
+}
+
+// Missão de retorno: vence com `altitudeMin` m de altitude e velocidade para a frente (ou para trás) de órbita circular.
+// Exigir a órbita inteira dentro da área de voo deixava uma janela de ~1 s para desligar o motor.
+export const emOrbita = (s, level, altitudeMin) => altitude(s, level) >= altitudeMin
+  && Math.abs(localFrame(s).vt) >= velocidadeCircular(level, Math.hypot(s.x, s.y)) - 0.05;
+
+// Sem combustível e sem como cumprir `emOrbita`: parado na pista, ou numa órbita que nunca junta as duas marcas.
+// Uma trajetória que ainda vai bater no solo não entra aqui: o próprio toque encerra a missão.
+export function semVolta(s, level, altitudeMin) {
+  if (s.fuel > 0) return false;
+  if (s.noSolo) return true;
+  const { points, impact } = predictPath(s, level, { seconds: 600, dt: 1, max: 700 });
+  const h = s.x * s.vy - s.y * s.vx; // momento angular: sem motor nem ar ele não muda, e a velocidade lateral a r é h/r
+  return !impact && !points.some((p) => {
+    const r = Math.hypot(p.x, p.y);
+    return r - groundRadius(level, Math.atan2(p.x, p.y)) - PHYS.footY >= altitudeMin && Math.abs(h) / r >= velocidadeCircular(level, r) - 0.05;
+  });
 }
 
 // Trajetória sem empuxo nem vento (para o traço de previsão), COM o arrasto do ar do corpo (Marte). { points: [{x, y}], impact: bool }.

@@ -117,6 +117,14 @@ export function detectContact(s, level) {
   return feet[0] || feet[1] || body ? { feet, body } : null;
 }
 
+// Segunda parte da missão de retorno: põe o módulo de pé, logo acima do solo, e o segura (`noSolo`) até o empuxo
+// vencer o peso. Sem isso ele cairia e tocaria o chão antes de o acelerador subir.
+export function prepararDecolagem(s, level) {
+  const th = Math.atan2(s.x, s.y);
+  Object.assign(s, { angle: th, angVel: 0, vx: 0, vy: 0, status: 'flying', noSolo: true });
+  while (detectContact(s, level)) { s.x += 0.05 * Math.sin(th); s.y += 0.05 * Math.cos(th); }
+}
+
 // Avança a simulação `dt` segundos. input = {throttle: 0..1, rotate: -1|0|1}. Muta `s`.
 export function step(s, input, dt, level, t) {
   if (s.status !== 'flying') return;
@@ -131,6 +139,14 @@ export function step(s, input, dt, level, t) {
   const wind = windAccel(level, t);
   const ux = r > 1e-9 ? s.x / r : 0, uy = r > 1e-9 ? s.y / r : 0; // no centro (o alvo, no espaço profundo) não há "para cima"
   const g = r > 1e-9 ? gravityAt(r, level) : 0;
+  if (s.noSolo) {
+    if (a <= g) { // parado na pista: só gasta combustível
+      s.fuel = Math.max(0, s.fuel - throttle * mod.maxFuelFlow * dt);
+      s.mass = mod.dryMass + s.fuel + s.rcsFuel;
+      return;
+    }
+    s.noSolo = false;
+  }
   let ax = a * Math.sin(s.angle) - g * ux + wind * uy;
   let ay = a * Math.cos(s.angle) - g * uy - wind * ux;
   const rho = densidade(level, r - raioDe(level)); // arrasto: ½·ρ·Cd·A·|v_rel|·v_rel / m (zero sem atmosfera)

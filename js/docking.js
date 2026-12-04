@@ -76,11 +76,14 @@ export function relativo(s, level, t) {
 // acima de algum limite (ou se afastando) = acoplagem brusca.
 export function avaliarAcoplagem(rel) {
   const L = rel.lim ?? LIMITES_ACOPLAGEM;
-  const razoes = [
-    rel.closing / L.axial, Math.abs(rel.latVel) / L.lateral, Math.abs(rel.lateral) / L.desvio,
-    rel.alignDeg / L.alinhamentoDeg, rel.giroDegS / L.giroDegS,
+  const itens = [
+    ['aproximacao', rel.closing, L.axial], ['lateral', Math.abs(rel.latVel), L.lateral], ['desvio', Math.abs(rel.lateral), L.desvio],
+    ['alinhamento', rel.alignDeg, L.alinhamentoDeg], ['giro', rel.giroDegS, L.giroDegS],
   ];
-  if (!(rel.closing > 0) || razoes.some((r) => r > 1)) return { outcome: 'crash', reasons: ['acoplagem_brusca'] };
+  const razoes = itens.map(([, v, l]) => v / l);
+  if (!(rel.closing > 0) || razoes.some((r) => r > 1)) {
+    return { outcome: 'crash', reasons: ['acoplagem_brusca'], medidas: itens.filter(([, v, l]) => v > l).map(([nome, valor, limite]) => ({ nome, valor, limite })) };
+  }
   return { outcome: razoes.every((r) => r <= 0.5) ? 'perfect' : 'hard', reasons: [] };
 }
 

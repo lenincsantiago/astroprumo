@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { PHYS } from '../physics.js';
 import { createFlame } from './flame.js';
+import { AJUSTE_MODELO } from './lander-ajuste.js';
 
-// Módulo lunar feito só de formas básicas. Origem = centro de massa (mesmo ponto da física).
+// Módulo lunar de formas básicas (reserva do modelo externo, ver usarModelo). Origem = centro de massa (mesmo ponto da física).
 export function createLanderModel({ reducedMotion = false } = {}) {
   const group = new THREE.Group();
+  const corpo = new THREE.Group(); // formas básicas; trocadas pelo modelo externo quando ele carrega
+  group.add(corpo);
   const gold = new THREE.MeshStandardMaterial({ color: 0xc89b3c, roughness: 0.35, metalness: 0.85 });
   const grey = new THREE.MeshStandardMaterial({ color: 0xcfd3d8, roughness: 0.5, metalness: 0.5 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.7, metalness: 0.4 });
@@ -14,7 +17,7 @@ export function createLanderModel({ reducedMotion = false } = {}) {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     m.castShadow = true;
-    group.add(m);
+    corpo.add(m);
     return m;
   };
 
@@ -40,11 +43,11 @@ export function createLanderModel({ reducedMotion = false } = {}) {
       leg.position.copy(a).add(b).multiplyScalar(0.5);
       leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
       leg.castShadow = true;
-      group.add(leg);
+      corpo.add(leg);
       const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 0.1, 12), footMat);
       foot.position.set(b.x, -PHYS.footY + 0.05, b.z);
       foot.castShadow = true;
-      group.add(foot);
+      corpo.add(foot);
     }
   }
 
@@ -52,5 +55,21 @@ export function createLanderModel({ reducedMotion = false } = {}) {
   flame.mesh.position.set(0, -1.55, 0);
   group.add(flame.mesh);
 
-  return { group, flame };
+  // Se o arquivo não carregar (rede, CDN), o jogo segue com as formas básicas.
+  async function usarModelo() {
+    try {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const { scene } = await new GLTFLoader().loadAsync('assets/modelos/SM_Modulo.gltf');
+      scene.scale.setScalar(AJUSTE_MODELO.escala);
+      scene.position.y = AJUSTE_MODELO.y;
+      scene.rotation.y = AJUSTE_MODELO.giroY;
+      scene.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      group.remove(corpo);
+      group.add(scene);
+    } catch (e) {
+      console.warn('Modelo 3D do módulo não carregou; usando o simples.', e);
+    }
+  }
+
+  return { group, flame, usarModelo };
 }

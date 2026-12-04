@@ -52,6 +52,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
 
   const lander = createLanderModel({ reducedMotion });
   scene.add(lander.group);
+  lander.usarModelo(); // sem await: o jogo abre já e o modelo entra quando chegar
 
   const dust = new ParticlePool(tier.dust, { size: 1.1, opacity: 0.55 });
   const boom = new ParticlePool(tier.explosion, { size: 1.6 });

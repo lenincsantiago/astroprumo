@@ -8,6 +8,7 @@ export const MISSOES = {
       'Pouso de qualificação sobre a pista da Base Prumo. Altitude inicial de 90 m, sem velocidade lateral.',
     ],
     objetivo: 'Reduzir a descida a menos de 2 m/s e apoiar os dois pés na pista.',
+    curiosidade: 'Sem vento nem chuva, as pegadas deixadas pelos astronautas na Lua podem durar milhões de anos.',
   },
   2: {
     titulo: 'Reabastecimento da base',
@@ -17,6 +18,7 @@ export const MISSOES = {
       'Inserção em órbita a 250 m de altitude. A base está à frente, no sentido do voo.',
     ],
     objetivo: 'Pousar na pista e ficar estável por 3 s para o descarregamento.',
+    curiosidade: 'A luz leva cerca de 1,3 segundo para ir da Terra à Lua.',
   },
   3: {
     titulo: 'Resgate noturno',
@@ -25,6 +27,7 @@ export const MISSOES = {
       'Não há iluminação solar na área. Use o farol e as luzes do módulo.',
     ],
     objetivo: 'Pousar a menos de 50 m do farol.',
+    curiosidade: 'Uma noite na Lua dura cerca de 14 dias da Terra.',
   },
   4: {
     titulo: 'Falha parcial do motor',
@@ -33,6 +36,7 @@ export const MISSOES = {
       'O empuxo caiu para 60% e oscila. A frenagem precisa começar mais cedo.',
     ],
     objetivo: 'Pousar na pista com o empuxo reduzido.',
+    curiosidade: 'A Lua não tem atmosfera densa nem campo magnético global, por isso fica exposta às partículas que vêm do Sol.',
   },
   6: {
     titulo: 'Sensor sísmico em Marte',
@@ -42,6 +46,7 @@ export const MISSOES = {
       'Entregue o sensor sísmico no local marcado. A carga é frágil.',
     ],
     objetivo: 'Pousar na pista e ficar estável por 3 s para instalar o sensor.',
+    curiosidade: 'O rover Perseverance, da NASA, pousou na cratera Jezero em 2021, num local onde já existiu um lago.',
   },
   7: {
     titulo: 'Pouso de precisão no gelo',
@@ -50,6 +55,7 @@ export const MISSOES = {
       'Júpiter ocupa o céu. A pista é pequena, sobre blocos de gelo fraturado.',
     ],
     objetivo: 'Pousar com os dois pés na pista, devagar e na vertical.',
+    curiosidade: 'As evidências indicam que existe um oceano de água salgada sob o gelo de Europa.',
   },
   8: {
     titulo: 'Coleta de amostra em Bennu',
@@ -59,6 +65,7 @@ export const MISSOES = {
       'Procedimento de toque e arremetida: contato lento e em pé, sem rebote.',
     ],
     objetivo: 'Tocar o local a menos de 0,1 m/s, em pé, e permanecer em contato por 5 s para coletar a amostra.',
+    curiosidade: 'A sonda OSIRIS-REx coletou uma amostra no local Nightingale em 2020, e a cápsula chegou à Terra em 2023.',
   },
   9: {
     titulo: 'Encontro com a estação',
@@ -69,6 +76,7 @@ export const MISSOES = {
       'No celular: toque no botão Auto, no meio das setas do RCS, e o assistente leva o módulo sozinho até a porta. A seta para baixo freia; toque em Auto de novo para desligar.',
     ],
     objetivo: 'Acoplar na porta traseira da estação e permanecer travado por 3 s.',
+    curiosidade: 'A Estação Espacial Internacional dá uma volta na Terra a cada 90 minutos, aproximadamente.',
   },
   10: {
     titulo: 'Depósito de combustível',
@@ -79,13 +87,16 @@ export const MISSOES = {
       'No celular: toque no botão Auto, no meio das setas do RCS, e o assistente leva o módulo sozinho até a porta. A seta para baixo freia; toque em Auto de novo para desligar.',
     ],
     objetivo: 'Acoplar na porta do depósito e permanecer travado por 3 s.',
+    curiosidade: 'A primeira acoplagem entre duas naves no espaço foi feita pela Gemini 8, em 1966, comandada por Neil Armstrong.',
   },
   5: {
-    titulo: 'Instrumentos científicos',
+    titulo: 'Recolher instrumentos',
     linhas: [
-      'Entrega de instrumentos para a estação no piso da cratera Tycho, a 22 m de profundidade.',
-      'As paredes encobrem o Sol e o vento é irregular.',
+      'Os instrumentos científicos no piso da cratera Tycho, a 22 m de profundidade, terminaram a coleta de dados. As paredes encobrem o Sol e o vento é irregular.',
+      'Pouse na pista e fique parado por 3 s para recolhê-los. A carga é frágil: um pouso duro a danifica.',
+      'Depois decole, incline o módulo para um dos lados e ganhe velocidade. Com 150 m de altitude e cerca de 55 m/s na horizontal, o computador de bordo assume a órbita. Subir reto não basta.',
     ],
-    objetivo: 'Pousar com precisão e ficar estável por 3 s para o descarregamento.',
+    objetivo: 'Pousar, recolher os instrumentos por 3 s e decolar até 150 m e cerca de 55 m/s na horizontal.',
+    curiosidade: 'A cratera Tycho tem cerca de 85 km de diâmetro, e seus raios claros aparecem da Terra na Lua cheia.',
   },
 };

@@ -2,9 +2,9 @@
 import { createFixedStepper } from './loop.js';
 import { createScene } from './render/scene.js';
 import { LEVELS } from './levels.js';
-import { createLander, step } from './physics.js';
+import { createLander, step, prepararDecolagem, circularSpeed } from './physics.js';
 import { raioDe } from './bodies.js';
-import { localFrame, altitude as altitudeOf, padOffset, isStranded } from './orbit.js';
+import { localFrame, altitude as altitudeOf, padOffset, isStranded, emOrbita, semVolta } from './orbit.js';
 import { evaluateLanding, computeScore, isOutOfBounds } from './scoring.js';
 import { createGame, safeStorage } from './game-state.js';
 import { TIERS, detectTier, prefersReducedMotion } from './render/quality.js';
@@ -67,6 +67,7 @@ let lowFuelSaid = false, noFuelSaid = false;
 let touchSeen = false;
 let lastRotate = 0; // giro apertado no último passo (jatos de giro: visual e som)
 let unloading = null; // descarga em andamento: { total, elapsed, r } (segundos parado antes do resultado)
+let subida = null; // missão de retorno, depois da coleta: { pouso: estado no toque, r: resultado do pouso }
 let strandedCheck = 0; // próximo instante (s) em que checa se o módulo ficou preso em órbita sem combustível
 let callIdx = 0; // próximo aviso de altitude (100, 50, 25 e 10 m)
 const CALLS = [100, 50, 25, 10];
@@ -85,7 +86,7 @@ function rotuloAlvo() {
 function startLevel() {
   level = LEVELS[game.levelIndex];
   state = createLander(level);
-  simTime = 0; resolved = false; holdUntil = 0; unloading = null;
+  simTime = 0; resolved = false; holdUntil = 0; unloading = null; subida = null;
   lowFuelSaid = noFuelSaid = false;
   strandedCheck = 0;
   $('toque-rcs').hidden = !level.rcsFuel; // botões de RCS só nas missões com tanque de RCS
@@ -100,7 +101,7 @@ function startLevel() {
 }
 
 function showPreview(index = 0) { // pano de fundo do menu (fase 1) e do briefing (a missão): módulo parado
-  unloading = null;
+  unloading = null; subida = null;
   level = LEVELS[index];
   state = createLander(level);
   resolved = false;
@@ -168,16 +169,31 @@ function resolveLanding(forced) {
     if (objetivo.tipo !== 'acoplagem') { audio.landing(r.outcome); view.touch(state); } // acoplagem: sem poeira nem baque
     else audio.ping();
     unloading = { total: objetivo.segundos, elapsed: 0, r };
-    announce((objetivo.tipo === 'amostra' ? T.anuncios.coletando : objetivo.tipo === 'acoplagem' ? T.anuncios.travando : T.anuncios.descarregando)(objetivo.segundos));
+    const anuncio = { amostra: 'coletando', acoplagem: 'travando', retorno: 'recolhendo' }[objetivo.tipo] ?? 'descarregando';
+    announce(T.anuncios[anuncio](objetivo.segundos));
     return;
   }
   finalizeLanding(r, false);
 }
 
+// Velocidade para o lado que vence a missão de retorno, na altitude mínima (o texto mostra o número arredondado).
+const velocidadeDeOrbita = () => Math.round(circularSpeed(raioDe(level) + level.objetivo.altitude, level));
+
+// Missão de retorno: carga recolhida, o voo continua da pista até a órbita.
+function decolar(r) {
+  subida = { pouso: { ...state }, r };
+  prepararDecolagem(state, level);
+  resolved = false; strandedCheck = 0;
+  input.reset();
+  lastThrottle = -1; // o áudio foi silenciado na coleta: religa o ronco
+  announce(T.anuncios.decole(level.objetivo.altitude, velocidadeDeOrbita()));
+}
+
 // Fecha a missão: pontos, vidas e tela de resultado. jaPousou = o som e a poeira do toque já foram feitos (descarga).
 function finalizeLanding(r, jaPousou) {
-  const score = computeScore(state, level, r.outcome);
-  game.finishLanding({ outcome: r.outcome, score, reasons: r.reasons, objetivo: objetivoDe(level).tipo });
+  // retorno: precisão e suavidade vêm do pouso; o combustível, do fim da subida
+  const score = computeScore(subida ? { ...subida.pouso, fuel: state.fuel } : state, level, r.outcome);
+  game.finishLanding({ outcome: r.outcome, score, reasons: r.reasons, medidas: r.medidas, objetivo: objetivoDe(level).tipo });
   resolved = true;
   audio.silence();
   const carga = r.reasons.includes('carga_danificada') || r.reasons.includes('amostra_danificada') || r.reasons.includes('acoplagem_brusca'); // contato ruim sem explosão // pouso duro com carga/amostra: o módulo fica inteiro, o que ele leva se perde
@@ -196,9 +212,11 @@ const stepper = createFixedStepper((dt) => {
   step(state, inp, dt, level, simTime);
   simTime += dt;
   if (isOutOfBounds(state, level, simTime)) { state.status = 'touched'; resolveLanding({ outcome: 'crash', reasons: ['fora_da_area'] }); }
-  else if (state.status === 'touched') {
+  else if (subida && state.status === 'touched' && evaluateLanding(state, level).outcome === 'perfect') {
+    prepararDecolagem(state, level); // assentou de volta na pista com suavidade: continua a bordo, pronto para decolar
+  } else if (state.status === 'touched') {
     // Missão de acoplagem: tocar o chão nunca é pouso (a pista não vale); é bater no solo.
-    resolveLanding(level.alvo ? { outcome: 'crash', reasons: ['bateu_no_solo'] } : undefined);
+    resolveLanding(level.alvo || subida ? { outcome: 'crash', reasons: ['bateu_no_solo'] } : undefined);
   } else if (level.alvo && (ev = checarAcoplagem(state, level, simTime))) { // encontro: captura (ou falha dela) ou colisão com o casco do alvo
     if (ev.tipo === 'colisao') { state.status = 'touched'; resolveLanding({ outcome: 'crash', reasons: ['colisao'] }); }
     else if (ev.r.outcome === 'crash') { state.status = 'touched'; resolveLanding(ev.r); } // acoplagem brusca
@@ -206,6 +224,13 @@ const stepper = createFixedStepper((dt) => {
   } else if (level.alvo && state.fuel <= 0 && state.rcsFuel <= 0 && simTime >= strandedCheck) { // sem os dois tanques e sem se aproximar: não há mais o que fazer
     strandedCheck = simTime + 1;
     if (relativo(state, level, simTime).closing <= 0) { state.status = 'touched'; resolveLanding({ outcome: 'crash', reasons: ['sem_combustivel_alvo'] }); }
+  } else if (subida) {
+    if (simTime >= strandedCheck) { // 1x por segundo: chegou à órbita, ou não há mais como chegar
+      strandedCheck = simTime + 1;
+      const { altitude: minimo } = level.objetivo;
+      if (emOrbita(state, level, minimo)) { state.status = 'orbita'; finalizeLanding(subida.r, true); }
+      else if (semVolta(state, level, minimo)) { state.status = 'touched'; resolveLanding({ outcome: 'crash', reasons: ['perdido_em_orbita'] }); }
+    }
   } else if (!level.alvo && state.fuel <= 0 && simTime >= strandedCheck) { // 1x por segundo: sem combustível e sem chance de pousar
     strandedCheck = simTime + 1;
     if (isStranded(state, level)) { state.status = 'touched'; resolveLanding({ outcome: 'crash', reasons: ['perdido_em_orbita'] }); }
@@ -261,11 +286,14 @@ view.renderer.setAnimationLoop((now) => {
   if (unloading && game.phase === 'playing') { // descarga: só conta com o jogo rodando (pausa congela)
     unloading.elapsed += frameSeconds;
     if (level.alvo) { simTime += frameSeconds; acoplar(state, level, simTime); } // preso: o alvo segue girando/orbitando e o módulo com ele
-    if (unloading.elapsed >= unloading.total) { const r = unloading.r; unloading = null; finalizeLanding(r, true); }
+    if (unloading.elapsed >= unloading.total) {
+      const r = unloading.r; unloading = null;
+      if (objetivoDe(level).tipo === 'retorno') decolar(r); else finalizeLanding(r, true);
+    }
   }
   syncUi();
   const flyingScreen = game.phase === 'playing' || game.phase === 'paused'; // traço de trajetória só durante a partida
-  view.update(state, frameSeconds, game.phase === 'playing' ? lastRotate : 0, flyingScreen, simTime);
+  view.update(state, frameSeconds, game.phase === 'playing' ? lastRotate : 0, flyingScreen && !subida, simTime); // sem bússola na subida
   view.render();
 
   const flying = game.phase === 'playing' && state.status === 'flying';
@@ -295,9 +323,9 @@ view.renderer.setAnimationLoop((now) => {
       vy: fr.vr, vx: fr.vt, tiltDeg: (fr.tilt * 180) / Math.PI, near: alt < 120, base: padOffset(state, level),
       fuelPct: Math.max(0, fuelFrac) * 100, score: game.totalScore, lives: game.lives,
       faseTexto: T.fase(level.id, level.nome), limits: level.limits,
-      objetivoTexto: MISSOES[level.id].objetivo, baseRotulo: rotuloAlvo(),
+      objetivoTexto: subida ? T.hud.decole(level.objetivo.altitude, velocidadeDeOrbita()) : MISSOES[level.id].objetivo, baseRotulo: rotuloAlvo(),
       descarga: unloading ? Math.min(1, unloading.elapsed / unloading.total) : null,
-      descargaTexto: objetivoDe(level).tipo === 'amostra' ? T.hud.coletando : objetivoDe(level).tipo === 'acoplagem' ? T.hud.travando : T.hud.descarregando,
+      descargaTexto: T.hud[{ amostra: 'coletando', acoplagem: 'travando', retorno: 'recolhendo' }[objetivoDe(level).tipo] ?? 'descarregando'],
       acoplagem: level.alvo ? relativo(state, level, simTime) : null, rcsPct: level.rcsFuel ? (100 * state.rcsFuel) / level.rcsFuel : 0, semChao: (level.corpo ?? 'lua') === 'espaco',
     });
   }

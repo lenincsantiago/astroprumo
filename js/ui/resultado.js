@@ -11,3 +11,18 @@ export function textoResultado(r) {
   if (m.includes('amostra_danificada')) return T.resultado.amostra;
   return T.resultado[r.outcome];
 }
+
+// arredonda para cima: um valor que passou do limite nunca aparece igual ou abaixo dele por arredondamento
+const medido = (v) => (Math.ceil(v * 100 - 1e-9) / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+const limite = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+// Linhas de motivo da falha, com os valores medidos. Medidas sem motivo próprio (carga, amostra, acoplagem) viram linhas extras.
+export function linhasMotivos(r) {
+  const texto = (m) => T.medidas[m.nome](medido(m.valor), limite(m.limite));
+  const medidas = r.medidas ?? [];
+  const motivos = r.reasons ?? [];
+  return [
+    ...motivos.map((nome) => { const m = medidas.find((x) => x.nome === nome); return m ? texto(m) : (T.motivos[nome] ?? nome); }),
+    ...medidas.filter((m) => !motivos.includes(m.nome)).map(texto),
+  ];
+}
