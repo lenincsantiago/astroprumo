@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TERRA_RAIO } from '../missions.js';
 
 // Textura procedural da Terra: oceano, continentes e nuvens.
 function makeEarthTexture(size = 512) {
@@ -67,7 +68,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   group.add(stars);
 
   const earth = new THREE.Mesh(
-    new THREE.SphereGeometry(130, 48, 24),
+    new THREE.SphereGeometry(TERRA_RAIO, 48, 24),
     new THREE.MeshStandardMaterial({ map: makeEarthTexture(), roughness: 1, emissive: 0x0a2040, emissiveIntensity: 0.6, fog: false }),
   );
   new THREE.TextureLoader().load('assets/terra.jpg', (foto) => { // sem a foto, fica a pintura procedural
@@ -78,9 +79,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
     m.emissiveIntensity = 0.55; // brilho próprio: a Terra aparece também na missão noturna
     m.needsUpdate = true;
   });
-  const ceuTerra = new THREE.Group(); // gira com o "para cima" da câmera: a Terra não se põe quando o módulo anda
-  ceuTerra.add(earth);
-  group.add(ceuTerra);
+  group.add(earth);
 
   const jupiter = new THREE.Mesh(
     new THREE.SphereGeometry(700, 64, 32),
@@ -94,10 +93,9 @@ export function createSky(tier, corpoNoCeu = 'terra') {
 
   return {
     group,
-    update(cameraPosition, cameraUp, dt) {
+    update(cameraPosition, dt) {
       group.position.copy(cameraPosition);
-      ceuTerra.rotation.z = -Math.atan2(cameraUp.x, cameraUp.y);
-      earth.rotateY(dt * 0.001); // eixo polar; lento para a face não mudar na partida
+      earth.rotateY(dt * 7.27e-5); // rotação real: uma volta em 24 h
       jupiter.rotation.y += dt * 0.02;
     },
     // Posição e face da Terra na fase (js/missions.js orientarTerra); null = fase sem Terra.

@@ -26,19 +26,25 @@ export function motorFactor(level, t) {
   return 0.6 * (0.9 + 0.1 * Math.sin(2 * Math.PI * 0.8 * t));
 }
 
-// Terra no céu lunar: posição e orientação para a face level.terra ficar voltada para a câmera.
-// A posição vale com o "para cima" em +Y; sky.js gira o céu da Terra junto com o jogador.
-const TERRA_POS = [-520, -20, -2200]; // baixa: perto do solo a câmera olha para baixo e só vê o horizonte
+// Terra no céu lunar, como na vida real: a Lua mostra sempre o mesmo lado, então a Terra fica parada no céu,
+// numa direção que só depende do lugar (level.local). Convenção do jogo: leste = sentido da órbita, norte = −Z.
+export const TERRA_DIST = 2270;
+export const TERRA_RAIO = TERRA_DIST * Math.tan((0.95 * Math.PI) / 180); // diâmetro aparente real: 1,9°
 const unit = (v) => v.map((c) => c / Math.hypot(...v));
 const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-// base ortonormal (frente, norte, lado) a partir de uma direção unitária; o norte puxa para +Y
-const base = (f) => { const n = unit([-f[1] * f[0], 1 - f[1] * f[1], -f[1] * f[2]]); return [f, n, cruz(f, n)]; };
+const base = (f, n) => [f, n, cruz(f, n)];
+const rad = ({ lat, lon }) => [(lat * Math.PI) / 180, (lon * Math.PI) / 180];
 
 export function orientarTerra(level) {
   if (!level.terra) return null;
-  const g = Math.PI / 180, { lat, lon } = level.terra;
-  const local = base([Math.cos(lat * g) * Math.cos(lon * g), Math.sin(lat * g), -Math.cos(lat * g) * Math.sin(lon * g)]);
-  const mundo = base(unit(TERRA_POS.map((c) => -c)));
-  const eixo = (i) => [0, 1, 2].map((k) => mundo[0][k] * local[0][i] + mundo[1][k] * local[1][i] + mundo[2][k] * local[2][i]);
-  return { pos: [...TERRA_POS], eixoX: eixo(0), eixoY: eixo(1), eixoZ: eixo(2) };
+  const [lat, lon] = rad(level.local), [flat, flon] = rad(level.terra);
+  const a = level.alvo ? level.start.angle : level.platform.angle;
+  const mundo = (leste, norte, cima) => [leste * Math.cos(a) + cima * Math.sin(a), cima * Math.cos(a) - leste * Math.sin(a), -norte];
+  const dir = mundo(-Math.sin(lon), -Math.sin(lat) * Math.cos(lon), Math.cos(lat) * Math.cos(lon));
+  const eixoLua = mundo(0, Math.cos(lat), Math.sin(lat)); // norte da Terra ≈ norte da Lua; já é perpendicular a dir
+  const p = [Math.cos(flat) * Math.cos(flon), Math.sin(flat), -Math.cos(flat) * Math.sin(flon)];
+  const local = base(p, unit([-p[1] * p[0], 1 - p[1] * p[1], -p[1] * p[2]]));
+  const ceu = base(dir.map((c) => -c), eixoLua);
+  const eixo = (i) => [0, 1, 2].map((k) => ceu[0][k] * local[0][i] + ceu[1][k] * local[1][i] + ceu[2][k] * local[2][i]);
+  return { pos: dir.map((c) => c * TERRA_DIST), eixoX: eixo(0), eixoY: eixo(1), eixoZ: eixo(2) };
 }
