@@ -1,5 +1,6 @@
 // Dados das fases (só configuração, sem lógica). Unidades: metros, kg, m/s², radianos.
 // Ângulos: θ = 0 no topo da Lua, cresce no sentido horário (o mesmo sentido da órbita).
+// terrain.campo: Lua com crateras com borda, inclusive na linha de voo (js/terrain.js).
 // start: alt = altura do módulo sobre o raio da Lua; orbit = começa em órbita circular.
 // corpo: mundo da fase (js/bodies.js; padrão lua). modulo: troca o módulo (js/physics.js). ventoMs: vento do ar (corpos com atmosfera).
 // objetivo e modificadores: veja js/missions.js (omitidos = pista, sem modificadores).
@@ -10,14 +11,14 @@ export const LEVELS = [
   {
     id: 1, nome: 'Mar da Tranquilidade',
     fuel: 600, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
-    terrain: { seed: 11, amp: 3, craters: [{ angle: -0.1, r: 40, depth: 4 }, { angle: 0.085, r: 50, depth: 6 }] },
+    terrain: { seed: 11, campo: true, amp: 1, craters: [{ angle: -0.1, r: 40, depth: 4 }, { angle: 0.085, r: 50, depth: 6 }] },
     platform: { angle: 0, halfWidth: 14 },
     start: { angle: 0, alt: 90 }, // aula: começa em cima da pista, só precisa frear
   },
   {
     id: 2, nome: 'Planície Rochosa',
     fuel: 560, wind: { amp: 0.05, freq: 0.08 }, limits: LIMITES,
-    terrain: { seed: 23, amp: 7, craters: [{ angle: 2.17, r: 45, depth: 8 }, { angle: 2.01, r: 35, depth: 6 }] },
+    terrain: { seed: 23, campo: true, amp: 1.4, craters: [{ angle: 2.17, r: 45, depth: 8 }, { angle: 2.01, r: 35, depth: 6 }] },
     platform: { angle: 2.1, halfWidth: 10 },
     start: { angle: 0, alt: 250, orbit: true },
     objetivo: { tipo: 'descarga', segundos: 3 }, // reabastecimento da base
@@ -25,7 +26,7 @@ export const LEVELS = [
   {
     id: 3, nome: 'Montes Altos',
     fuel: 520, wind: { amp: 0.12, freq: 0.07 }, limits: LIMITES,
-    terrain: { seed: 37, amp: 16, craters: [{ angle: -2.67, r: 50, depth: 10 }, { angle: -2.48, r: 40, depth: 9 }] },
+    terrain: { seed: 37, campo: true, amp: 3.2, craters: [{ angle: -2.67, r: 50, depth: 10 }, { angle: -2.48, r: 40, depth: 9 }] },
     platform: { angle: -2.6, halfWidth: 50 }, // aqui é o campo plano em volta do farol (não há pista)
     start: { angle: 2.083, alt: 250, orbit: true }, // o farol (θ = −2,6) fica 3,2 km à frente, no sentido da órbita: a seta do painel aponta → e ele surge no horizonte
     objetivo: { tipo: 'farol', raio: 50 }, modificadores: ['noite'], // resgate noturno
@@ -33,7 +34,7 @@ export const LEVELS = [
   {
     id: 4, nome: 'Tempestade Solar',
     fuel: 480, wind: { amp: 0.3, freq: 0.09 }, limits: LIMITES,
-    terrain: { seed: 41, amp: 12, craters: [{ angle: 3.07, r: 45, depth: 8 }, { angle: 2.9, r: 55, depth: 12 }] },
+    terrain: { seed: 41, campo: true, amp: 2.4, craters: [{ angle: 3.07, r: 45, depth: 8 }, { angle: 2.9, r: 55, depth: 12 }] },
     platform: { angle: 3.0, halfWidth: 7 },
     start: { angle: 0, alt: 250, orbit: true },
     modificadores: ['motor_falho'], // empuxo a ~60%, oscilando
@@ -41,7 +42,7 @@ export const LEVELS = [
   {
     id: 5, nome: 'Cratera Tycho',
     fuel: 440, wind: { amp: 0.34, freq: 0.12 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
-    terrain: { seed: 59, amp: 10, craters: [{ angle: 3.1, r: 70, depth: 22 }, { angle: 3.0, r: 40, depth: 8 }] },
+    terrain: { seed: 59, campo: true, amp: 2, craters: [{ angle: 3.1, r: 70, depth: 22 }, { angle: 3.0, r: 40, depth: 8 }] },
     platform: { angle: 3.1, halfWidth: 6 }, // perto da emenda (θ = ±π): a volta da Lua não pode ter costura
     start: { angle: -1.0, alt: 250, orbit: true },
     objetivo: { tipo: 'retorno', segundos: 3, altitude: 150 }, // recolhe os instrumentos e volta à órbita
@@ -79,7 +80,7 @@ export const LEVELS = [
     // nariz apontado para ela: a aproximação é só com o RCS. A força de Coriolis da órbita empurra o módulo para o lado;
     // o assistente (docking.js) corrige isso sozinho e freia até uma velocidade segura quando o jogador solta I/K.
     fuel: 260, rcsFuel: 20, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
-    terrain: { seed: 101, amp: 4, craters: [{ angle: 3.15, r: 40, depth: 4 }] },
+    terrain: { seed: 101, campo: true, amp: 1, craters: [{ angle: 3.15, r: 40, depth: 4 }] },
     platform: { angle: 3.05, halfWidth: 8 }, // não usada (sem pouso), mas o terreno exige
     start: { angle: 0, alt: 250, orbit: true, nariz: Math.PI / 2 },
     alvo: {

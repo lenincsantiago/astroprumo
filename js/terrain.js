@@ -42,6 +42,7 @@ function phases(seed) {
 // Muitas pequenas e poucas grandes; as grandes ficam longe do plano. Determinístico pela semente da fase.
 const scatterCache = new WeakMap();
 export function scatterCraters(level, count = 500) {
+  const alcance = level.terrain.campo ? 1.5 : 1; // com borda, a cratera vai até 1,5 raio
   let list = scatterCache.get(level);
   if (list) return list;
   const rnd = mulberry32(level.terrain.seed + 9000);
@@ -53,33 +54,81 @@ export function scatterCraters(level, count = 500) {
     const phi = Math.asin(2 * rnd() - 1);
     const angle = (rnd() * 2 - 1) * Math.PI;
     const depth = r * (0.08 + 0.12 * rnd());
-    if (Math.abs(R * Math.sin(phi)) > r + 5) list.push({ angle, phi, r, depth });
+    if (Math.abs(R * Math.sin(phi)) > r * alcance + 5) list.push({ angle, phi, r, depth });
   }
   scatterCache.set(level, list);
   return list;
 }
 
-const craterDrop = (R, theta, phi, c) => {
+// Campo de crateras (terrain.campo, usado na Lua): uma faixa de ±150 m em torno do plano de voo, inclusive nele.
+// Muitas pequenas e poucas grandes; determinístico pela semente da fase. Longe da pista e da base, para não deformá-las.
+const fieldCache = new WeakMap();
+export function fieldCraters(level, count = 700) {
+  if (!level.terrain.campo) return [];
+  let list = fieldCache.get(level);
+  if (list) return list;
+  const rnd = mulberry32(level.terrain.seed + 4000);
+  const R = raioDe(level), { angle: pista, halfWidth } = level.platform;
+  list = [];
+  for (let i = 0; i < count; i++) {
+    const angle = (rnd() * 2 - 1) * Math.PI, z = (rnd() * 2 - 1) * 150;
+    const r = 8 + 52 * rnd() ** 3, depth = r * (0.075 + 0.08 * rnd());
+    if (Math.hypot(R * wrapAngle(angle - pista), z) > 1.5 * r + halfWidth + 20) list.push({ angle, phi: z / R, r, depth });
+  }
+  fieldCache.set(level, list);
+  return list;
+}
+
+// As crateras do campo separadas em fatias de ângulo: cada ponto só testa as da sua fatia (a malha tem ~180 mil pontos).
+const FATIAS = 256;
+const fatiaDe = (theta) => Math.floor(((wrapAngle(theta) + Math.PI) / (2 * Math.PI)) * FATIAS) % FATIAS;
+const fatiasCache = new WeakMap();
+function craterasPerto(level, theta) {
+  let f = fatiasCache.get(level);
+  if (!f) {
+    f = Array.from({ length: FATIAS }, () => []);
+    const R = raioDe(level), passo = (2 * Math.PI) / FATIAS;
+    for (const c of fieldCraters(level)) {
+      const meio = (1.6 * c.r) / R;
+      const de = Math.floor((c.angle - meio + Math.PI) / passo), ate = Math.floor((c.angle + meio + Math.PI) / passo);
+      for (let i = de; i <= ate; i++) f[((i % FATIAS) + FATIAS) % FATIAS].push(c);
+    }
+    fatiasCache.set(level, f);
+  }
+  return f[fatiaDe(theta)];
+}
+
+// Quanto a cratera rebaixa o ponto (negativo = levanta). borda: fundo em tigela com a beirada alta, até 1,5 raio.
+const craterDrop = (R, theta, phi, c, borda) => {
   const cp = c.phi ?? 0;
   const cosd = Math.min(1, Math.sin(phi) * Math.sin(cp) + Math.cos(phi) * Math.cos(cp) * Math.cos(theta - c.angle));
   const d = (R * Math.acos(cosd)) / c.r;
-  return d < 1 ? c.depth * (1 - d * d) ** 2 : 0;
+  const tigela = d < 1 ? c.depth * (1 - d * d) ** 2 : 0;
+  if (!borda || d >= 1.5) return tigela;
+  return tigela - 0.25 * c.depth * (d < 1 ? d ** 4 : ((1.5 - d) / 0.5) ** 2);
 };
 
 // Terreno sem a área plana: ondulações + crateras da fase + (fora do plano) crateras visuais.
 function rawHeight(level, theta, phi = 0) {
-  const { seed, amp, craters } = level.terrain;
+  const { seed, amp, craters, campo } = level.terrain;
   const [p1, p2] = phases(seed);
   // As cristas das ondas serpenteiam em z (os termos em sin(z) valem 0 no plano de jogo, φ = 0): sem listras retas vistas de cima.
   const R = raioDe(level), K = ondas(R);
   const z = R * phi;
   const e = R / 2000; // as ondas fora do plano de voo acompanham o tamanho do corpo (Lua = 1)
   let h = amp * (0.65 * Math.sin(K[0] * theta + 62 * e * phi + 2.5 * Math.sin(z / 30) + p1) + 0.35 * Math.sin(K[1] * theta - 94 * e * phi + 2 * Math.sin(z / 21) + p2));
-  for (const c of craters) h -= craterDrop(R, theta, phi, c);
+  for (const c of craters) h -= craterDrop(R, theta, phi, c, campo);
+  const alcance = campo ? 1.5 : 1;
+  if (campo && Math.abs(z) < 250) { // fora da faixa do campo (±150 m + a maior borda) não há o que somar
+    for (const c of craterasPerto(level, theta)) {
+      if (Math.abs(phi - c.phi) * R > 1.5 * c.r) continue;
+      h -= craterDrop(R, theta, phi, c, true);
+    }
+  }
   if (phi !== 0) {
     for (const c of scatterCraters(level)) {
-      if (Math.abs(phi - c.phi) * R > c.r) continue; // longe demais em latitude: descarta rápido
-      h -= craterDrop(R, theta, phi, c);
+      if (Math.abs(phi - c.phi) * R > alcance * c.r) continue; // longe demais em latitude: descarta rápido
+      h -= craterDrop(R, theta, phi, c, campo);
     }
   }
   return h;

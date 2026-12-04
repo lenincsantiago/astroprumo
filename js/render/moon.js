@@ -5,7 +5,7 @@ import { objetivoDe } from '../missions.js';
 import { terrainHeightAt, platformY, meshAxis, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
 
-// Textura procedural do terreno, no tom do mundo (corTerreno RGB): ruído, crateras pequenas e, em Europa,
+// Textura procedural do terreno dos outros mundos, no tom de cada um (corTerreno RGB): ruído, crateras pequenas e, em Europa,
 // rachaduras de gelo; em Bennu, pedregulhos.
 function makeMoonTexture(corTerreno = [140, 138, 134], mundo = 'lua', size = 512) {
   const [R0, G0, B0] = corTerreno;
@@ -54,9 +54,75 @@ function makeMoonTexture(corTerreno = [140, 138, 134], mundo = 'lua', size = 512
   return t;
 }
 
+// Sorteio com semente fixa: a Lua é a mesma em toda partida.
+function sorteio(semente) {
+  let a = semente;
+  return () => { a = (a * 48271) % 2147483647; return a / 2147483647; };
+}
+
+// Textura da Lua: grão fino e muitas crateras pequenas (poucas maiores), cada uma com a parede de um lado na sombra
+// e a do outro clara. O que passa da borda do quadrado reaparece do lado oposto, para a repetição não marcar.
+export function makeCraterTexture([R0, G0, B0], size) {
+  const rnd = sorteio(4242);
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = `rgb(${R0},${G0},${B0})`;
+  g.fillRect(0, 0, size, size);
+  const e = size / 1024;
+  for (let i = 0; i < 26000 * e; i++) {
+    const k = 0.72 + rnd() * 0.55, r = (1 + rnd() * 2.5) * e;
+    g.fillStyle = `rgba(${Math.min(255, R0 * k)},${Math.min(255, G0 * k)},${Math.min(255, B0 * k)},${0.15 + rnd() * 0.25})`;
+    g.fillRect(rnd() * size, rnd() * size, r, r);
+  }
+  for (let i = 0; i < 520; i++) {
+    const x = rnd() * size, y = rnd() * size, r = (3 + 62 * rnd() ** 5) * e, forca = 0.55 + rnd() * 0.45;
+    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
+      const px = x + dx, py = y + dy;
+      if (px < -1.6 * r || px > size + 1.6 * r || py < -1.6 * r || py > size + 1.6 * r) continue;
+      const disco = (cx, cy, raio, paradas) => {
+        const gr = g.createRadialGradient(cx, cy, 0, cx, cy, raio);
+        for (const [p, cor] of paradas) gr.addColorStop(p, cor);
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(cx, cy, raio, 0, Math.PI * 2); g.fill();
+      };
+      // halo claro da beirada, fundo escuro, sombra deslocada para um lado e brilho na parede oposta
+      disco(px, py, r * 1.5, [[0.5, 'rgba(225,222,215,0)'], [0.68, `rgba(225,222,215,${0.3 * forca})`], [1, 'rgba(225,222,215,0)']]);
+      disco(px, py, r, [[0, `rgba(45,44,44,${0.22 * forca})`], [0.85, `rgba(45,44,44,${0.3 * forca})`], [1, 'rgba(45,44,44,0)']]);
+      g.lineWidth = r * 0.28;
+      for (const [a, cor] of [[-2.35, `rgba(15,15,18,${0.5 * forca})`], [0.8, `rgba(245,242,235,${0.5 * forca})`]]) {
+        g.strokeStyle = cor;
+        g.beginPath(); g.arc(px, py, r * 0.8, a - 1.1, a + 1.1); g.stroke();
+      }
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+// Manchas grandes (mares e áreas claras) como cor por vértice: soma de ondas na posição 3D, sem emenda nem repetição.
+function pintarManchas(geo) {
+  const rnd = sorteio(977);
+  const ondas = Array.from({ length: 14 }, (_, i) => {
+    const f = (2 * Math.PI) / (i < 7 ? 220 + rnd() * 500 : 45 + rnd() * 130);
+    const u = rnd() * 2 - 1, t = rnd() * 2 * Math.PI, s = Math.sqrt(1 - u * u);
+    return [f * s * Math.cos(t), f * s * Math.sin(t), f * u, rnd() * 2 * Math.PI];
+  });
+  const p = geo.attributes.position, cor = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    let v = 0;
+    for (const [a, b, c, fase] of ondas) v += Math.sin(a * p.getX(i) + b * p.getY(i) + c * p.getZ(i) + fase);
+    cor.fill(Math.min(1.18, Math.max(0.68, 0.95 + v * 0.065)), i * 3, i * 3 + 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+}
+
 // Esfera da Lua. Colunas = ao longo do plano de jogo, começando na pista (a emenda fica no lado oposto da Lua);
 // linhas = latitude, com o centro na base. Posição = (R + h)·direção.
-function buildMoonGeometry(level, tier) {
+function buildMoonGeometry(level, tier, azulejo) {
   const R = raioDe(level);
   const half = Math.PI * R;
   const us = meshAxis(0, -half, half, 1.5, tier.moonCap.lon, 45); // metros ao longo da superfície, a partir da pista
@@ -64,7 +130,7 @@ function buildMoonGeometry(level, tier) {
   const cols = us.length, rows = zs.length;
   const pos = new Float32Array(cols * rows * 3), uv = new Float32Array(cols * rows * 2);
   const py = platformY(level), hw = level.platform.halfWidth, M = 3; // M = folga (m) em volta da pista/base: a malha não pode passar acima da pista
-  const tiles = Math.round((2 * Math.PI * R) / 40); // repetições inteiras da textura ao redor: sem costura
+  const tiles = Math.round((2 * Math.PI * R) / azulejo); // repetições inteiras da textura ao redor: sem costura
   for (let j = 0, k = 0; j < rows; j++) {
     const phi = zs[j] / R, cp = Math.cos(phi), sp = Math.sin(phi);
     for (let i = 0; i < cols; i++, k++) {
@@ -79,7 +145,7 @@ function buildMoonGeometry(level, tier) {
       pos[k * 3 + 1] = rad * Math.cos(theta) * cp;
       pos[k * 3 + 2] = rad * sp;
       uv[k * 2] = ((us[i] + half) / (2 * half)) * tiles;
-      uv[k * 2 + 1] = zs[j] / 40;
+      uv[k * 2 + 1] = zs[j] / azulejo;
     }
   }
   // Muitos vértices (> 65 535): índices de 32 bits, senão o desenho quebra.
@@ -105,8 +171,11 @@ export function createMoon(level, tier) {
   if (semChao(level)) return group; // espaço profundo: sem Lua, sem chão, sem pista
 
   const corpo = bodyOf(level);
-  const tex = makeMoonTexture(corpo.corTerreno, corpo.id);
-  const mesh = new THREE.Mesh(buildMoonGeometry(level, tier), new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
+  const lua = corpo.id === 'lua';
+  const tex = lua ? makeCraterTexture(corpo.corTerreno, tier.shadows ? 1024 : 512) : makeMoonTexture(corpo.corTerreno, corpo.id);
+  const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
+  if (lua) pintarManchas(geo);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0, vertexColors: lua }));
   mesh.receiveShadow = true;
   group.add(mesh);
 
