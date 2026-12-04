@@ -78,4 +78,6 @@ Os modelos 3D do módulo lunar, dos habitats, da cúpula, dos painéis solares e
 
 O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos 3D em `assets/modelos/` ficam fora dela.
 
+O solo da Lua usa a textura *Moon 02*, do Poly Haven (https://polyhaven.com/a/moon_02), em domínio público (CC0): `assets/texturas/`. No jogo a cor é puxada para o cinza.
+
 A imagem da Terra (`assets/terra.jpg`) é da NASA Earth Observatory, *Blue Marble: Next Generation*, reduzida para 2048×1024 e com os oceanos clareados. Fonte: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg
