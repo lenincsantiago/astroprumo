@@ -41,6 +41,7 @@ export const T = {
     hard: { titulo: 'Pouso duro', texto: 'O módulo aguentou, mas a pontuação caiu pela metade.' },
     crash: { titulo: 'Explosão!', texto: 'O módulo foi destruído.' },
     carga: { titulo: 'Carga perdida', texto: 'O módulo pousou, mas a carga foi danificada.' },
+    retorno: { perfect: { titulo: 'Missão cumprida!', texto: 'Instrumentos recolhidos e módulo de volta à órbita. Excelente!' } },
     acoplagem: {
       perfect: { titulo: 'Acoplagem perfeita!', texto: 'Captura suave, dentro de metade dos limites.' },
       hard: { titulo: 'Acoplagem concluída', texto: 'Dentro dos limites, mas sem folga: a pontuação cai pela metade.' },

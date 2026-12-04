@@ -7,6 +7,7 @@ export function textoResultado(r) {
   if (r.objetivo === 'acoplagem' && (r.outcome !== 'crash' || m.includes('acoplagem_brusca'))) {
     return T.resultado.acoplagem[r.outcome === 'crash' ? 'brusca' : r.outcome];
   }
+  if (r.objetivo === 'retorno' && r.outcome === 'perfect') return T.resultado.retorno.perfect; // a missão só acaba em órbita
   if (m.includes('carga_danificada')) return T.resultado.carga;
   if (m.includes('amostra_danificada')) return T.resultado.amostra;
   return T.resultado[r.outcome];
