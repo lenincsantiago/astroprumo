@@ -3,6 +3,7 @@ import { terrainHeightAt, platformY } from '../terrain.js';
 import { raioDe } from '../bodies.js';
 import { criarRochas, criarSombras, prepararRocha } from './rochas.js';
 import { ROVER, DESTROCOS, pedrasTycho } from './tycho-ajuste.js';
+import { NOMES_ROCHA } from './rochas-ajuste.js';
 
 // Cenário da cratera Tycho no referencial da pista. Sem colisão: se um modelo não carregar, o jogo segue sem ele.
 export function createTycho(level) {
@@ -47,7 +48,7 @@ export function createTycho(level) {
 
   const pedras = pedrasTycho(level);
   group.add(criarSombras(pedras, chao));
-  ['SM_RochaA', 'SM_RochaB'].forEach((nome, qual) => carregar(nome, (m) => group.add(criarRochas(prepararRocha(m), pedras.filter((p) => p.modelo === qual), chao))));
+  NOMES_ROCHA.forEach((nome, qual) => carregar(nome, (m) => group.add(criarRochas(prepararRocha(m), pedras.filter((p) => p.modelo === qual), chao))));
 
   group.userData.tick = (t) => { luz.visible = comRover && Math.sin(t * 5) > 0; };
   return group;

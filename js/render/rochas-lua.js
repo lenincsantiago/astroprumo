@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { platformY, wrapAngle } from '../terrain.js';
 import { raioDe } from '../bodies.js';
-import { rochasDaLua, fatiaDaRocha, FATIAS_ROCHA } from './rochas-ajuste.js';
+import { rochasDaLua, fatiaDaRocha, FATIAS_ROCHA, NOMES_ROCHA } from './rochas-ajuste.js';
 import { criarRochas, criarSombras, materialSombra, prepararRocha } from './rochas.js';
 
 const ALCANCE = 900; // m ao longo do voo, para cada lado do módulo (o horizonte em órbita fica a ~1 km)
@@ -31,18 +31,21 @@ export function createRochasLua(level, tier, altura) {
     if (!f.pedras.length) return;
     f.grupo.add(criarSombras(f.pedras, chao, sombra));
     modelos.forEach((m, qual) => {
-      for (const forma of ['geo', 'leve', 'distante']) {
+      for (const forma of ['geo', 'leve']) {
         const lista = f.pedras.filter((p) => p.modelo === qual && formaDe(p) === forma);
         if (lista.length) f.grupo.add(criarRochas({ mat: m.mat, geo: m[forma] }, lista, chao, cima));
       }
     });
+    // as distantes têm todas a mesma forma: uma só chamada de desenho
+    const longe = f.pedras.filter((p) => p.longe);
+    if (longe.length) f.grupo.add(criarRochas({ mat: modelos[0].mat, geo: modelos[0].distante }, longe, chao, cima));
   };
 
   (async () => {
     try {
       const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
       const ler = async (n) => (await new GLTFLoader().loadAsync(`assets/modelos/${n}.gltf`)).scene;
-      modelos = await Promise.all(['SM_RochaA', 'SM_RochaB'].map(async (n) => prepararRocha(await ler(n), await ler(`${n}_leve`))));
+      modelos = await Promise.all(NOMES_ROCHA.map(async (n) => prepararRocha(await ler(n), await ler(`${n}_leve`))));
     } catch (e) {
       console.warn('Modelo das rochas não carregou.', e); // só cenário: o jogo segue sem elas
     }

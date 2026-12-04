@@ -66,12 +66,22 @@ function formaDistante() {
   return sombrear(g);
 }
 
+// Cada fonte tem sua escala e origem: maior dimensão = 1, centrada, com um quarto da altura enterrado.
+function normalizar(modelo) {
+  modelo.updateMatrixWorld(true);
+  const malha = malhaDe(modelo), g = malha.geometry.clone().applyMatrix4(malha.matrixWorld);
+  g.computeBoundingBox();
+  const c = g.boundingBox.getCenter(new THREE.Vector3()), t = g.boundingBox.getSize(new THREE.Vector3());
+  const s = 1 / Math.max(t.x, t.y, t.z), h = t.y * s;
+  return g.translate(-c.x, -c.y, -c.z).scale(s, s, s).translate(0, h / 4 - 0.18, 0); // 0.18: o quanto criarRochas levanta
+}
+
 // modelo: cena do GLTF de uma rocha. leve (opcional): a versão simplificada, que usa o mesmo material.
 export function prepararRocha(modelo, leve) {
   const mat = malhaDe(modelo).material.clone();
   mat.vertexColors = true;
   mat.color.setRGB(1, 0.93, 0.85); // um tom mais quente que o do solo
-  return { mat, geo: sombrear(malhaDe(modelo).geometry), leve: leve && sombrear(malhaDe(leve).geometry), distante: leve && formaDistante() };
+  return { mat, geo: sombrear(normalizar(modelo)), leve: leve && sombrear(normalizar(leve)), distante: leve && formaDistante() };
 }
 
 // para = { geo, mat }; cima(ponto) (opcional): vertical do lugar, para quem está longe da pista numa esfera.
