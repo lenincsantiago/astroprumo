@@ -9,14 +9,32 @@ export function prefersReducedMotion() {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 }
 
-// Escolha inicial pelo aparelho: celular/pouca memória/poucos núcleos = mais simples.
-export function detectTier() {
-  const cores = navigator.hardwareConcurrency ?? 4;
-  const mem = navigator.deviceMemory ?? 4;
-  const touch = navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  if (touch || cores <= 2 || mem <= 2) return 'low';
-  if (cores <= 4 || mem <= 4) return 'medium';
+// Nome da placa de vídeo, como o navegador informa ('' se não informar).
+function nomeDaGpu() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const nome = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return nome;
+  } catch { return ''; }
+}
+
+// Escolha inicial pelo aparelho: celular/pouca memória/poucos núcleos/placa fraca = mais simples.
+export function tierDoAparelho({ cores, mem, touch, gpu }) {
+  if (touch || cores <= 2 || mem <= 2 || /swiftshader|llvmpipe/i.test(gpu)) return 'low';
+  // Vídeo integrado Intel não segura a alta em tela cheia (medido numa ADL-N: 25 a 30 FPS); a linha Arc segura.
+  if (cores <= 4 || mem <= 4 || (/intel/i.test(gpu) && !/\barc\b/i.test(gpu))) return 'medium';
   return 'high';
+}
+
+export function detectTier() {
+  return tierDoAparelho({
+    cores: navigator.hardwareConcurrency ?? 4,
+    mem: navigator.deviceMemory ?? 4,
+    touch: navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),
+    gpu: nomeDaGpu(),
+  });
 }
 
 // Aplica redução de movimento: menos partículas (metade).

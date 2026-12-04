@@ -166,16 +166,24 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   lander.flame.mesh.visible = false;
 
   // Baixa um nível de qualidade (pixel ratio, sombra, bloom, poeira). Retorna o novo nível ou null.
+  // Os shaders do nível novo são compilados antes e a troca só vem 1 s depois, para o jogo não engasgar nela.
+  let trocando = false;
   function downgrade() {
     const next = nextLowerTier(tierKey);
-    if (!next) return null;
-    tierKey = next;
-    tier = tierSettings(next, reducedMotion);
-    const pr = Math.min(window.devicePixelRatio, tier.pixelRatio);
-    renderer.setPixelRatio(pr);
-    composer?.setPixelRatio(pr);
-    sun.castShadow = tier.shadows;
-    resize();
+    if (!next || trocando) return null;
+    trocando = true;
+    renderer.compile(scene, camera); // só dispara a compilação (sem composer: é como o nível novo desenha)
+    setTimeout(() => {
+      trocando = false;
+      tierKey = next;
+      tier = tierSettings(next, reducedMotion);
+      const pr = Math.min(window.devicePixelRatio, tier.pixelRatio);
+      renderer.setPixelRatio(pr);
+      composer?.setPixelRatio(pr);
+      // Sem desligar castShadow: isso recompila todos os shaders (~0,5 s parado). Só para de redesenhar a sombra e a esconde.
+      if (!tier.shadows) { sun.shadow.autoUpdate = false; sun.shadow.intensity = 0; }
+      resize();
+    }, 1000);
     return next;
   }
 

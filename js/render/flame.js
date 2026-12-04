@@ -36,8 +36,9 @@ export function createFlame({ reducedMotion = false } = {}) {
       varying float vT;
       varying vec2 vUv;
       void main() {
-        float fade = pow(1.0 - vT, 1.4);
-        float core = pow(1.0 - vT, 3.0);
+        // na borda, o antisserrilhamento extrapola vT além de 1: pow de base negativa = NaN, e o bloom apagava a tela
+        float fade = pow(max(1.0 - vT, 0.0), 1.4);
+        float core = pow(max(1.0 - vT, 0.0), 3.0);
         float ring = 0.85 + 0.15 * sin(vUv.x * 40.0 + uFlicker * uTime * 30.0);   // faixas do escapamento
         vec3 orange = vec3(1.0, 0.45, 0.08);
         vec3 blue = vec3(0.55, 0.8, 1.0);

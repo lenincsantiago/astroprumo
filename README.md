@@ -60,6 +60,10 @@ Todas as missões ficam liberadas desde o começo.
 
 HTML5, CSS3 e JavaScript puro (módulos ES), com [three.js](https://threejs.org/). Sem framework e sem etapa de build. Sons gerados por código (Web Audio). O progresso fica salvo no navegador.
 
+## Qualidade gráfica
+
+O jogo escolhe a qualidade sozinho pelo aparelho. Para forçar, acrescente `?q=low`, `?q=medium` ou `?q=high` ao endereço. O brilho em volta das luzes e da chama só existe na alta.
+
 ## Rodar no seu computador
 
 ```bash
