@@ -4,6 +4,7 @@ import { createFarol } from './farol.js';
 import { createTycho } from './tycho.js';
 import { createRochasLua } from './rochas-lua.js';
 import { materialSoloLua } from './solo-lua.js';
+import { giroMapa } from './mapa-lua.js';
 import { objetivoDe } from '../missions.js';
 import { wrapAngle, FUNDO, plateauMalha, terrainHeightAt, platformY, meshAxis, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
@@ -178,7 +179,7 @@ export function createMoon(level, tier) {
   const tex = lua ? null : makeMoonTexture(corpo.corTerreno, corpo.id);
   const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
   if (lua) { pintarManchas(geo); pintarDegraus(geo, level); }
-  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
+  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
   mesh.receiveShadow = true;
   group.add(mesh);
 
