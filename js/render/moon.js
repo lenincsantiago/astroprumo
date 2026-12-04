@@ -234,7 +234,7 @@ export function createMoon(level, tier) {
   group.add(frame);
   const ticks = []; // chamados pela cena a cada quadro, com o tempo e o estado do módulo
   group.userData.tick = (t, estado) => { for (const f of ticks) f(t, estado); };
-  if (lua && !level.platform.semBase) { // a cratera Tycho tem o próprio cenário
+  if (lua) {
     const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
     frame.add(rochas);
     ticks.push(rochas.userData.tick);

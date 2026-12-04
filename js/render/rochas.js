@@ -54,12 +54,24 @@ export function criarSombras(pedras, chao, mat = materialSombra()) {
 
 const malhaDe = (modelo) => modelo.getObjectByProperty('isMesh', true);
 
+// Forma bem simples (80 triângulos) para as rochas distantes: bola facetada e irregular.
+function formaDistante() {
+  const g = new THREE.IcosahedronGeometry(0.5, 1), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); // o fator depende só da posição: vértices repetidos continuam juntos
+    v.multiplyScalar(1 + 0.28 * Math.sin(v.x * 17 + v.y * 31 + v.z * 13));
+    p.setXYZ(i, v.x, v.y * 0.75, v.z);
+  }
+  g.computeVertexNormals();
+  return sombrear(g);
+}
+
 // modelo: cena do GLTF de uma rocha. leve (opcional): a versão simplificada, que usa o mesmo material.
 export function prepararRocha(modelo, leve) {
   const mat = malhaDe(modelo).material.clone();
   mat.vertexColors = true;
   mat.color.setRGB(1, 0.93, 0.85); // um tom mais quente que o do solo
-  return { mat, geo: sombrear(malhaDe(modelo).geometry), leve: leve && sombrear(malhaDe(leve).geometry) };
+  return { mat, geo: sombrear(malhaDe(modelo).geometry), leve: leve && sombrear(malhaDe(leve).geometry), distante: leve && formaDistante() };
 }
 
 // para = { geo, mat }; cima(ponto) (opcional): vertical do lugar, para quem está longe da pista numa esfera.

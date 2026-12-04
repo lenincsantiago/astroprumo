@@ -7,6 +7,8 @@ import { criarRochas, criarSombras, materialSombra, prepararRocha } from './roch
 const ALCANCE = 900; // m ao longo do voo, para cada lado do módulo (o horizonte em órbita fica a ~1 km)
 const GRANDE = 6; // m: a partir daqui a rocha usa o modelo completo; abaixo, a versão leve
 
+const formaDe = (p) => (p.longe ? 'distante' : p.tam >= GRANDE ? 'geo' : 'leve');
+
 // Rochas espalhadas pela Lua, no referencial da pista. altura(u, z) = altura do chão desenhado.
 export function createRochasLua(level, tier, altura) {
   const group = new THREE.Group();
@@ -17,7 +19,7 @@ export function createRochasLua(level, tier, altura) {
   };
   const cima = (p) => p.clone().sub(centro).normalize();
   let pedras = rochasDaLua(level).map((p) => ({ ...p, x: p.u }));
-  if (!tier.shadows) pedras = pedras.filter((p, i) => p.tam >= GRANDE || i % 2); // qualidade baixa: metade das pequenas
+  if (!tier.shadows) pedras = pedras.filter((p, i) => (p.tam >= GRANDE && !p.longe) || i % 2); // qualidade baixa: metade das pequenas e distantes
 
   const fatias = Array.from({ length: FATIAS_ROCHA }, () => ({ grupo: new THREE.Group(), pedras: [] }));
   for (const p of pedras) fatias[fatiaDaRocha(p.u)].pedras.push(p);
@@ -29,9 +31,9 @@ export function createRochasLua(level, tier, altura) {
     if (!f.pedras.length) return;
     f.grupo.add(criarSombras(f.pedras, chao, sombra));
     modelos.forEach((m, qual) => {
-      for (const grande of [true, false]) {
-        const lista = f.pedras.filter((p) => p.modelo === qual && (p.tam >= GRANDE) === grande);
-        if (lista.length) f.grupo.add(criarRochas({ mat: m.mat, geo: grande ? m.geo : m.leve }, lista, chao, cima));
+      for (const forma of ['geo', 'leve', 'distante']) {
+        const lista = f.pedras.filter((p) => p.modelo === qual && formaDe(p) === forma);
+        if (lista.length) f.grupo.add(criarRochas({ mat: m.mat, geo: m[forma] }, lista, chao, cima));
       }
     });
   };
