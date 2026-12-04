@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { createBase } from './base.js';
 import { createFarol } from './farol.js';
+import { createTycho } from './tycho.js';
 import { objetivoDe } from '../missions.js';
-import { terrainHeightAt, platformY, meshAxis, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
+import { wrapAngle, FUNDO, plateauMalha, terrainHeightAt, platformY, meshAxis, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
 
 // Textura procedural do terreno dos outros mundos, no tom de cada um (corTerreno RGB): ruído, crateras pequenas e, em Europa,
@@ -120,12 +121,33 @@ function pintarManchas(geo) {
   geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
 }
 
+// Cratera em degraus: patamares claros e paredões escuros, para o relevo aparecer mesmo com o Sol de frente.
+function pintarDegraus(geo, level) {
+  const p = geo.attributes.position, cor = geo.attributes.color, R = raioDe(level);
+  const { pico } = level.terrain;
+  for (let i = 0; pico && i < p.count; i++) { // pico central claro (rocha exposta): sem isso ele parecia uma sombra
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const d = Math.hypot(R * wrapAngle(Math.atan2(x, y) - pico.angle), R * Math.asin(z / Math.hypot(x, y, z)) - pico.z) / pico.r;
+    if (d < 1) { const k = 1 + 0.45 * (1 - d * d); cor.setXYZ(i, cor.getX(i) * k, cor.getY(i) * k, cor.getZ(i) * k); }
+  }
+  for (const c of level.terrain.craters.filter((x) => x.degraus)) {
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const d = Math.hypot(R * wrapAngle(Math.atan2(x, y) - c.angle), R * Math.asin(z / Math.hypot(x, y, z))) / c.r;
+      if (d <= FUNDO || d >= 1.25) continue;
+      const f = d < 1 ? 1 + 0.28 * Math.cos(2 * Math.PI * c.degraus * ((d - FUNDO) / (1 - FUNDO))) : 1 + 0.28 * (1.25 - d) / 0.25;
+      const k = d < FUNDO + 0.05 ? 1 + (f - 1) * ((d - FUNDO) / 0.05) : f; // entra aos poucos a partir do fundo
+      cor.setXYZ(i, cor.getX(i) * k, cor.getY(i) * k, cor.getZ(i) * k);
+    }
+  }
+}
+
 // Esfera da Lua. Colunas = ao longo do plano de jogo, começando na pista (a emenda fica no lado oposto da Lua);
 // linhas = latitude, com o centro na base. Posição = (R + h)·direção.
 function buildMoonGeometry(level, tier, azulejo) {
   const R = raioDe(level);
   const half = Math.PI * R;
-  const us = meshAxis(0, -half, half, 1.5, tier.moonCap.lon, 45); // metros ao longo da superfície, a partir da pista
+  const us = meshAxis(0, -half, half, 1.5, tier.moonCap.lon, plateauMalha(level)); // metros ao longo da superfície, a partir da pista
   const zs = meshAxis(-30, -half / 2, half / 2, 2.5, tier.moonCap.lat, 60, { from: 700, cap: tier.moonCap.latFar }); // metros em z (latitude)
   const cols = us.length, rows = zs.length;
   const pos = new Float32Array(cols * rows * 3), uv = new Float32Array(cols * rows * 2);
@@ -174,7 +196,7 @@ export function createMoon(level, tier) {
   const lua = corpo.id === 'lua';
   const tex = lua ? makeCraterTexture(corpo.corTerreno, tier.shadows ? 1024 : 512) : makeMoonTexture(corpo.corTerreno, corpo.id);
   const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
-  if (lua) pintarManchas(geo);
+  if (lua) { pintarManchas(geo); pintarDegraus(geo, level); }
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0, vertexColors: lua }));
   mesh.receiveShadow = true;
   group.add(mesh);
@@ -228,6 +250,12 @@ export function createMoon(level, tier) {
       l.position.set(s * halfWidth, 0.3, z);
       frame.add(l);
     }
+  }
+  if (level.platform.semBase) { // cratera Tycho: no lugar da base, rover, destroços e rochas
+    const cenario = createTycho(level);
+    frame.add(cenario);
+    group.userData.tick = cenario.userData.tick;
+    return group;
   }
   if (corpo.id !== 'lua') return group; // só a Lua tem a base (Marte e Europa: apenas a pista)
   const base = createBase(R);

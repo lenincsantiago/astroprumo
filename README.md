@@ -25,7 +25,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 | 2 | Lua | Reabastecimento da base, a partir da órbita: a carga é frágil |
 | 3 | Lua | Resgate noturno: achar o farol de um módulo caído |
 | 4 | Lua | Pouso com falha parcial do motor (60% do empuxo, oscilando) |
-| 5 | Lua | Instrumentos científicos no fundo da cratera Tycho |
+| 5 | Lua | Rover com instrumentos no fundo da cratera Tycho |
 | 6 | Marte | Sensor sísmico na cratera Jezero (g = 3,71 m/s²) |
 | 7 | Europa | Pouso de precisão no gelo do Conamara Chaos |
 | 8 | Bennu (asteroide) | Coleta de amostra por toque e arremetida, a menos de 0,1 m/s |
@@ -74,7 +74,7 @@ Depois abra <http://localhost:8000/> no navegador.
 
 ## Créditos e licença do modelo 3D
 
-Os modelos 3D do módulo lunar e dos habitats, da cúpula, dos painéis solares e da antena da base (`assets/modelos/`) foram gerados com o Tripo, no plano gratuito. Eles estão aqui apenas para demonstração, sem fins comerciais, e não fazem parte de nenhuma licença de código deste projeto. O uso segue os termos do Tripo: https://www.tripo3d.ai/terms
+Os modelos 3D do módulo lunar, dos habitats, da cúpula, dos painéis solares e da antena da base, e do rover, dos destroços e das rochas da cratera Tycho (`assets/modelos/`) foram gerados com o Tripo, no plano gratuito. Eles estão aqui apenas para demonstração, sem fins comerciais, e não fazem parte de nenhuma licença de código deste projeto. O uso segue os termos do Tripo: https://www.tripo3d.ai/terms
 
 O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos 3D em `assets/modelos/` ficam fora dela.
 

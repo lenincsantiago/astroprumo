@@ -48,8 +48,8 @@ export const LEVELS = [
     id: 5, nome: 'Cratera Tycho',
     fuel: 440, wind: { amp: 0.34, freq: 0.12 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
     local: { lat: -43.3, lon: -11.4 }, terra: { lat: -25, lon: 135 }, // Tycho
-    terrain: { seed: 59, campo: true, amp: 2, craters: [{ angle: 3.1, r: 70, depth: 22 }, { angle: 3.0, r: 40, depth: 8 }] },
-    platform: { angle: 3.1, halfWidth: 6 }, // perto da emenda (θ = ±π): a volta da Lua não pode ter costura
+    terrain: { seed: 59, campo: true, amp: 2, craters: [{ angle: 3.1, r: 170, depth: 60, degraus: 3 }], pico: { angle: 3.135, z: -55, r: 36, altura: 14 } },
+    platform: { angle: 3.1, halfWidth: 6, semBase: true }, // perto da emenda (θ = ±π): a volta da Lua não pode ter costura
     start: { angle: -1.0, alt: 250, orbit: true },
     objetivo: { tipo: 'retorno', segundos: 3, altitude: 150 }, // recolhe os instrumentos e volta à órbita
   },

@@ -38,6 +38,9 @@ function phases(seed) {
   return p;
 }
 
+// Dentro de uma cratera em degraus só ficam as crateras pequenas: as grandes esconderiam a parede e o fundo.
+const taparia = (level, angle, z, r) => r > 16 && level.terrain.craters.some((c) => c.degraus && Math.hypot(raioDe(level) * wrapAngle(angle - c.angle), z) < 1.5 * c.r);
+
 // Crateras só visuais, espalhadas pela Lua (a física só lê o plano de jogo, φ = 0): nenhuma encosta nesse plano.
 // Muitas pequenas e poucas grandes; as grandes ficam longe do plano. Determinístico pela semente da fase.
 const scatterCache = new WeakMap();
@@ -54,7 +57,7 @@ export function scatterCraters(level, count = 500) {
     const phi = Math.asin(2 * rnd() - 1);
     const angle = (rnd() * 2 - 1) * Math.PI;
     const depth = r * (0.08 + 0.12 * rnd());
-    if (Math.abs(R * Math.sin(phi)) > r * alcance + 5) list.push({ angle, phi, r, depth });
+    if (Math.abs(R * Math.sin(phi)) > r * alcance + 5 && !taparia(level, angle, R * phi, r)) list.push({ angle, phi, r, depth });
   }
   scatterCache.set(level, list);
   return list;
@@ -73,7 +76,7 @@ export function fieldCraters(level, count = 700) {
   for (let i = 0; i < count; i++) {
     const angle = (rnd() * 2 - 1) * Math.PI, z = (rnd() * 2 - 1) * 150;
     const r = 8 + 52 * rnd() ** 3, depth = r * (0.075 + 0.08 * rnd());
-    if (Math.hypot(R * wrapAngle(angle - pista), z) > 1.5 * r + halfWidth + 20) list.push({ angle, phi: z / R, r, depth });
+    if (Math.hypot(R * wrapAngle(angle - pista), z) > 1.5 * r + halfWidth + 20 && !taparia(level, angle, z, r)) list.push({ angle, phi: z / R, r, depth });
   }
   fieldCache.set(level, list);
   return list;
@@ -98,11 +101,22 @@ function craterasPerto(level, theta) {
   return f[fatiaDe(theta)];
 }
 
+export const FUNDO = 0.55;
+// Cratera grande (c.degraus): fundo plano até 0,55 raio, parede em patamares e borda levantada que some a 1,5 raio.
+const craterEmDegraus = (d, { depth, degraus }) => {
+  if (d <= FUNDO) return depth;
+  const borda = 0.2 * depth;
+  if (d >= 1) return d >= 1.5 ? 0 : -borda * ((1.5 - d) / 0.5) ** 2;
+  const t = ((d - FUNDO) / (1 - FUNDO)) * degraus, k = Math.floor(t), f = t - k;
+  return depth - (depth + borda) * ((k + f * f * (3 - 2 * f)) / degraus);
+};
+
 // Quanto a cratera rebaixa o ponto (negativo = levanta). borda: fundo em tigela com a beirada alta, até 1,5 raio.
 const craterDrop = (R, theta, phi, c, borda) => {
   const cp = c.phi ?? 0;
   const cosd = Math.min(1, Math.sin(phi) * Math.sin(cp) + Math.cos(phi) * Math.cos(cp) * Math.cos(theta - c.angle));
   const d = (R * Math.acos(cosd)) / c.r;
+  if (c.degraus) return craterEmDegraus(d, c);
   const tigela = d < 1 ? c.depth * (1 - d * d) ** 2 : 0;
   if (!borda || d >= 1.5) return tigela;
   return tigela - 0.25 * c.depth * (d < 1 ? d ** 4 : ((1.5 - d) / 0.5) ** 2);
@@ -110,7 +124,7 @@ const craterDrop = (R, theta, phi, c, borda) => {
 
 // Terreno sem a área plana: ondulações + crateras da fase + (fora do plano) crateras visuais.
 function rawHeight(level, theta, phi = 0) {
-  const { seed, amp, craters, campo } = level.terrain;
+  const { seed, amp, craters, campo, pico } = level.terrain;
   const [p1, p2] = phases(seed);
   // As cristas das ondas serpenteiam em z (os termos em sin(z) valem 0 no plano de jogo, φ = 0): sem listras retas vistas de cima.
   const R = raioDe(level), K = ondas(R);
@@ -118,6 +132,10 @@ function rawHeight(level, theta, phi = 0) {
   const e = R / 2000; // as ondas fora do plano de voo acompanham o tamanho do corpo (Lua = 1)
   let h = amp * (0.65 * Math.sin(K[0] * theta + 62 * e * phi + 2.5 * Math.sin(z / 30) + p1) + 0.35 * Math.sin(K[1] * theta - 94 * e * phi + 2 * Math.sin(z / 21) + p2));
   for (const c of craters) h -= craterDrop(R, theta, phi, c, campo);
+  if (pico) { // pico central de cratera, fora da linha de voo
+    const d = Math.hypot(R * wrapAngle(theta - pico.angle), z - pico.z) / pico.r;
+    if (d < 1) h += pico.altura * (1 - d * d) ** 2;
+  }
   const alcance = campo ? 1.5 : 1;
   if (campo && Math.abs(z) < 250) { // fora da faixa do campo (±150 m + a maior borda) não há o que somar
     for (const c of craterasPerto(level, theta)) {
@@ -163,6 +181,9 @@ export function terrainHeightAt(level, theta, phi = 0) {
   const s = t * t * (3 - 2 * t); // smoothstep
   return py + (raw - py) * s;
 }
+
+// Até onde a malha usa o passo fino: 45 m da pista, ou até a borda de uma cratera em degraus (parede íngreme).
+export const plateauMalha = (level) => Math.max(45, ...level.terrain.craters.filter((c) => c.degraus).map((c) => 1.25 * c.r));
 
 // Posições (m) de lo a hi, ordenadas, para a malha desenhada: passo `fine` até `plateau` de distância de c,
 // depois cresce com a distância até `cap`. Perto da pista a malha é fina; longe dela, larga.
