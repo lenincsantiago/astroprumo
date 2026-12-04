@@ -1,0 +1,150 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 17970,
+      "bufferView": 0,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 5174,
+      "max": [
+        0.499908447265625,
+        0.191558837890625,
+        0.17626953125
+      ],
+      "min": [
+        -0.5,
+        -0.1937713623046875,
+        -0.17626953125
+      ],
+      "bufferView": 1,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 5174,
+      "bufferView": 1,
+      "byteOffset": 12
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 5174,
+      "bufferView": 1,
+      "byteOffset": 24
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 35940,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 35940,
+      "byteLength": 165568,
+      "byteStride": 32,
+      "target": 34962
+    }
+  ],
+  "samplers": [
+    {
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    },
+    {
+      "source": 1,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "Color_01a23ed7-0c2b-7e56-bc01-faaf09738eb7",
+      "mimeType": "image/jpeg",
+      "uri": "SM_Habitat_cor.jpg"
+    },
+    {
+      "name": "ORM_01a23ed7-0c2b-7e56-bc01-faaf09738eb7",
+      "mimeType": "image/jpeg",
+      "uri": "SM_Habitat_orm.jpg"
+    },
+    {
+      "name": "NormalGL_01a23ed7-0c2b-7e56-bc01-faaf09738eb7",
+      "mimeType": "image/png",
+      "uri": "SM_Habitat_normal.png"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "SM_Habitat.bin",
+      "byteLength": 201508
+    }
+  ],
+  "materials": [
+    {
+      "name": "tripo_material_01a23ed7-0c2b-7e56-bc01-faaf09738eb7",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "tripo_node_01a23ed7-0c2b-7e56-bc01-faaf09738eb7",
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0
+}
