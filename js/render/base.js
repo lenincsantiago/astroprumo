@@ -26,6 +26,9 @@ export function createBase(raio = 2000) {
     }
   }
 
+  // Tira as formas de reserva e libera a memória de vídeo delas (o material é compartilhado: fica).
+  const descartar = (...objs) => { for (const o of objs) o.traverse((n) => n.geometry?.dispose()); group.remove(...objs); };
+
   const add = (geo, mat, x, y, z, rot) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y - (x * x + z * z) / (2 * raio), z); // a Lua é curva: o chão cai (x²+z²)/2R longe da pista
@@ -55,7 +58,7 @@ export function createBase(raio = 2000) {
       h.position.set(x, yHab - (x * x + zMod * zMod) / (2 * raio), zMod);
       group.add(h);
     }
-    group.remove(...cascos);
+    descartar(...cascos);
     // janelas passam para a superfície do casco novo (mais estreito)
     for (const j of janelas) { j.position.y -= 0.9; j.position.z = zMod + 2.95; }
   });
@@ -71,7 +74,7 @@ export function createBase(raio = 2000) {
     modelo.rotation.y = cup.giroY;
     modelo.position.set(0, cup.y - (cup.z * cup.z) / (2 * raio), cup.z);
     group.add(modelo);
-    group.remove(cupula, janelaCupula);
+    descartar(cupula, janelaCupula);
     // duas janelas acesas na faixa de janelas do modelo, uma de cada lado do tubo
     for (const a of [-0.45, 0.45]) add(new THREE.BoxGeometry(1.3, 0.8, 0.2), windowMat, 4.75 * Math.sin(a), 2.7, cup.z + 4.75 * Math.cos(a), [0, a, 0]);
   });
@@ -151,11 +154,11 @@ export function createBase(raio = 2000) {
   };
   carregar('SM_Painel', (modelo) => {
     for (const x of pn.xs) for (const z of pn.zs) colocar(modelo.clone(), pn, x, z);
-    group.remove(reservaPaineis);
+    descartar(reservaPaineis);
   });
   carregar('SM_Antena', (modelo) => {
     colocar(modelo, an, an.x, an.z);
-    group.remove(reservaAntena);
+    descartar(reservaAntena);
     // luz vermelha na ponta do mastro do modelo, que não fica bem no centro do arquivo
     red.position.set(an.x - 0.29, 18.2 - (an.x * an.x + an.z * an.z) / (2 * raio), an.z - 0.27);
   });

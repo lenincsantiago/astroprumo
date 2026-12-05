@@ -9,7 +9,7 @@ export function createHud(root) {
   const el = {
     alt: q('#d-alt'), vy: q('#d-vy'), vx: q('#d-vx'), tilt: q('#d-tilt'), base: q('#d-base'),
     fase: q('#h-fase'), comb: q('#h-comb'), barra: q('.painel-missao .barra-comb'), fill: q('.painel-missao .barra-comb i'),
-    pontos: q('#h-pontos'), vidas: q('#h-vidas'), obj: q('#h-obj'),
+    pontos: q('#h-pontos'), obj: q('#h-obj'),
     painelVoo: root.querySelector('.painel-voo'), acopl: document.getElementById('painel-acoplagem'),
     a: { dist: q('#a-dist'), closing: q('#a-closing'), lat: q('#a-lat'), desvio: q('#a-desvio'), align: q('#a-align'), giro: q('#a-giro') },
     rcs: document.getElementById('h-rcs'), rcsFill: document.querySelector('#h-rcs i'), rcsPct: document.getElementById('h-rcs-pct'),
@@ -31,17 +31,19 @@ export function createHud(root) {
     if (status === null) { // longe do solo (órbita): sem cores de alerta
       setAttr(node, 'data-status', 'none');
       setText(node.querySelector('.ic'), '');
+      setAttr(node.querySelector('.ic'), 'aria-hidden', 'true'); // sem ícone, o leitor não repete o último estado
     } else if (status) {
       setAttr(node, 'data-status', status);
       const ic = node.querySelector('.ic');
       setText(ic, ICON[status]);
       setAttr(ic, 'aria-label', T.status[status]);
+      setAttr(ic, 'aria-hidden', 'false');
     }
   }
 
   return {
     show(on) { root.hidden = !on; if (!on) el.descarga.hidden = true; }, // a barra de descarga fica fora de #hud: esconder junto
-    // info: { alt, vy, vx, tiltDeg, fuelPct, score, lives, faseTexto, limits }
+    // info: { alt, vy, vx, tiltDeg, fuelPct, score, faseTexto, limits }
     update(info) {
       const { limits } = info;
       dado(el.alt, info.alt.toFixed(0));
@@ -91,8 +93,6 @@ export function createHud(root) {
       setAttr(el.barra, 'aria-valuenow', String(pct));
       setAttr(el.barra, 'data-baixo', pct <= 20 ? '1' : '0');
       setText(el.pontos, String(info.score));
-      setText(el.vidas, '♥'.repeat(Math.max(0, info.lives)) + '♡'.repeat(Math.max(0, 3 - info.lives)));
-      setAttr(el.vidas, 'aria-label', T.vidasRestantes(info.lives));
       setText(el.fase, info.faseTexto);
     },
   };

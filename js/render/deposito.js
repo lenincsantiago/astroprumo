@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Depósito de combustível (alvo da missão 10) no referencial LOCAL: +y = a direção da porta, que gira junto com o
+// Depósito de combustível (alvo da missão 9) no referencial LOCAL: +y = a direção da porta, que gira junto com o
 // depósito (0,5°/s). Tanque cilíndrico (13 m de ponta a ponta) com faixas de aviso e um colar de acoplagem em +y, na
 // ponta da cúpula: rs ≥ 7,5 (com rs menor a porta ficaria dentro do tanque e o módulo "entraria" nele).
 // group.userData.tick(t) pisca as luzes da porta.

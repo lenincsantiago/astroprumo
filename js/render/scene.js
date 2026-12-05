@@ -10,6 +10,8 @@ import { createDeposito } from './deposito.js';
 import { createMoon, disposeGroup } from './moon.js';
 import { createSky } from './sky.js';
 import { createLanderModel } from './lander.js';
+import { createLanterna } from './lanterna.js';
+import { lanternaLigada } from '../lanterna.js';
 import { ParticlePool } from './particles.js';
 import { createCameraRig } from './camera.js';
 import { tierSettings, nextLowerTier } from './quality.js';
@@ -42,8 +44,8 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   scene.add(sun, sun.target);
   const hemi = new THREE.HemisphereLight(0x3a4a78, 0x1a1816, 0.7); // "céu" = para cima local (muda ao dar a volta na Lua)
   scene.add(hemi);
-  // Noite: sem Sol; só a luz de reflexão do módulo (lanternas), o farol e as luzes da pista.
-  const lamp = new THREE.PointLight(0xcfe3ff, 900, 110, 2);
+  // Noite: sem Sol; só uma luz fraca sobre o próprio módulo, a lanterna, o farol e as luzes da pista.
+  const lamp = new THREE.PointLight(0xcfe3ff, 300, 110, 2);
   lamp.visible = false;
   scene.add(lamp);
 
@@ -53,6 +55,10 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   const lander = createLanderModel({ reducedMotion });
   scene.add(lander.group);
   lander.usarModelo(); // sem await: o jogo abre já e o modelo entra quando chegar
+
+  const lanterna = createLanterna();
+  scene.add(lanterna.group);
+  let acesa = false;
 
   const dust = new ParticlePool(tier.dust, { size: 1.1, opacity: 0.55 });
   const boom = new ParticlePool(tier.explosion, { size: 1.6 });
@@ -85,6 +91,8 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
     dust.clear(); boom.clear(); rcs.clear(); engineLight.intensity = 0;
     guia.visible = false;
     lander.group.visible = true;
+    acesa = false;
+    lanterna.update(false, 0);
     flash.intensity = 0;
     rig.reset();
   }
@@ -105,7 +113,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       dustRgb = corpo.corPoeira;
       sky.setCorpo(corpo.corpoNoCeu);
       const noite = modificadoresDe(lv).includes('noite');
-      // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu, e a lanterna do módulo
+      // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu, e a luz sobre o módulo
       sun.intensity = sunBase;
       sun.visible = !noite; hemi.intensity = noite ? 0.3 : 0.7; lamp.visible = noite;
       if (moon) { scene.remove(moon); disposeGroup(moon); }
@@ -161,10 +169,12 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   setLevel(level);
   resize();
 
-  // Compila os shaders antes do primeiro quadro (a chama fica invisível, então precisa ser forçada).
+  // Compila os shaders antes do primeiro quadro (chama e feixes ficam invisíveis, então precisam ser forçados).
   lander.flame.mesh.visible = true;
+  for (const f of lanterna.focos) f.feixe.visible = true;
   await renderer.compileAsync(scene, camera);
   lander.flame.mesh.visible = false;
+  for (const f of lanterna.focos) f.feixe.visible = false;
 
   // Baixa um nível de qualidade (pixel ratio, sombra, bloom, poeira). Retorna o novo nível ou null.
   // Os shaders do nível novo são compilados antes e a troca só vem 1 s depois, para o jogo não engasgar nela.
@@ -192,11 +202,14 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
 
   return {
     renderer, camera, scene, downgrade, setLevel, resize,
+    get lanternaAcesa() { return acesa; },
+    get level() { return currentLevel; },
     get tierKey() { return tierKey; },
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, programs: renderer.info.programs?.length ?? 0 }),
     // Lê o estado da física e atualiza tudo que se vê. frameDt = tempo real do quadro.
     // rotate = -1|0|1: a tecla de giro apertada (para os jatos de giro).
-    update(state, frameDt, rotate = 0, showTrail = true, simTime = 0) {
+    // manual = escolha do jogador para a lanterna (null = automática).
+    update(state, frameDt, rotate = 0, showTrail = true, simTime = 0, manual = null) {
       time += frameDt;
       moon?.userData.tick?.(time, state);
       const lv = currentLevel;
@@ -208,6 +221,12 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       const altitude = altitudeOf(state, lv);
       hemi.position.set(fr.up.x, fr.up.y, 0);
       lamp.position.set(state.x + fr.up.x * 5, state.y + fr.up.y * 5, 8); // lanterna do módulo, um pouco à frente
+
+      const sol = fr.up.x * sunDir.x + fr.up.y * sunDir.y;
+      acesa = lanternaLigada(acesa, { sol, noite: modificadoresDe(lv).includes('noite'), semChao: semChao(lv), manual });
+      lanterna.group.position.copy(lander.group.position);
+      lanterna.group.rotation.z = lander.group.rotation.z;
+      lanterna.update(acesa && lander.group.visible, fr.vt); // some junto com o módulo na explosão
 
       // Poeira: sai do solo abaixo do motor quando perto dele. Velocidades em (tangente, para cima) -> (x, y).
       const reach = 22;

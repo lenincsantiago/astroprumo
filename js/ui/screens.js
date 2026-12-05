@@ -72,12 +72,11 @@ export function createScreens(root, actions) {
     levels(levels, game) {
       open('fases', T.selecionarFase,
         h('ul', { class: 'lista-fases' }, levels.map((lv, i) => {
-          const livre = i < game.unlocked;
           const best = game.best[lv.id];
           return h('li', {}, h('button', {
-            type: 'button', class: 'botao fase', disabled: !livre, onclick: () => actions.startLevel(i),
+            type: 'button', class: 'botao fase', onclick: () => actions.startLevel(i),
           }, h('span', { class: 'fase-nome' }, T.fase(lv.id, lv.nome)),
-          h('span', { class: 'fase-info' }, livre ? `${T.melhor}: ${best ?? T.semPontos}` : T.bloqueada)));
+          h('span', { class: 'fase-info' }, `${T.melhor}: ${best ?? T.semPontos}`)));
         })),
         h('div', { class: 'botoes' }, btn(T.voltar, actions.back)));
     },
@@ -103,19 +102,16 @@ export function createScreens(root, actions) {
       open('resultado', txt.titulo,
         h('p', { class: `sub ${crash ? 'ruim' : 'bom'}` }, txt.texto),
         motivos(r),
-        lines(crash
-          ? [[T.hud.vidas, T.vidasRestantes(game.lives)]]
-          : [[T.pontosFase, r.score], [T.melhor, game.best[game.levelIndex + 1]], [T.total, game.totalScore]]),
+        crash ? null : lines([[T.pontosFase, r.score], [T.melhor, game.best[game.levelIndex + 1]], [T.total, game.totalScore]]),
         curiosidade(game),
         h('div', { class: 'botoes' },
-          crash ? btn(T.tentarDeNovo(game.lives), actions.retry, 'principal') : btn(T.proximaFase, actions.next, 'principal'),
+          crash ? btn(T.tentarDeNovo, actions.retry, 'principal') : btn(T.proximaFase, actions.next, 'principal'),
           btn(T.menuPrincipal, actions.menu)));
     },
 
     gameover(game) {
-      open('fim', game.won ? T.vitoria : T.fimDeJogo,
-        h('p', { class: `sub ${game.won ? 'bom' : 'ruim'}` }, game.won ? T.vitoriaTexto : T.derrota),
-        motivos(game.lastResult),
+      open('fim', T.vitoria, // só se chega aqui concluindo a última missão
+        h('p', { class: 'sub bom' }, T.vitoriaTexto),
         lines([[T.pontuacaoFinal, game.totalScore]]),
         curiosidade(game),
         h('div', { class: 'botoes' }, btn(T.jogarNovamente, actions.playAgain, 'principal'), btn(T.menuPrincipal, actions.menu)));

@@ -1,6 +1,6 @@
 # Astroprumo
 
-Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular. Você pilota um módulo em **10 missões com física real**: pousa na Lua, em Marte, em Europa e num asteroide, e se encontra e acopla com uma estação e um depósito de combustível em movimento.
+Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular. Você pilota um módulo em **9 missões com física real**: pousa na Lua, em Marte, em Europa e num asteroide, e se encontra e acopla com uma estação e um depósito de combustível em movimento.
 
 **Jogue aqui:** https://lenincsantiago.github.io/astroprumo/ (também em https://alert-ivory-pony-34.hostingersite.com/)
 
@@ -24,15 +24,16 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 | 1 | Lua | Pouso de qualificação sobre a pista da Base Prumo (a aula) |
 | 2 | Lua | Reabastecimento da base, a partir da órbita: a carga é frágil |
 | 3 | Lua | Resgate noturno: achar o farol de um módulo caído |
-| 4 | Lua | Pouso com falha parcial do motor (60% do empuxo, oscilando) |
-| 5 | Lua | Rover com instrumentos no fundo da cratera Tycho |
+| 4 | Lua | Rover com instrumentos no fundo da cratera Tycho |
+| 5 | Europa | Pouso de precisão no gelo do Conamara Chaos |
 | 6 | Marte | Sensor sísmico na cratera Jezero (g = 3,71 m/s²) |
-| 7 | Europa | Pouso de precisão no gelo do Conamara Chaos |
-| 8 | Bennu (asteroide) | Coleta de amostra por toque e arremetida, a menos de 0,1 m/s |
-| 9 | Lua | Encontro e acoplagem com a Estação Prumo, em órbita |
-| 10 | Espaço profundo | Acoplagem num depósito de combustível que gira |
+| 7 | Bennu (asteroide) | Coleta de amostra por toque e arremetida, a menos de 0,1 m/s |
+| 8 | Lua | Encontro e acoplagem com a Estação Prumo, em órbita |
+| 9 | Espaço profundo | Acoplagem num depósito de combustível que gira |
 
-Todas as missões ficam liberadas desde o começo.
+Todas as missões ficam liberadas desde o começo, e não há vidas: cada uma pode ser repetida quantas vezes quiser.
+
+Quando o módulo entra na sombra, uma lanterna com três feixes liga sozinha.
 
 ## Física real
 
@@ -53,8 +54,9 @@ Todas as missões ficam liberadas desde o começo.
 | `P` ou `Esc` | pausar |
 | `R` | reiniciar a fase |
 | `M` | ligar ou desligar o som |
+| `F` | ligar ou desligar a lanterna |
 | Toque | botões na tela (nas acoplagens, setas do RCS e o botão Auto do assistente) |
-| Controle de jogo | analógico esquerdo gira, gatilho acelera, analógico direito faz o RCS |
+| Controle de jogo | analógico esquerdo gira, gatilho acelera, analógico direito faz o RCS; nos menus, direcional anda, `A` confirma e `B` volta |
 
 ## Tecnologia
 

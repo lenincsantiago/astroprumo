@@ -58,7 +58,7 @@ html, body, main {
 .painel-voo dl, .painel-acoplagem dl { margin: 0; display: grid; gap: 4px 16px; }
 .painel-acoplagem { top: calc(10px + var(--seguro-t)); left: calc(10px + var(--seguro-l)); }
 .painel-acoplagem[hidden] { display: none; }
-.painel-acoplagem[data-abaixo="1"] { top: calc(196px + var(--seguro-t)); } /* com o painel de voo por cima (missão 9) */
+.painel-acoplagem[data-abaixo="1"] { top: calc(196px + var(--seguro-t)); } /* com o painel de voo por cima (missão 8) */
 .rcs-comb { margin-top: 8px; }
 .dado { display: grid; grid-template-columns: 8.5em 1fr; align-items: baseline; }
 .dado dt { color: var(--suave); font-size: 0.8rem; }
@@ -99,7 +99,6 @@ html, body, main {
 .objetivo-caixa { text-align: left; margin: 14px 0 18px; padding: 10px 12px; border-left: 3px solid var(--acento); background: rgba(125, 211, 252, 0.08); border-radius: 0 8px 8px 0; color: var(--texto); }
 .linha { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; color: var(--suave); }
 .linha b { color: var(--texto); font-size: 1.05rem; }
-.vidas { color: var(--bad) !important; letter-spacing: 0.1em; }
 
 /* ---------- Botões do topo ---------- */
 .barra-topo {
@@ -190,6 +189,8 @@ kbd { font: inherit; font-size: 0.85rem; padding: 2px 8px; border: 1px solid var
 
 #debug { position: fixed; bottom: 8px; left: 8px; z-index: 20; padding: 4px 8px; font: 12px/1.4 ui-monospace, monospace; background: rgba(0, 0, 0, 0.7); border-radius: 4px; white-space: pre; pointer-events: none; /* só aparece com ?debug; não pode bloquear os botões de toque */ }
 .aviso { padding: 1rem; }
+.faixa { position: fixed; z-index: 30; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); text-align: center; pointer-events: none; }
+@media (scripting: none) { #carregando { display: none; } }
 
 /* ---------- Telas pequenas ---------- */
 @media (max-width: 640px), (max-height: 520px) {
@@ -206,8 +207,8 @@ kbd { font: inherit; font-size: 0.85rem; padding: 2px 8px; border: 1px solid var
   .dado small { min-width: 0; }
   .ic { width: 1em; }
   .painel-voo dl { grid-template-columns: repeat(2, 1fr); }
-  .barra-topo { flex-direction: column; }
-  button.icone { min-height: 44px; padding: 0 10px; }
+  .barra-topo { flex-direction: column; width: 112px; } /* textos longos quebram em duas linhas e não cobrem o painel de voo */
+  button.icone { min-height: 44px; padding: 4px 6px; font-size: 0.8rem; }
   .painel-missao { top: auto; bottom: calc(150px + var(--seguro-b)); right: calc(10px + var(--seguro-r)); width: min(200px, 44vw); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -216,7 +217,7 @@ kbd { font: inherit; font-size: 0.85rem; padding: 2px 8px; border: 1px solid var
   /* acoplagem deitada: painel em 2 colunas (mais baixo) e setas do RCS ao lado das de giro, não por cima do painel */
   .painel-acoplagem dl { grid-template-columns: repeat(2, auto); gap: 2px 16px; }
   .grupo-rcs { left: calc(16px + 2 * (var(--toque) + 12px) + 32px + var(--seguro-l)); bottom: calc(16px + var(--seguro-b)); }
-  .painel-acoplagem[data-abaixo="1"] { top: calc(10px + var(--seguro-t)); left: calc(244px + var(--seguro-l)); } /* missão 9: ao lado do painel de voo */
+  .painel-acoplagem[data-abaixo="1"] { top: calc(10px + var(--seguro-t)); left: calc(244px + var(--seguro-l)); } /* missão 8: ao lado do painel de voo */
 }
 
 @media (forced-colors: active) {

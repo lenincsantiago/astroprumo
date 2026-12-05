@@ -1,19 +1,23 @@
-// Estado da campanha: telas, vidas, pontuação e progresso salvo. Puro: o storage é injetado.
-const KEY = 'pousolunar:v1';
-export const LIVES = 3;
+// Estado da campanha: telas, pontuação e progresso salvo. Puro: o storage é injetado.
+const KEY = 'pousolunar:v2';
+const KEY_V1 = 'pousolunar:v1'; // campanha com 10 missões: a antiga 4 saiu (ver DE_V1)
 
 // localStorage pode lançar erro (aba privada, bloqueado): nunca deixa isso quebrar o jogo.
 export function safeStorage() {
   try { return globalThis.localStorage ?? null; } catch { return null; }
 }
 
+const DE_V1 = { 1: 1, 2: 2, 3: 3, 5: 4, 6: 6, 7: 5, 8: 7, 9: 8, 10: 9 }; // número antigo -> novo
+
 function load(storage) {
   const out = { best: {} };
   try {
-    const raw = JSON.parse(storage?.getItem(KEY) ?? 'null');
+    const novo = storage?.getItem(KEY);
+    const raw = JSON.parse(novo ?? storage?.getItem(KEY_V1) ?? 'null');
     if (raw && typeof raw === 'object') {
       for (const [id, v] of Object.entries(raw.best ?? {})) {
-        if (Number.isFinite(v) && v >= 0) out.best[id] = v;
+        const n = novo ? id : DE_V1[id];
+        if (n && Number.isFinite(v) && v >= 0) out.best[n] = v;
       }
     }
   } catch { /* dado corrompido ou storage bloqueado: começa do zero */ }
@@ -28,11 +32,9 @@ export function createGame(storage, levelCount) {
 
   const g = {
     phase: 'menu', // menu | levelSelect | briefing | playing | paused | result | gameover
-    lives: LIVES,
     levelIndex: 0,
     totalScore: 0,
     best: saved.best, // { [id da fase]: melhor pontuação }
-    unlocked: levelCount, // quantidade de fases liberadas: todas, desde a primeira vez (nenhuma fase é obrigatória)
     lastResult: null,
     won: false,
 
@@ -40,8 +42,7 @@ export function createGame(storage, levelCount) {
     openLevelSelect() { g.phase = 'levelSelect'; },
 
     startCampaign(index) {
-      g.levelIndex = Math.min(Math.max(0, index), g.unlocked - 1);
-      g.lives = LIVES;
+      g.levelIndex = Math.min(Math.max(0, index), levelCount - 1);
       g.totalScore = 0;
       g.lastResult = null;
       g.won = false;
@@ -72,11 +73,7 @@ export function createGame(storage, levelCount) {
     finishLanding(result) {
       if (g.phase !== 'playing') return;
       g.lastResult = result;
-      if (result.outcome === 'crash') {
-        g.lives -= 1;
-        g.phase = g.lives <= 0 ? 'gameover' : 'result';
-        return;
-      }
+      if (result.outcome === 'crash') { g.phase = 'result'; return; } // sem vidas: tenta de novo quantas vezes quiser
       const id = g.levelIndex + 1;
       g.totalScore += result.score;
       g.best[id] = Math.max(g.best[id] ?? 0, result.score);

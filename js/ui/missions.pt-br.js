@@ -29,15 +29,6 @@ export const MISSOES = {
     objetivo: 'Pousar a menos de 50 m do farol.',
     curiosidade: 'Uma noite na Lua dura cerca de 14 dias da Terra.',
   },
-  4: {
-    titulo: 'Falha parcial do motor',
-    linhas: [
-      'Tempestade de partículas solares com interferência no sistema de propulsão.',
-      'O empuxo caiu para 60% e oscila. A frenagem precisa começar mais cedo.',
-    ],
-    objetivo: 'Pousar na pista com o empuxo reduzido.',
-    curiosidade: 'A Lua não tem atmosfera densa nem campo magnético global, por isso fica exposta às partículas que vêm do Sol.',
-  },
   6: {
     titulo: 'Sensor sísmico em Marte',
     linhas: [
@@ -48,7 +39,7 @@ export const MISSOES = {
     objetivo: 'Pousar na pista e ficar estável por 3 s para instalar o sensor.',
     curiosidade: 'O rover Perseverance, da NASA, pousou na cratera Jezero em 2021, num local onde já existiu um lago.',
   },
-  7: {
+  5: {
     titulo: 'Pouso de precisão no gelo',
     linhas: [
       'Conamara Chaos, Europa. Gravidade de 1,31 m/s², sem atmosfera. A luz do Sol chega com 1/27 da intensidade da Terra.',
@@ -57,7 +48,7 @@ export const MISSOES = {
     objetivo: 'Pousar com os dois pés na pista, devagar e na vertical.',
     curiosidade: 'As evidências indicam que existe um oceano de água salgada sob o gelo de Europa.',
   },
-  8: {
+  7: {
     titulo: 'Coleta de amostra em Bennu',
     linhas: [
       'Local Nightingale, asteroide Bennu: 490 m de diâmetro e gravidade de 0,00006 m/s², cerca de cem mil vezes menor que a da Terra. A órbita leva 3,5 horas, então a abordagem é direta.',
@@ -67,7 +58,7 @@ export const MISSOES = {
     objetivo: 'Tocar o local a menos de 0,1 m/s, em pé, e permanecer em contato por 5 s para coletar a amostra.',
     curiosidade: 'A sonda OSIRIS-REx coletou uma amostra no local Nightingale em 2020, e a cápsula chegou à Terra em 2023.',
   },
-  9: {
+  8: {
     titulo: 'Encontro com a estação',
     linhas: [
       'A Estação Prumo está em órbita circular da Lua, a 250 m de altitude. O módulo está na mesma órbita, cerca de 15 m atrás da porta, com o nariz já apontado para ela.',
@@ -78,7 +69,7 @@ export const MISSOES = {
     objetivo: 'Acoplar na porta traseira da estação e permanecer travado por 3 s.',
     curiosidade: 'A Estação Espacial Internacional dá uma volta na Terra a cada 90 minutos, aproximadamente.',
   },
-  10: {
+  9: {
     titulo: 'Depósito de combustível',
     linhas: [
       'Espaço profundo: sem planeta, sem gravidade e sem atmosfera. O depósito de combustível gira a 0,5° por segundo, e a porta (as luzes verdes piscando) gira junto.',
@@ -89,7 +80,7 @@ export const MISSOES = {
     objetivo: 'Acoplar na porta do depósito e permanecer travado por 3 s.',
     curiosidade: 'A primeira acoplagem entre duas naves no espaço foi feita pela Gemini 8, em 1966, comandada por Neil Armstrong.',
   },
-  5: {
+  4: {
     titulo: 'Recolher instrumentos',
     linhas: [
       'O rover de coleta espera no piso da cratera Tycho, a 50 m de profundidade, com os dados dos instrumentos científicos. Perto dele estão os destroços de uma sonda antiga. O vento é irregular.',

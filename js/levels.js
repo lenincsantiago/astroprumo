@@ -36,22 +36,21 @@ export const LEVELS = [
     objetivo: { tipo: 'farol', raio: 50 }, modificadores: ['noite'], // resgate noturno
   },
   {
-    id: 4, nome: 'Tempestade Solar',
-    fuel: 480, wind: { amp: 0.3, freq: 0.09 }, limits: LIMITES,
-    local: { lat: -88.1, lon: 45 }, terra: { lat: 0, lon: -160 }, // cratera Shoemaker, polo sul
-    terrain: { seed: 41, campo: true, amp: 2.4, craters: [{ angle: 3.07, r: 45, depth: 8 }, { angle: 2.9, r: 55, depth: 12 }] },
-    platform: { angle: 3.0, halfWidth: 7 },
-    start: { angle: 0, alt: 250, orbit: true },
-    modificadores: ['motor_falho'], // empuxo a ~60%, oscilando
-  },
-  {
-    id: 5, nome: 'Cratera Tycho',
+    id: 4, nome: 'Cratera Tycho',
     fuel: 440, wind: { amp: 0.34, freq: 0.12 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
     local: { lat: -43.3, lon: -11.4 }, terra: { lat: -25, lon: 135 }, // Tycho
     terrain: { seed: 59, campo: true, amp: 2, craters: [{ angle: 3.1, r: 140, depth: 50, degraus: 1 }], pico: { angle: 3.135, z: -55, r: 36, altura: 14 } },
     platform: { angle: 3.1, halfWidth: 6, semBase: true }, // perto da emenda (θ = ±π): a volta da Lua não pode ter costura
     start: { angle: -1.0, alt: 250, orbit: true },
     objetivo: { tipo: 'retorno', segundos: 3, altitude: 150 }, // recolhe os instrumentos e volta à órbita
+  },
+  {
+    id: 5, nome: 'Conamara Chaos', corpo: 'europa',
+    // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
+    fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
+    terrain: { seed: 83, amp: 5, craters: [{ angle: -2.12, r: 40, depth: 5 }, { angle: -2.34, r: 50, depth: 7 }] },
+    platform: { angle: -2.2, halfWidth: 5 },
+    start: { angle: 0, alt: 250, orbit: true },
   },
   {
     id: 6, nome: 'Cratera Jezero', corpo: 'marte',
@@ -63,15 +62,7 @@ export const LEVELS = [
     objetivo: { tipo: 'descarga', segundos: 3 }, // sensor sísmico
   },
   {
-    id: 7, nome: 'Conamara Chaos', corpo: 'europa',
-    // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
-    fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
-    terrain: { seed: 83, amp: 5, craters: [{ angle: -2.12, r: 40, depth: 5 }, { angle: -2.34, r: 50, depth: 7 }] },
-    platform: { angle: -2.2, halfWidth: 5 },
-    start: { angle: 0, alt: 250, orbit: true },
-  },
-  {
-    id: 8, nome: 'Local Nightingale', corpo: 'bennu',
+    id: 7, nome: 'Local Nightingale', corpo: 'bennu',
     // Bennu: tamanho e gravidade reais (raio 245 m, g = 6e-5 m/s²). Propulsores de controle fino (30 N): toque e arremetida.
     fuel: 60, wind: { amp: 0, freq: 0.1 }, limits: { vy: 0.2, vx: 0.2, tiltDeg: 10 },
     modulo: { dryMass: 1500, maxThrust: 30, maxFuelFlow: 0.0139 },
@@ -81,7 +72,7 @@ export const LEVELS = [
     objetivo: { tipo: 'amostra', segundos: 5 },
   },
   {
-    id: 9, nome: 'Encontro orbital', // lua
+    id: 8, nome: 'Encontro orbital', // lua
     // Estação em órbita circular lunar (js/docking.js). O módulo está na MESMA órbita, ~15 m atrás da porta e já com o
     // nariz apontado para ela: a aproximação é só com o RCS. A força de Coriolis da órbita empurra o módulo para o lado;
     // o assistente (docking.js) corrige isso sozinho e freia até uma velocidade segura quando o jogador solta I/K.
@@ -97,7 +88,7 @@ export const LEVELS = [
     objetivo: { tipo: 'acoplagem', segundos: 3 },
   },
   {
-    id: 10, nome: 'Depósito em órbita profunda', corpo: 'espaco',
+    id: 9, nome: 'Depósito em órbita profunda', corpo: 'espaco',
     // Espaço profundo: sem planeta, gravidade ou atmosfera. Depósito de combustível girando a 0,5°/s; a origem é o depósito.
     fuel: 40, rcsFuel: 16, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
     terrain: { seed: 1, amp: 0, craters: [] },

@@ -27,7 +27,7 @@ const HOLD_LAND_MS = 1400;
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const showDebug = params.has('debug');
-const tierKey = TIERS[params.get('q')] ? params.get('q') : detectTier();
+const tierKey = Object.hasOwn(TIERS, params.get('q') ?? '') ? params.get('q') : detectTier();
 const reducedMotion = prefersReducedMotion();
 
 const storage = safeStorage();
@@ -40,6 +40,7 @@ try {
 } catch (erro) {
   // WebGL indisponível (GPU desativada, navegador antigo): avisa em vez de tela preta.
   console.error(erro);
+  $('carregando').remove();
   const aviso = document.createElement('p');
   aviso.className = 'aviso';
   aviso.setAttribute('role', 'alert');
@@ -48,11 +49,13 @@ try {
   throw erro;
 }
 
+$('carregando').remove(); // só chega aqui com o three.js carregado e o 3D funcionando
 const hud = createHud($('hud'));
 const governor = createFpsGovernor(); // baixa a qualidade sozinho se o FPS ficar abaixo de 45
 const touchEl = $('toque');
 const pauseBtn = $('pausa');
 const muteBtn = $('mudo');
+const lanternBtn = $('lanterna');
 const announceEl = $('anuncios');
 
 // ---------- estado da partida ----------
@@ -64,6 +67,8 @@ let holdUntil = 0;
 let shownPhase = null;
 let shownBrief = -1; // fase do briefing que está na tela
 let lowFuelSaid = false, noFuelSaid = false;
+let lanterna = null; // escolha do jogador (true/false); null = automática, volta a cada reinício da missão
+let lanternaDita = false; // último estado mostrado no botão
 let touchSeen = false;
 let lastRotate = 0; // giro apertado no último passo (jatos de giro: visual e som)
 let unloading = null; // descarga em andamento: { total, elapsed, r } (segundos parado antes do resultado)
@@ -89,6 +94,7 @@ function startLevel() {
   simTime = 0; resolved = false; holdUntil = 0; unloading = null; subida = null;
   lowFuelSaid = noFuelSaid = false;
   strandedCheck = 0;
+  lanterna = null; paintLanterna(false);
   $('toque-rcs').hidden = !level.rcsFuel; // botões de RCS só nas missões com tanque de RCS
   document.querySelector('[data-touch="rcs-auto"]').hidden = !level.alvo?.assistente; // "Auto" só com o assistente
   const alt0 = altitudeOf(state, level);
@@ -105,6 +111,7 @@ function showPreview(index = 0) { // pano de fundo do menu (fase 1) e do briefin
   level = LEVELS[index];
   state = createLander(level);
   resolved = false;
+  lanterna = null;
   audio.silence();
   view.setLevel(level);
 }
@@ -144,11 +151,31 @@ function paintMute() {
   muteBtn.classList.toggle('desligado', audio.muted);
 }
 
-const input = createInput({ onPause: togglePause, onRestart: restartIfPlaying, onMute: toggleMute }, touchEl);
+function toggleLanterna() {
+  if (game.phase === 'playing') lanterna = !view.lanternaAcesa;
+}
+function paintLanterna(acesa) {
+  lanternaDita = acesa;
+  lanternBtn.textContent = `${T.hud.lanterna}: ${acesa ? 'ligada' : 'desligada'}`;
+}
+// Controle de videogame nas telas: direcional ou analógico anda entre os botões, A aperta, B volta.
+const botoesDaTela = () => (screens.open ? [...$('telas').querySelectorAll('button:not([disabled])')] : []);
+function onNav(passo) {
+  const b = botoesDaTela();
+  if (!b.length) return;
+  const i = b.indexOf(document.activeElement);
+  const alvo = b[i < 0 ? 0 : (i + passo + b.length) % b.length];
+  alvo.focus({ focusVisible: true });
+  alvo.scrollIntoView({ block: 'nearest' });
+}
+function onConfirm() { const b = botoesDaTela(); if (b.includes(document.activeElement)) { audio.unlock(); document.activeElement.click(); } }
+function onBack() { if (screens.open) togglePause(); } // continua a partida pausada ou volta ao menu
+const input = createInput({ onPause: togglePause, onRestart: restartIfPlaying, onMute: toggleMute, onLanterna: toggleLanterna, onNav, onConfirm, onBack }, touchEl);
 // Clique de mouse não deve deixar o foco no botão: senão Espaço (motor) acionaria o botão.
 const onClick = (fn) => (e) => { fn(); if (e.detail > 0) e.currentTarget.blur(); };
 pauseBtn.addEventListener('click', onClick(togglePause));
 muteBtn.addEventListener('click', onClick(toggleMute));
+lanternBtn.addEventListener('click', onClick(toggleLanterna));
 paintMute();
 
 // O navegador só libera o áudio após um gesto do usuário.
@@ -189,7 +216,7 @@ function decolar(r) {
   announce(T.anuncios.decole(level.objetivo.altitude, velocidadeDeOrbita()));
 }
 
-// Fecha a missão: pontos, vidas e tela de resultado. jaPousou = o som e a poeira do toque já foram feitos (descarga).
+// Fecha a missão: pontos e tela de resultado. jaPousou = o som e a poeira do toque já foram feitos (descarga).
 function finalizeLanding(r, jaPousou) {
   // retorno: precisão e suavidade vêm do pouso; o combustível, do fim da subida
   const score = computeScore(subida ? { ...subida.pouso, fuel: state.fuel } : state, level, r.outcome);
@@ -243,11 +270,16 @@ function syncUi() {
   // O briefing também se redesenha se a missão mudou sem passar por outra tela entre dois quadros.
   const mesmaTela = game.phase === shownPhase && !(game.phase === 'briefing' && game.levelIndex !== shownBrief);
   if (mesmaTela || (holding && (game.phase === 'result' || game.phase === 'gameover'))) return;
+  // Montar o terreno trava a tela por 1 a 2 s: primeiro mostra o aviso, e só no quadro seguinte monta.
+  const aMontar = game.phase === 'briefing' ? LEVELS[game.levelIndex] : game.phase === 'menu' ? LEVELS[0] : view.level;
+  if (aMontar !== view.level && $('preparando').hidden) { $('preparando').hidden = false; return; }
+  $('preparando').hidden = true;
   const prev = shownPhase;
   shownPhase = game.phase;
   const flying = shownPhase === 'playing' || shownPhase === 'paused';
   hud.show(flying);
   pauseBtn.hidden = shownPhase !== 'playing';
+  lanternBtn.hidden = shownPhase !== 'playing';
   switch (shownPhase) {
     case 'menu': showPreview(); screens.menu(); break;
     case 'levelSelect': screens.levels(LEVELS, game); break;
@@ -293,7 +325,11 @@ view.renderer.setAnimationLoop((now) => {
   }
   syncUi();
   const flyingScreen = game.phase === 'playing' || game.phase === 'paused'; // traço de trajetória só durante a partida
-  view.update(state, frameSeconds, game.phase === 'playing' ? lastRotate : 0, flyingScreen && !subida, simTime); // sem bússola na subida
+  view.update(state, frameSeconds, game.phase === 'playing' ? lastRotate : 0, flyingScreen && !subida, simTime, lanterna); // sem bússola na subida
+  if (game.phase === 'playing' && view.lanternaAcesa !== lanternaDita) {
+    paintLanterna(view.lanternaAcesa);
+    announce(view.lanternaAcesa ? T.anuncios.lanternaLigada : T.anuncios.lanternaDesligada);
+  }
   view.render();
 
   const flying = game.phase === 'playing' && state.status === 'flying';
@@ -321,7 +357,7 @@ view.renderer.setAnimationLoop((now) => {
     hud.update({
       alt,
       vy: fr.vr, vx: fr.vt, tiltDeg: (fr.tilt * 180) / Math.PI, near: alt < 120, base: padOffset(state, level),
-      fuelPct: Math.max(0, fuelFrac) * 100, score: game.totalScore, lives: game.lives,
+      fuelPct: Math.max(0, fuelFrac) * 100, score: game.totalScore,
       faseTexto: T.fase(level.id, level.nome), limits: level.limits,
       objetivoTexto: subida ? T.hud.decole(level.objetivo.altitude, velocidadeDeOrbita()) : MISSOES[level.id].objetivo, baseRotulo: rotuloAlvo(),
       descarga: unloading ? Math.min(1, unloading.elapsed / unloading.total) : null,

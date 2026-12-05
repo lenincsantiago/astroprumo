@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070d">
   <title>Astroprumo</title>
-  <meta name="description" content="Pilote um módulo espacial em 10 missões: pouse na Lua, em Marte, em Europa e num asteroide, e acople numa estação. Física real, direto no navegador.">
+  <meta name="description" content="Pilote um módulo espacial em 9 missões: pouse na Lua, em Marte, em Europa e num asteroide, e acople numa estação. Física real, direto no navegador.">
   <link rel="canonical" href="https://lenincsantiago.github.io/astroprumo/">
   <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://lenincsantiago.github.io/astroprumo/">
   <meta property="og:title" content="Astroprumo">
-  <meta property="og:description" content="Pilote um módulo espacial em 10 missões: pouse na Lua, em Marte, em Europa e num asteroide, e acople numa estação. Física real, no navegador, para computador e celular.">
+  <meta property="og:description" content="Pilote um módulo espacial em 9 missões: pouse na Lua, em Marte, em Europa e num asteroide, e acople numa estação. Física real, no navegador, para computador e celular.">
   <meta property="og:image" content="https://lenincsantiago.github.io/astroprumo/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -44,20 +44,20 @@
     <section class="painel painel-voo" aria-label="Instrumentos de voo">
       <dl>
         <div class="dado" id="d-alt"><dt>Altitude</dt><dd><span class="v">0</span><small>m</small></dd></div>
-        <div class="dado" id="d-vy"><dt>Vel. vertical</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>m/s</small></dd></div>
-        <div class="dado" id="d-vx"><dt>Vel. horizontal</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>m/s</small></dd></div>
+        <div class="dado" id="d-vy"><dt>Vel. vertical</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>m/s</small></dd></div>
+        <div class="dado" id="d-vx"><dt>Vel. horizontal</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>m/s</small></dd></div>
         <div class="dado" id="d-base"><dt>Base</dt><dd><span class="v">—</span></dd></div>
-        <div class="dado" id="d-tilt"><dt>Inclinação</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>°</small></dd></div>
+        <div class="dado" id="d-tilt"><dt>Inclinação</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>°</small></dd></div>
       </dl>
     </section>
     <section class="painel painel-acoplagem" id="painel-acoplagem" aria-label="Aproximação ao alvo" hidden>
       <dl>
         <div class="dado" id="a-dist"><dt>Distância</dt><dd><span class="v">0</span><small>m</small></dd></div>
-        <div class="dado" id="a-closing"><dt>Aproximação</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>m/s</small></dd></div>
-        <div class="dado" id="a-lat"><dt>Vel. lateral</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>m/s</small></dd></div>
-        <div class="dado" id="a-desvio"><dt>Desvio da porta</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>m</small></dd></div>
-        <div class="dado" id="a-align"><dt>Alinhamento</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>°</small></dd></div>
-        <div class="dado" id="a-giro"><dt>Giro relativo</dt><dd><span class="ic" role="img"></span><span class="v">0</span><small>°/s</small></dd></div>
+        <div class="dado" id="a-closing"><dt>Aproximação</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>m/s</small></dd></div>
+        <div class="dado" id="a-lat"><dt>Vel. lateral</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>m/s</small></dd></div>
+        <div class="dado" id="a-desvio"><dt>Desvio da porta</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>m</small></dd></div>
+        <div class="dado" id="a-align"><dt>Alinhamento</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>°</small></dd></div>
+        <div class="dado" id="a-giro"><dt>Giro relativo</dt><dd><span class="ic" role="img" aria-hidden="true"></span><span class="v">0</span><small>°/s</small></dd></div>
       </dl>
       <div class="comb rcs-comb">
         <span>RCS</span>
@@ -74,13 +74,13 @@
         <b id="h-comb">100%</b>
       </div>
       <p class="linha"><span>Pontos</span><b id="h-pontos">0</b></p>
-      <p class="linha"><span>Vidas</span><b id="h-vidas" class="vidas"></b></p>
     </section>
   </div>
 
   <div id="h-descarga" class="descarga" role="progressbar" aria-label="Descarregando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span>Descarregando…</span><div class="barra-descarga"><i></i></div></div>
 
   <div class="barra-topo">
+    <button id="lanterna" type="button" class="icone" hidden>Lanterna</button>
     <button id="pausa" type="button" class="icone" hidden>Pausa</button>
     <button id="mudo" type="button" class="icone">Som</button>
   </div>
@@ -101,9 +101,11 @@
   </div>
 
   <div id="telas" hidden></div>
+  <p id="preparando" class="aviso faixa" role="status" hidden>Preparando missão…</p>
   <div id="anuncios" class="so-leitor" role="status" aria-live="polite"></div>
   </main>
   <div id="debug" hidden></div>
+  <p id="carregando" class="aviso faixa" role="status">Carregando o jogo… Se não abrir, verifique a internet e recarregue a página.</p>
   <noscript><p class="aviso">Este jogo precisa de JavaScript ativado.</p></noscript>
   <script type="module" src="js/main.js"></script>
 </body>

@@ -4,7 +4,6 @@
 // O "para cima" local é radial (θ = atan2(x, y)).
 // Ângulo: 0 = apontando para +y; positivo = sentido horário. De pé em θ => angle = θ.
 import { MOON_RADIUS, groundRadius, wrapAngle } from './terrain.js';
-import { motorFactor } from './missions.js';
 import { raioDe, gravidade, velocidadeCircular, densidade } from './bodies.js';
 
 // Giro (rad/s, horário) do alvo da missão de acoplagem: a estação gira uma volta por órbita (gradiente de gravidade);
@@ -133,7 +132,7 @@ export function step(s, input, dt, level, t) {
   s.throttleApplied = throttle;
 
   const mod = moduloDe(level);
-  const force = throttle * mod.maxThrust * motorFactor(level, t); // motor_falho entrega só uma fração do empuxo
+  const force = throttle * mod.maxThrust;
   const a = force / s.mass;
   const r = Math.hypot(s.x, s.y);
   const wind = windAccel(level, t);
@@ -156,7 +155,7 @@ export function step(s, input, dt, level, t) {
     const k = (0.5 * rho * PHYS.cd * PHYS.area * vrel) / s.mass;
     ax -= k * rx; ay -= k * ry;
   }
-  // RCS: translação ao longo dos eixos do módulo (x = direita do módulo, y = nariz), 25 N por eixo.
+  // RCS: translação ao longo dos eixos do módulo (x = direita do módulo, y = nariz), 50 N por eixo.
   const rc = input.rcs;
   if (rc && s.rcsFuel > 0 && (rc.x || rc.y)) {
     const cx = Math.max(-1, Math.min(1, rc.x || 0)), cy = Math.max(-1, Math.min(1, rc.y || 0));

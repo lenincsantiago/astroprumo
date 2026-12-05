@@ -12,7 +12,7 @@ export function approach(current, target, rate, dt) {
   return Math.abs(d) <= step ? target : current + Math.sign(d) * step;
 }
 
-// handlers: { onPause, onRestart, onMute } são chamados nas teclas P/Esc, R e M e no Start do gamepad.
+// handlers: { onPause, onRestart, onMute, onLanterna } são chamados nas teclas P/Esc, R, M e F e no Start do gamepad.
 export function createInput(handlers, touchRoot) {
   const kb = createKeyboard(handlers);
   const touch = createTouch(touchRoot);

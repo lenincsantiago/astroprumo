@@ -13,10 +13,11 @@ export const T = {
     ['R', 'reiniciar a fase'],
     ['I J K L', 'propulsores de translação (RCS), nas missões de acoplagem'],
     ['M', 'ligar/desligar o som'],
+    ['F', 'ligar/desligar a lanterna (ela liga sozinha na sombra)'],
     ['Toque', 'use os botões na tela'],
   ],
   dica: 'Pouse com os dois pés dentro da plataforma, devagar e na vertical.',
-  dicaOrbita: 'Missões 2 a 7: você começa em órbita. O painel mostra a distância e o lado do objetivo, e a linha azul tracejada aponta para ele. Vire o módulo contra o sentido do voo e ligue o motor para frear.',
+  dicaOrbita: 'Missões 2 a 6: você começa em órbita. O painel mostra a distância e o lado do objetivo, e a linha azul tracejada aponta para ele. Vire o módulo contra o sentido do voo e ligue o motor para frear.',
 
   fase: (n, nome) => `Fase ${n} — ${nome}`,
   briefing: {
@@ -24,11 +25,9 @@ export const T = {
     mundo: (nome, g) => `Mundo: ${nome} · gravidade ${g.toLocaleString('pt-BR', { maximumFractionDigits: 5 })} m/s²`,
   },
   melhor: 'Melhor',
-  bloqueada: 'Bloqueada',
   semPontos: 'sem pontos',
 
-  hud: { altitude: 'Altitude', velV: 'Vel. vertical', velH: 'Vel. horizontal', inclinacao: 'Inclinação',
-    descarregando: 'Descarregando…', coletando: 'Coletando amostra…', recolhendo: 'Recolhendo instrumentos…', decole: (alt, v) => `Decole: suba a ${alt} m, incline para um lado e chegue a ${v} m/s de velocidade horizontal.`, travando: 'Travando…', base: 'Base', farol: 'Farol', pista: 'Pista', local: 'Local', combustivel: 'Combustível', pontos: 'Pontos', vidas: 'Vidas', pausa: 'Pausa', som: 'Som', mudo: 'Mudo' },
+  hud: { descarregando: 'Descarregando…', coletando: 'Coletando amostra…', recolhendo: 'Recolhendo instrumentos…', decole: (alt, v) => `Decole: suba a ${alt} m, incline para um lado e chegue a ${v} m/s de velocidade horizontal.`, travando: 'Travando…', base: 'Base', farol: 'Farol', pista: 'Pista', local: 'Local', pontos: 'Pontos', lanterna: 'Lanterna', som: 'Som' },
   status: { ok: 'seguro', warn: 'atenção', bad: 'perigo' },
 
   pausado: 'Jogo pausado',
@@ -82,13 +81,10 @@ export const T = {
   pontosFase: 'Pontos da fase',
   total: 'Total',
   proximaFase: 'Próxima fase',
-  tentarDeNovo: (v) => `Tentar de novo (${v} ${v === 1 ? 'vida' : 'vidas'})`,
-  vidasRestantes: (v) => `${v} ${v === 1 ? 'vida restante' : 'vidas restantes'}`,
+  tentarDeNovo: 'Tentar de novo',
 
-  fimDeJogo: 'Fim de jogo',
   vitoria: 'Missão cumprida!',
   vitoriaTexto: 'Você concluiu todas as missões.',
-  derrota: 'Acabaram as vidas.',
   jogarNovamente: 'Jogar novamente',
   pontuacaoFinal: 'Pontuação final',
 
@@ -97,6 +93,8 @@ export const T = {
     semCombustivel: 'Sem combustível',
     somLigado: 'Som ligado',
     somDesligado: 'Som desligado',
+    lanternaLigada: 'Lanterna ligada',
+    lanternaDesligada: 'Lanterna desligada',
     inicio: (n, nome, obj) => `Fase ${n}, ${nome}. ${obj}`,
     inicioOrbita: (n, nome, obj) => `Fase ${n}, ${nome}. Você começa em órbita. ${obj}`,
     descarregando: (s) => `Descarregando. Fique parado por ${s} segundos.`,
@@ -104,10 +102,8 @@ export const T = {
     recolhendo: (s) => `Pouso concluído. Fique parado por ${s} segundos para recolher os instrumentos.`,
     decole: (alt, v) => `Instrumentos a bordo. Decole, suba a ${alt} metros e chegue a ${v} metros por segundo de velocidade horizontal.`,
     travando: (s) => `Captura. Travando a acoplagem por ${s} segundos.`,
-    pausado: 'Jogo pausado',
     retomado: 'Jogo retomado',
     altitude: (alt, v) => `Altitude ${alt} metros, descendo ${v} metros por segundo`,
   },
-  toque: { esquerda: 'Girar para a esquerda', direita: 'Girar para a direita', motor: 'Ligar o motor' },
   semWebgl: 'Não foi possível iniciar o gráfico 3D. Ative a aceleração por hardware no navegador ou tente outro navegador.',
 };

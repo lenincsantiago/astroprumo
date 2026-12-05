@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Estação Prumo (alvo da missão 9) no referencial LOCAL da estação: x = tangente da órbita, y = "para cima",
+// Estação Prumo (alvo da missão 8) no referencial LOCAL da estação: x = tangente da órbita, y = "para cima",
 // z = para fora do plano. A porta fica na traseira (−x) e fica de frente para quem se aproxima. O raio do casco
 // usado na colisão é 6 m (js/docking.js). group.userData.tick(t) pisca as luzes da porta.
 export function createEstacao(rs = 6) {
