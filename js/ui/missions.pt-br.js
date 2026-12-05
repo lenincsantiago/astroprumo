@@ -92,7 +92,7 @@ export const MISSOES = {
   5: {
     titulo: 'Recolher instrumentos',
     linhas: [
-      'O rover de coleta espera no piso da cratera Tycho, a 60 m de profundidade, com os dados dos instrumentos científicos. Perto dele estão os destroços de uma sonda antiga. O vento é irregular.',
+      'O rover de coleta espera no piso da cratera Tycho, a 50 m de profundidade, com os dados dos instrumentos científicos. Perto dele estão os destroços de uma sonda antiga. O vento é irregular.',
       'Pouse na pista e fique parado por 3 s para receber a carga. Ela é frágil: um pouso duro a danifica.',
       'Depois decole, incline o módulo para um dos lados e ganhe velocidade. Com 150 m de altitude e cerca de 55 m/s na horizontal, o computador de bordo assume a órbita. Subir reto não basta.',
     ],

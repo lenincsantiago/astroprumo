@@ -11,7 +11,7 @@ export const DESTROCOS = { x: -22, z: -30, tamanho: 7, giro: 0.7, tomba: 1.1 };
 export const BITOLA = 3.2, LARGURA_PNEU = 1.4; // m entre os centros das duas marcas e largura de cada uma
 const FRENTE = [Math.cos(ROVER.giro), -Math.sin(ROVER.giro)]; // direção do rover (x, z)
 const atras = (d) => [ROVER.x - FRENTE[0] * d, ROVER.z - FRENTE[1] * d];
-const CAMINHO = [[-48, -135], [-52, -95], [-42, -60], [-24, -42], [-6, -29], atras(6), atras(1.5)];
+const CAMINHO = [[-40, -112], [-46, -86], [-42, -60], [-24, -42], [-6, -29], atras(6), atras(1.5)];
 
 // Curva suave (Catmull-Rom) pelos pontos do caminho: [{ x, z, dx, dz (direção), s (m andados) }].
 export function pontosDaTrilha(passo = 1) {

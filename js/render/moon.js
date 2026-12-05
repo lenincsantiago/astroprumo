@@ -81,7 +81,7 @@ function pintarManchas(geo) {
   geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
 }
 
-// Cratera em degraus: patamares claros e paredões escuros, para o relevo aparecer mesmo com o Sol de frente.
+// Cratera grande: parede mais escura no meio e borda clara, para o relevo aparecer mesmo com o Sol de frente.
 function pintarDegraus(geo, level) {
   const p = geo.attributes.position, cor = geo.attributes.color, R = raioDe(level);
   const { pico } = level.terrain;
@@ -95,8 +95,8 @@ function pintarDegraus(geo, level) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       const d = Math.hypot(R * wrapAngle(Math.atan2(x, y) - c.angle), R * Math.asin(z / Math.hypot(x, y, z))) / c.r;
       if (d <= FUNDO || d >= 1.25) continue;
-      const f = d < 1 ? 1 + 0.28 * Math.cos(2 * Math.PI * c.degraus * ((d - FUNDO) / (1 - FUNDO))) : 1 + 0.28 * (1.25 - d) / 0.25;
-      const k = d < FUNDO + 0.05 ? 1 + (f - 1) * ((d - FUNDO) / 0.05) : f; // entra aos poucos a partir do fundo
+      const t = (d - FUNDO) / (1 - FUNDO); // 0 no pé da parede, 1 na borda
+      const k = d < 1 ? 1 - 0.28 * Math.sin(Math.PI * t) + 0.28 * t ** 4 : 1 + 0.28 * (1.25 - d) / 0.25;
       cor.setXYZ(i, cor.getX(i) * k, cor.getY(i) * k, cor.getZ(i) * k);
     }
   }
