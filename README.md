@@ -8,6 +8,10 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 
 <table>
   <tr>
+    <td><img src="imagens/06-noite-lanterna.jpg" alt="Módulo com a lanterna acesa sobre o farol, na missão noturna"><br><sub>Resgate noturno: a lanterna e o farol</sub></td>
+    <td><img src="imagens/07-cratera-tycho.jpg" alt="Descida na cratera Tycho, com o rover, os destroços e as rochas"><br><sub>Cratera Tycho: rover, destroços e rochas</sub></td>
+  </tr>
+  <tr>
     <td><img src="imagens/02-marte-jezero.jpg" alt="Pouso em Marte, na cratera Jezero"><br><sub>Marte: gravidade de 3,71 m/s² e ar com arrasto</sub></td>
     <td><img src="imagens/03-europa-jupiter.jpg" alt="Órbita sobre o gelo de Europa, com Júpiter no céu"><br><sub>Europa: gelo e Júpiter no céu</sub></td>
   </tr>
