@@ -4,11 +4,14 @@
 //             { tipo: 'descarga', segundos }          pousar na pista e ficar estável `segundos` s; pouso duro perde a carga
 //             { tipo: 'acoplagem', segundos }         encontro e acoplagem com o alvo da fase (js/docking.js); `segundos` de travamento
 //             { tipo: 'retorno', segundos, altitude } pousar na pista, recolher a carga em `segundos` s e voltar à órbita acima de `altitude` m
+//             { tipo: 'escuta', segundos, fuga, alturaSegura, altitude }  como o retorno, com contagem para sair do vale
 //             { tipo: 'amostra', segundos }           igual à descarga, para a coleta de amostra em Bennu (toque a poucos cm/s)
 //   modificadores: ['noite']
 export const objetivoDe = (level) => level.objetivo ?? { tipo: 'pista' };
 // Objetivos em que o módulo fica parado `segundos` s depois do toque e um pouso duro perde o que ele leva/coleta.
-export const temEspera = (objetivo) => objetivo.tipo === 'descarga' || objetivo.tipo === 'amostra' || objetivo.tipo === 'acoplagem' || objetivo.tipo === 'retorno';
+// Objetivos de ida e volta: depois da espera no chão, o voo continua até a órbita.
+export const temVolta = (objetivo) => objetivo.tipo === 'retorno' || objetivo.tipo === 'escuta';
+export const temEspera = (objetivo) => objetivo.tipo === 'escuta' || objetivo.tipo === 'descarga' || objetivo.tipo === 'amostra' || objetivo.tipo === 'acoplagem' || objetivo.tipo === 'retorno';
 
 export const modificadoresDe = (level) => level.modificadores ?? [];
 

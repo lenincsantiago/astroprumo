@@ -16,7 +16,9 @@ import { createScreens } from './ui/screens.js';
 import { T } from './ui/strings.pt-br.js';
 import { MISSOES } from './ui/missions.pt-br.js';
 import { textoResultado } from './ui/resultado.js';
-import { objetivoDe, temEspera } from './missions.js';
+import { objetivoDe, temEspera, temVolta } from './missions.js';
+import { criarFuga, passoFuga, avisoMuralha, estaloEm, cenaDoGelo } from './som-oceano.js';
+import { platformY, wrapAngle } from './terrain.js';
 import { checarAcoplagem, acoplar, relativo, assistente } from './docking.js';
 
 export const FIXED_DT = 1 / 120;
@@ -73,6 +75,10 @@ let touchSeen = false;
 let lastRotate = 0; // giro apertado no último passo (jatos de giro: visual e som)
 let unloading = null; // descarga em andamento: { total, elapsed, r } (segundos parado antes do resultado)
 let subida = null; // missão de retorno, depois da coleta: { pouso: estado no toque, r: resultado do pouso }
+let fuga = null; // missão de escuta, depois que o gelo acorda: criarFuga() + proximo (s) do tremor/alarme
+let avisando = false, bipeAviso = 0; // aviso da muralha na tela e o próximo bipe (s)
+let estaloAntes = 0;
+let motivoFim = null; // por que a missão acabou (o espetáculo do gelo precisa saber se foi o vale)
 let strandedCheck = 0; // próximo instante (s) em que checa se o módulo ficou preso em órbita sem combustível
 let callIdx = 0; // próximo aviso de altitude (100, 50, 25 e 10 m)
 const CALLS = [100, 50, 25, 10];
@@ -91,7 +97,7 @@ function rotuloAlvo() {
 function startLevel() {
   level = LEVELS[game.levelIndex];
   state = createLander(level);
-  simTime = 0; resolved = false; holdUntil = 0; unloading = null; subida = null;
+  simTime = 0; resolved = false; holdUntil = 0; unloading = null; subida = null; fuga = null; avisando = false; estaloAntes = 0; motivoFim = null;
   lowFuelSaid = noFuelSaid = false;
   strandedCheck = 0;
   lanterna = null; paintLanterna(false);
@@ -196,7 +202,7 @@ function resolveLanding(forced) {
     if (objetivo.tipo !== 'acoplagem') { audio.landing(r.outcome); view.touch(state); } // acoplagem: sem poeira nem baque
     else audio.ping();
     unloading = { total: objetivo.segundos, elapsed: 0, r };
-    const anuncio = { amostra: 'coletando', acoplagem: 'travando', retorno: 'recolhendo' }[objetivo.tipo] ?? 'descarregando';
+    const anuncio = { amostra: 'coletando', acoplagem: 'travando', retorno: 'recolhendo', escuta: 'escutando' }[objetivo.tipo] ?? 'descarregando';
     announce(T.anuncios[anuncio](objetivo.segundos));
     return;
   }
@@ -213,7 +219,53 @@ function decolar(r) {
   resolved = false; strandedCheck = 0;
   input.reset();
   lastThrottle = -1; // o áudio foi silenciado na coleta: religa o ronco
-  announce(T.anuncios.decole(level.objetivo.altitude, velocidadeDeOrbita()));
+  if (level.objetivo.tipo !== 'escuta') { announce(T.anuncios.decole(level.objetivo.altitude, velocidadeDeOrbita())); return; }
+  fuga = { ...criarFuga(level.objetivo), total: level.objetivo.fuga, relogio: 0, tempo: 0 };
+  audio.estrondo();
+  announce(T.anuncios.acordou(level.objetivo.fuga, level.objetivo.alturaSegura));
+}
+
+// Quanto o gelo está agitado (0 = quieto): cresce nos últimos 5 s da escuta e segue forte na fuga.
+function agitacao() {
+  if (level.objetivo?.tipo !== 'escuta') return 0;
+  if (unloading) return 0.25 + 0.75 * Math.max(0, (unloading.elapsed - unloading.total + 5) / 5);
+  return fuga && !fuga.saiu && !resolved ? 1 : 0;
+}
+
+// Ronco sísmico e estalos, no mesmo relógio do gráfico.
+function somDaMissao(dt) {
+  const n = game.phase === 'playing' ? agitacao() : 0;
+  audio.setGelo(n);
+  if (!n) return;
+  if (fuga) fuga.tempo += dt;
+  const v = estaloEm(unloading ? unloading.elapsed : fuga.tempo);
+  if (v > 0.4 && estaloAntes <= 0.4) audio.estalo(0.4 + 0.6 * n);
+  estaloAntes = v;
+}
+
+// Aviso antes da muralha do vale: a câmera não mostra o maciço a tempo.
+function avisoDaMuralha(dt, vt, alt) {
+  let d = null;
+  if (level.terrain.vale && game.phase === 'playing' && state.status === 'flying' && !subida && !resolved) {
+    const u = raioDe(level) * wrapAngle(Math.atan2(state.x, state.y) - level.platform.angle);
+    d = avisoMuralha(u, vt, alt - platformY(level));
+  }
+  if (d === null) { avisando = false; return null; }
+  if (!avisando) { avisando = true; bipeAviso = 0; announce(T.hud.muralha(d)); }
+  bipeAviso -= dt;
+  if (bipeAviso <= 0) { audio.ping(); bipeAviso = 0.8; }
+  return d;
+}
+
+// O gelo acordado: tremor, alarme e a contagem até o módulo passar das muralhas.
+function andarFuga(dt) {
+  const antes = Math.ceil(fuga.restante), r = passoFuga(fuga, dt, altitudeOf(state, level) - platformY(level));
+  if (r === 'saiu') { announce(T.anuncios.saiu(level.objetivo.altitude, velocidadeDeOrbita())); audio.ping(); return; }
+  if (r === 'rompeu') { view.tremor(2.5); state.status = 'touched'; resolveLanding({ outcome: 'crash', reasons: ['vale_rompeu'] }); return; }
+  fuga.relogio -= dt;
+  if (fuga.relogio <= 0) { fuga.relogio = 0.5; view.tremor(0.6); }
+  const agora = Math.ceil(fuga.restante);
+  if (agora !== antes) { audio.ping(); if (agora === 10 || agora === 5) announce(T.anuncios.restam(agora)); }
 }
 
 // Fecha a missão: pontos e tela de resultado. jaPousou = o som e a poeira do toque já foram feitos (descarga).
@@ -223,6 +275,7 @@ function finalizeLanding(r, jaPousou) {
   game.finishLanding({ outcome: r.outcome, score, reasons: r.reasons, medidas: r.medidas, objetivo: objetivoDe(level).tipo });
   resolved = true;
   audio.silence();
+  motivoFim = r.reasons[0] ?? 'fim';
   const carga = r.reasons.includes('carga_danificada') || r.reasons.includes('amostra_danificada') || r.reasons.includes('acoplagem_brusca'); // contato ruim sem explosão // pouso duro com carga/amostra: o módulo fica inteiro, o que ele leva se perde
   if (r.outcome === 'crash' && !carga) { view.explode(state); audio.explosion(); }
   else if (!jaPousou) { audio.landing(carga ? 'hard' : r.outcome); if (!level.alvo) view.touch(state); }
@@ -320,15 +373,23 @@ view.renderer.setAnimationLoop((now) => {
     if (level.alvo) { simTime += frameSeconds; acoplar(state, level, simTime); } // preso: o alvo segue girando/orbitando e o módulo com ele
     if (unloading.elapsed >= unloading.total) {
       const r = unloading.r; unloading = null;
-      if (objetivoDe(level).tipo === 'retorno') decolar(r); else finalizeLanding(r, true);
+      if (temVolta(objetivoDe(level))) decolar(r); else finalizeLanding(r, true);
     }
   }
+  if (fuga && !fuga.saiu && !resolved && game.phase === 'playing') andarFuga(frameSeconds); // pausa congela
   syncUi();
   const flyingScreen = game.phase === 'playing' || game.phase === 'paused'; // traço de trajetória só durante a partida
   view.update(state, frameSeconds, game.phase === 'playing' ? lastRotate : 0, flyingScreen && !subida, simTime, lanterna); // sem bússola na subida
   if (game.phase === 'playing' && view.lanternaAcesa !== lanternaDita) {
     paintLanterna(view.lanternaAcesa);
     announce(view.lanternaAcesa ? T.anuncios.lanternaLigada : T.anuncios.lanternaDesligada);
+  }
+  if (level.objetivo?.tipo === 'escuta') {
+    const parado = game.phase === 'paused';
+    view.cena({
+      ...cenaDoGelo({ escuta: unloading ? { t: unloading.elapsed, total: unloading.total } : null, fuga, motivo: motivoFim }),
+      uModulo: raioDe(level) * wrapAngle(Math.atan2(state.x, state.y) - level.platform.angle),
+    }, parado ? 0 : frameSeconds);
   }
   view.render();
 
@@ -350,6 +411,9 @@ view.renderer.setAnimationLoop((now) => {
     if (said >= 0) { announce(T.anuncios.altitude(CALLS[said], Math.abs(fr.vr).toFixed(level.limits.vy < 0.5 ? 2 : 0))); audio.ping(); }
   }
 
+  somDaMissao(frameSeconds);
+  const aviso = avisoDaMuralha(frameSeconds, fr.vt, alt);
+
   const showTouch = (touchSeen || input.touch.available) && (shownPhase === 'playing');
   if (touchEl.hidden === showTouch) touchEl.hidden = !showTouch;
 
@@ -360,8 +424,11 @@ view.renderer.setAnimationLoop((now) => {
       fuelPct: Math.max(0, fuelFrac) * 100, score: game.totalScore,
       faseTexto: T.fase(level.id, level.nome), limits: level.limits,
       objetivoTexto: subida ? T.hud.decole(level.objetivo.altitude, velocidadeDeOrbita()) : MISSOES[level.id].objetivo, baseRotulo: rotuloAlvo(),
+      aviso,
+      escuta: unloading && level.objetivo?.tipo === 'escuta' ? { t: unloading.elapsed, intensidade: agitacao() } : null,
+      fuga: fuga && !fuga.saiu && !resolved ? fuga.restante : null,
       descarga: unloading ? Math.min(1, unloading.elapsed / unloading.total) : null,
-      descargaTexto: T.hud[{ amostra: 'coletando', acoplagem: 'travando', retorno: 'recolhendo' }[objetivoDe(level).tipo] ?? 'descarregando'],
+      descargaTexto: T.hud[{ amostra: 'coletando', acoplagem: 'travando', retorno: 'recolhendo', escuta: 'escutando' }[objetivoDe(level).tipo] ?? 'descarregando'],
       acoplagem: level.alvo ? relativo(state, level, simTime) : null, rcsPct: level.rcsFuel ? (100 * state.rcsFuel) / level.rcsFuel : 0, semChao: (level.corpo ?? 'lua') === 'espaco',
     });
   }

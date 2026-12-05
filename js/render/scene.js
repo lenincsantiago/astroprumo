@@ -80,6 +80,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   scene.add(guia);
 
   let moon = null;
+  let estadoCena = null; // último estado do espetáculo da missão de escuta
   let alvoObj = null; // estação ou depósito da missão de acoplagem (posição e giro vêm de alvoEstado a cada quadro)
   let sunBase = 3.4; // Sol do mundo atual (3,4 × solFator)
   let dustRgb = [0.55, 0.53, 0.5]; // cor da poeira do mundo atual
@@ -288,6 +289,10 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       rig.update(state.x, state.y, altitude, frameDt, ex);
       sky.update(camera.position, frameDt);
     },
+    // Espetáculo da missão de escuta (js/render/oceano.js); dt = 0 com o jogo parado.
+    cena(estado, dt) { estadoCena = estado; moon?.userData.cena?.(estado, dt, reducedMotion); },
+    get estadoCena() { return estadoCena; },
+    tremor(quanto) { rig.shake(quanto); }, // gelo se mexendo (a câmera ignora com "menos movimento")
     // Toque suave/duro no chão: nuvem de poeira em volta dos pés (a câmera não treme).
     touch(state) {
       const fr = localFrame(state), gr = groundRadius(currentLevel, fr.theta) + 0.3;

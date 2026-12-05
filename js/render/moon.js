@@ -3,14 +3,16 @@ import { createBase } from './base.js';
 import { createFarol } from './farol.js';
 import { createTycho } from './tycho.js';
 import { createRochasLua } from './rochas-lua.js';
-import { materialSoloLua } from './solo-lua.js';
+import { materialSoloLua, materialGeloEuropa } from './solo-lua.js';
 import { giroMapa } from './mapa-lua.js';
 import { objetivoDe } from '../missions.js';
-import { wrapAngle, FUNDO, plateauMalha, terrainHeightAt, platformY, meshAxis, bigCraters, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
+import { wrapAngle, FUNDO, terrainHeightAt, platformY, colunasMalha, linhasMalha, bigCraters, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
+import { faixaEm, paredeEm } from '../europa.js';
+import { createOceano } from './oceano.js';
 
-// Textura procedural do terreno dos outros mundos, no tom de cada um (corTerreno RGB): ruído, crateras pequenas e, em Europa,
-// rachaduras de gelo; em Bennu, pedregulhos.
+// Textura procedural do terreno dos outros mundos, no tom de cada um (corTerreno RGB): ruído e crateras pequenas;
+// em Bennu, pedregulhos. Europa fica sem crateras: as rachaduras vêm de makeRachaduras.
 function makeMoonTexture(corTerreno = [140, 138, 134], mundo = 'lua', size = 512) {
   const [R0, G0, B0] = corTerreno;
   const c = document.createElement('canvas');
@@ -24,7 +26,7 @@ function makeMoonTexture(corTerreno = [140, 138, 134], mundo = 'lua', size = 512
     const r = 0.6 + Math.random() * 2.4;
     g.fillRect(Math.random() * size, Math.random() * size, r, r);
   }
-  const crateras = mundo === 'europa' ? 14 : mundo === 'bennu' ? 20 : 46; // o gelo tem poucas crateras
+  const crateras = mundo === 'europa' ? 0 : mundo === 'bennu' ? 20 : 46; // Europa quase não tem crateras
   for (let i = 0; i < crateras; i++) {
     const x = Math.random() * size, y = Math.random() * size, r = 6 + Math.random() * 30;
     const gr = g.createRadialGradient(x, y, r * 0.1, x, y, r);
@@ -34,15 +36,6 @@ function makeMoonTexture(corTerreno = [140, 138, 134], mundo = 'lua', size = 512
     gr.addColorStop(1, 'rgba(235,235,230,0)');
     g.fillStyle = gr;
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-  }
-  if (mundo === 'europa') { // lineae: rachaduras longas, marrom-avermelhadas, sobre o gelo claro
-    g.strokeStyle = 'rgba(120,80,60,0.55)'; g.lineWidth = 1.6;
-    for (let i = 0; i < 26; i++) {
-      let x = Math.random() * size, y = Math.random() * size, a = Math.random() * Math.PI * 2;
-      g.beginPath(); g.moveTo(x, y);
-      for (let j = 0; j < 12; j++) { a += (Math.random() - 0.5) * 0.5; x += Math.cos(a) * 22; y += Math.sin(a) * 22; g.lineTo(x, y); }
-      g.stroke();
-    }
   }
   if (mundo === 'bennu') { // pedregulhos escuros e claros espalhados
     for (let i = 0; i < 160; i++) {
@@ -56,6 +49,44 @@ function makeMoonTexture(corTerreno = [140, 138, 134], mundo = 'lua', size = 512
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
   return t;
+}
+
+// Máscara das rachaduras finas de Europa: linhas brancas esfumadas sobre preto; o material as tinge nas fotos de gelo.
+function makeRachaduras(size = 1024) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d'), rnd = sorteio(4211);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, size, size);
+  g.lineCap = 'round';
+  for (let i = 0; i < 46; i++) {
+    let x = rnd() * size, y = rnd() * size, a = rnd() * Math.PI * 2;
+    const pontos = [[x, y]];
+    for (let j = 0; j < 18; j++) { a += (rnd() - 0.5) * 0.55; x += Math.cos(a) * 28; y += Math.sin(a) * 28; pontos.push([x, y]); }
+    const largura = 2 + rnd() ** 2 * 12;
+    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) { // repete nas bordas: ladrilho sem emenda
+      g.beginPath();
+      for (const [px, py] of pontos) g.lineTo(px + dx, py + dy);
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = largura * 3; g.stroke(); // halo
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = largura; g.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+// Por vértice: x = quanto é marrom (cristas), y = paredão de placa.
+function marcarGelo(geo, level) {
+  const p = geo.attributes.position, v = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const theta = Math.atan2(x, y), phi = Math.asin(z / Math.hypot(x, y, z));
+    v[i * 2] = faixaEm(level, theta, phi);
+    v[i * 2 + 1] = paredeEm(level, theta, phi);
+  }
+  geo.setAttribute('gelo2', new THREE.BufferAttribute(v, 2));
 }
 
 // Sorteio com semente fixa: a Lua é a mesma em toda partida.
@@ -122,8 +153,8 @@ function pintarBordas(geo, level) {
 function eixosDaMalha(level, tier) {
   const half = Math.PI * raioDe(level);
   return {
-    us: meshAxis(0, -half, half, 1.5, tier.moonCap.lon, plateauMalha(level)), // metros ao longo da superfície, a partir da pista
-    zs: meshAxis(-30, -half / 2, half / 2, 2.5, tier.moonCap.lat, 60, { from: 700, cap: tier.moonCap.latFar }), // metros em z (latitude)
+    us: colunasMalha(level, tier.moonCap.lon), // metros ao longo da superfície, a partir da pista
+    zs: linhasMalha(level, tier), // metros em z (latitude)
   };
 }
 
@@ -194,7 +225,8 @@ export function createMoon(level, tier) {
   const tex = lua ? null : makeMoonTexture(corpo.corTerreno, corpo.id);
   const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
   if (lua) { pintarManchas(geo); pintarDegraus(geo, level); pintarBordas(geo, level); }
-  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
+  if (corpo.id === 'europa') marcarGelo(geo, level);
+  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras()) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
   mesh.receiveShadow = true;
   group.add(mesh);
 
@@ -212,6 +244,12 @@ export function createMoon(level, tier) {
     const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
     frame.add(rochas);
     ticks.push(rochas.userData.tick);
+  }
+
+  if (objetivoDe(level).tipo === 'escuta') { // instrumento, fenda e jatos (a pista e o resto vêm abaixo)
+    const oceano = createOceano(level, tier);
+    frame.add(oceano);
+    group.userData.cena = oceano.userData.cena;
   }
 
   if (objetivoDe(level).tipo === 'farol') { // resgate: sem pista nem base, só o farol e o módulo caído

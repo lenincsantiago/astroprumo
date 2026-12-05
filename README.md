@@ -13,11 +13,14 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
   </tr>
   <tr>
     <td><img src="imagens/02-marte-jezero.jpg" alt="Pouso em Marte, na cratera Jezero"><br><sub>Marte: gravidade de 3,71 m/s² e ar com arrasto</sub></td>
-    <td><img src="imagens/03-europa-jupiter.jpg" alt="Órbita sobre o gelo de Europa, com Júpiter no céu"><br><sub>Europa: gelo e Júpiter no céu</sub></td>
+    <td><img src="imagens/03-europa-jupiter.jpg" alt="Órbita sobre as zonas de caos de Europa, com blocos de gelo"><br><sub>Europa: zonas de caos no gelo</sub></td>
   </tr>
   <tr>
     <td><img src="imagens/04-acoplagem-estacao.jpg" alt="Aproximação da porta da Estação Prumo, em órbita da Lua"><br><sub>Acoplagem com a estação em órbita da Lua</sub></td>
     <td><img src="imagens/05-espaco-deposito.jpg" alt="Aproximação do depósito de combustível em espaço profundo"><br><sub>Depósito girando no espaço profundo</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="imagens/08-europa-som-do-oceano.jpg" alt="Módulo num vale de gelo em Europa, com o instrumento cravado e a fenda azul se abrindo"><br><sub>Europa, "O som do oceano": a fenda se abre e é hora de fugir</sub></td>
   </tr>
 </table>
 
@@ -29,7 +32,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 | 2 | Lua | Reabastecimento da base, a partir da órbita: a carga é frágil |
 | 3 | Lua | Resgate noturno: achar o farol de um módulo caído |
 | 4 | Lua | Rover com instrumentos no fundo da cratera Tycho |
-| 5 | Europa | Pouso de precisão no gelo do Conamara Chaos |
+| 5 | Europa | "O som do oceano": pousar num vale de gelo, escutar o oceano e fugir quando a fenda se abre |
 | 6 | Marte | Sensor sísmico na cratera Jezero (g = 3,71 m/s²) |
 | 7 | Bennu (asteroide) | Coleta de amostra por toque e arremetida, a menos de 0,1 m/s |
 | 8 | Lua | Encontro e acoplagem com a Estação Prumo, em órbita |
@@ -85,6 +88,10 @@ Os modelos 3D do módulo lunar, dos habitats, da cúpula, dos painéis solares e
 O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos 3D em `assets/modelos/` ficam fora dela.
 
 Quatro das rochas são os modelos *Moon Rock 01, 02, 05 e 06*, do Poly Haven (https://polyhaven.com/models/nature), em domínio público (CC0), simplificados e acinzentados: `assets/modelos/SM_RochaC` a `SM_RochaF`.
+
+O instrumento de escuta da missão 5 (`assets/modelos/SM_Sismografo`) foi gerado por IA na Tripo, a partir de texto, e reduzido para o jogo. Vale para ele o mesmo que para os demais modelos da Tripo.
+
+O gelo de Europa usa as texturas *Snow 02* (https://polyhaven.com/a/snow_02) e *Snow Field Aerial* (https://polyhaven.com/a/snow_field_aerial), do Poly Haven, em domínio público (CC0): `assets/texturas/europa_*.jpg`. O tremor e a fenda da missão 5 são uma dramatização.
 
 A marca de pneu do rover na cratera Tycho vem da textura *Moon Track 03*, do Poly Haven (https://polyhaven.com/a/moon_track_03), em domínio público (CC0): `assets/texturas/lua_trilha.jpg`.
 

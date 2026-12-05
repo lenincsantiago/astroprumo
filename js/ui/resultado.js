@@ -8,6 +8,11 @@ export function textoResultado(r) {
     return T.resultado.acoplagem[r.outcome === 'crash' ? 'brusca' : r.outcome];
   }
   if (r.objetivo === 'retorno' && r.outcome === 'perfect') return T.resultado.retorno.perfect; // a missão só acaba em órbita
+  if (r.objetivo === 'escuta') {
+    if (r.outcome === 'perfect') return T.resultado.escuta.perfect;
+    if (m.includes('vale_rompeu')) return T.resultado.escuta.rompeu;
+    if (m.includes('carga_danificada')) return T.resultado.escuta.instrumento;
+  }
   if (m.includes('carga_danificada')) return T.resultado.carga;
   if (m.includes('amostra_danificada')) return T.resultado.amostra;
   return T.resultado[r.outcome];

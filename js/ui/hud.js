@@ -1,5 +1,6 @@
 import { T } from './strings.pt-br.js';
 import { statusFor } from './status.js';
+import { somDoGelo } from '../som-oceano.js';
 
 const ICON = { ok: '✓', warn: '!', bad: '✕' }; // o estado nunca depende só da cor
 
@@ -14,6 +15,7 @@ export function createHud(root) {
     a: { dist: q('#a-dist'), closing: q('#a-closing'), lat: q('#a-lat'), desvio: q('#a-desvio'), align: q('#a-align'), giro: q('#a-giro') },
     rcs: document.getElementById('h-rcs'), rcsFill: document.querySelector('#h-rcs i'), rcsPct: document.getElementById('h-rcs-pct'),
     descarga: document.getElementById('h-descarga'), descargaFill: document.querySelector('#h-descarga i'), descargaTexto: document.querySelector('#h-descarga span'),
+    aviso: document.getElementById('h-aviso'), fuga: document.getElementById('h-fuga'), escuta: document.getElementById('h-escuta'), escutaTexto: document.querySelector('#h-escuta span'),
   };
   // Só escreve no DOM quando o valor mudou (evita trabalho de estilo/layout a cada quadro).
   const cache = new Map();
@@ -41,8 +43,20 @@ export function createHud(root) {
     }
   }
 
+  const sinal = el.escuta.querySelector('canvas').getContext('2d');
+  // Traço do instrumento: os últimos 4 s do sinal, o mais novo à direita.
+  function desenharSinal({ t, intensidade }) {
+    const { width: w, height: h } = sinal.canvas;
+    sinal.clearRect(0, 0, w, h);
+    sinal.strokeStyle = intensidade > 0.5 ? '#ff6b6b' : '#7dd3fc';
+    sinal.lineWidth = 1.5;
+    sinal.beginPath();
+    for (let x = 0; x <= w; x += 2) sinal.lineTo(x, h / 2 + somDoGelo(t - ((w - x) / w) * 4, intensidade) * (h / 2 - 2));
+    sinal.stroke();
+  }
+
   return {
-    show(on) { root.hidden = !on; if (!on) el.descarga.hidden = true; }, // a barra de descarga fica fora de #hud: esconder junto
+    show(on) { root.hidden = !on; if (!on) el.descarga.hidden = el.aviso.hidden = el.fuga.hidden = el.escuta.hidden = true; }, // ficam fora de #hud: esconder junto
     // info: { alt, vy, vx, tiltDeg, fuelPct, score, faseTexto, limits }
     update(info) {
       const { limits } = info;
@@ -87,6 +101,17 @@ export function createHud(root) {
         if (cache.get(el.descargaFill) !== p) { cache.set(el.descargaFill, p); el.descargaFill.style.width = `${p}%`; }
         setAttr(el.descarga, 'aria-valuenow', String(p));
       }
+      el.escuta.hidden = !info.escuta;
+      if (info.escuta) {
+        const forte = info.escuta.intensidade > 0.5;
+        setText(el.escutaTexto, forte ? T.hud.sinalForte : T.hud.sinalCalmo); // o aviso não depende só da cor nem do som
+        setAttr(el.escuta, 'data-forte', forte ? '1' : '0');
+        desenharSinal(info.escuta);
+      }
+      el.aviso.hidden = info.aviso == null;
+      if (info.aviso != null) setText(el.aviso, T.hud.muralha(info.aviso));
+      el.fuga.hidden = info.fuga == null;
+      if (info.fuga != null) setText(el.fuga, T.hud.fuga(Math.ceil(info.fuga)));
       const pct = Math.round(info.fuelPct);
       setText(el.comb, `${pct}%`);
       if (cache.get(el.fill) !== pct) { cache.set(el.fill, pct); el.fill.style.width = `${pct}%`; }

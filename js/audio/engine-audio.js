@@ -3,6 +3,7 @@
 const MUTE_KEY = 'pousolunar:mudo';
 
 export function createAudio(storage) {
+  let geloGain;
   let ctx = null, master, noiseBuf, engineFilter, engineGain, osc, oscGain, rcsGain;
   let muted = false;
   try { muted = storage?.getItem(MUTE_KEY) === '1'; } catch { /* sem storage */ }
@@ -49,6 +50,21 @@ export function createAudio(storage) {
     rcsGain = ctx.createGain(); rcsGain.gain.value = 0;
     rs.connect(rcsFilter).connect(rcsGain).connect(master);
     rs.start();
+
+    // Gelo de Europa: ronco grave do que se move lá embaixo (ruído filtrado e dois graves que "batem" entre si).
+    // 70 a 190 Hz: alto-falante de celular quase não toca abaixo disso.
+    geloGain = ctx.createGain(); geloGain.gain.value = 0;
+    geloGain.connect(master);
+    const mar = ctx.createBufferSource(); mar.buffer = noiseBuf; mar.loop = true;
+    const marFiltro = ctx.createBiquadFilter(); marFiltro.type = 'lowpass'; marFiltro.frequency.value = 190;
+    mar.connect(marFiltro).connect(geloGain);
+    mar.start();
+    for (const freq of [71, 76]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0.22;
+      o.connect(g).connect(geloGain);
+      o.start();
+    }
 
     // Zumbido baixo da cabine (ventilação e equipamentos): dá vida ao silêncio da órbita.
     for (const [freq, vol] of [[58, 0.025], [87, 0.012]]) {
@@ -109,6 +125,18 @@ export function createAudio(storage) {
       rcsGain.gain.setTargetAtTime(level * 0.16, ctx.currentTime, 0.02);
     },
 
+    // Ronco sísmico (0..1), estalo do gelo (força 0..1) e o estrondo de quando ele acorda.
+    setGelo(nivel) { if (ctx) geloGain.gain.setTargetAtTime(nivel * 0.7, ctx.currentTime, 0.15); },
+    estalo(forca) {
+      noiseBurst(0.3, 0.6 * forca, 2400, 150);
+      tone(210, 0.28, 0.35 * forca, 'triangle', 0, 70);
+    },
+    estrondo() {
+      noiseBurst(2.6, 1.0, 1100, 60);
+      tone(120, 1.8, 0.7, 'sine', 0, 45);
+      tone(260, 0.5, 0.35, 'sawtooth', 0.05, 80);
+    },
+
     // Bipe curto dos avisos de altitude.
     ping() { tone(1175, 0.1, 0.12, 'sine'); },
 
@@ -121,7 +149,7 @@ export function createAudio(storage) {
       if (beepIn <= 0) { tone(1000, 0.12, 0.25, 'square'); beepIn = 0.7; }
     },
 
-    silence() { lowFuel = false; this.setThrottle(0); this.setRcs(0); },
+    silence() { lowFuel = false; this.setThrottle(0); this.setRcs(0); this.setGelo(0); },
 
     explosion() {
       noiseBurst(1.8, 1.0, 2800, 60);

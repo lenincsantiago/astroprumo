@@ -1,4 +1,5 @@
 import { raioDe, bodyOf, semChao } from './bodies.js';
+import { alturaEuropa, colunasEuropa } from './europa.js';
 
 // Altura do terreno h(θ, φ) sobre a Lua esférica: pura e determinística (usada pela física e pelo desenho).
 // θ = ângulo no plano de jogo (0 = topo, cresce para +x); φ = latitude (só relevo visual).
@@ -16,7 +17,7 @@ export function wrapAngle(a) {
   return t === -Math.PI ? Math.PI : t;
 }
 
-function mulberry32(seed) {
+export function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -45,6 +46,7 @@ const taparia = (level, angle, z, r) => r > 16 && level.terrain.craters.some((c)
 // Muitas pequenas e poucas grandes; as grandes ficam longe do plano. Determinístico pela semente da fase.
 const scatterCache = new WeakMap();
 export function scatterCraters(level, count = 500) {
+  if (level.terrain.gelo) return []; // Europa quase não tem crateras
   const alcance = level.terrain.campo ? 1.5 : 1; // com borda, a cratera vai até 1,5 raio
   let list = scatterCache.get(level);
   if (list) return list;
@@ -145,6 +147,7 @@ const craterDrop = (R, theta, phi, c, borda) => {
 
 // Terreno sem a área plana: ondulações + crateras da fase + (fora do plano) crateras visuais.
 function rawHeight(level, theta, phi = 0) {
+  if (level.terrain.gelo) return alturaEuropa(level, theta, phi);
   const { seed, amp, craters, campo, pico } = level.terrain;
   const [p1, p2] = phases(seed);
   // As cristas das ondas serpenteiam em z (os termos em sin(z) valem 0 no plano de jogo, φ = 0): sem listras retas vistas de cima.
@@ -227,6 +230,33 @@ export function meshAxis(c, lo, hi, fine, cap, plateau, far = null) {
     }
   }
   return out.sort((x, y) => x - y);
+}
+
+// Colunas da malha (m ao longo da superfície, a partir da pista). cap = passo máximo longe dela (qualidade).
+export function colunasMalha(level, cap, half = Math.PI * raioDe(level)) {
+  if (!level.terrain.gelo) return meshAxis(0, -half, half, 1.5, cap, plateauMalha(level));
+  const n = colunasEuropa(raioDe(level)); // Europa: colunas iguais em toda qualidade, as mesmas da física
+  return Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * 2 * half);
+}
+
+// Linhas da malha (m para os lados, z): finas perto do voo, com uma linha em z = 0. Em Europa as colunas são fixas,
+// então a qualidade baixa (sem sombras) economiza aqui, com linhas mais espaçadas.
+export function linhasMalha(level, tier) {
+  const half = (Math.PI * raioDe(level)) / 2;
+  if (!level.terrain.gelo) return meshAxis(-30, -half, half, 2.5, tier.moonCap.lat, 60, { from: 700, cap: tier.moonCap.latFar });
+  // Europa: finas no voo (±70 m) e quase tanto ao fundo, até os blocos grandes acabarem (−520 m); depois abrem.
+  const [fino, fundo] = tier.shadows ? [2.5, 6] : [5, 14];
+  const zs = [0];
+  for (const dir of [-1, 1]) {
+    const fimFino = 70, fimFundo = dir < 0 ? 520 : 70;
+    for (let d = 0, passo = fino; d < half;) {
+      if (d >= fimFundo) passo = Math.min(d < 700 ? tier.moonCap.lat : tier.moonCap.latFar, passo * 1.15);
+      else if (d >= fimFino) passo = fundo;
+      d = Math.min(half, d + passo);
+      zs.push(dir * d);
+    }
+  }
+  return zs.sort((a, b) => a - b);
 }
 
 // Sem chão (espaço profundo): −∞, então nada toca o "solo".

@@ -40,13 +40,14 @@ export const MISSOES = {
     curiosidade: 'O rover Perseverance, da NASA, pousou na cratera Jezero em 2021, num local onde já existiu um lago.',
   },
   5: {
-    titulo: 'Pouso de precisão no gelo',
+    titulo: 'O som do oceano',
     linhas: [
-      'Conamara Chaos, Europa. Gravidade de 1,31 m/s², sem atmosfera. A luz do Sol chega com 1/27 da intensidade da Terra.',
-      'Júpiter ocupa o céu. A pista é pequena, sobre blocos de gelo fraturado.',
+      'Conamara Chaos, Europa. Debaixo desta crosta de gelo há um oceano que ninguém jamais ouviu.',
+      'Leve o instrumento de escuta a um vale entre muralhas de gelo e pouse com suavidade: ele é frágil.',
+      'Fique atento. O gelo daqui se move com as marés de Júpiter.',
     ],
-    objetivo: 'Pousar com os dois pés na pista, devagar e na vertical.',
-    curiosidade: 'As evidências indicam que existe um oceano de água salgada sob o gelo de Europa.',
+    objetivo: 'Passar por cima da muralha, pousar na pista com suavidade e escutar o oceano por 20 s.',
+    curiosidade: 'As evidências indicam que existe um oceano de água salgada sob o gelo de Europa. O tremor desta missão é uma dramatização.',
   },
   7: {
     titulo: 'Coleta de amostra em Bennu',

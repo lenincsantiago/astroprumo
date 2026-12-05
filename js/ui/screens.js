@@ -1,6 +1,7 @@
 import { T } from './strings.pt-br.js';
 import { bodyOf } from '../bodies.js';
 import { textoResultado, linhasMotivos } from './resultado.js';
+import { somDoGelo } from '../som-oceano.js';
 import { MISSOES } from './missions.pt-br.js';
 
 // Cria um elemento: h('button', {class: 'x', onclick}, 'texto', outroNo)
@@ -19,6 +20,30 @@ const FOCUSABLE = 'button:not([disabled]), summary, [href], input, select, [tabi
 
 // Telas (menu, fases, pausa, resultado, fim). Cada uma é um diálogo modal acessível.
 // actions: { play, levels, back, resume, restart, menu, next, retry, playAgain, startLevel(i) }
+// A gravação do instrumento: os 20 s da escuta, acordando no fim.
+function somGravado() {
+  const c = document.createElement('canvas');
+  c.className = 'som-gravado';
+  c.width = 600; c.height = 90;
+  c.setAttribute('role', 'img');
+  c.setAttribute('aria-label', T.somGravado);
+  const g = c.getContext('2d');
+  g.strokeStyle = '#7dd3fc';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  for (let x = 0; x <= c.width; x++) {
+    const t = (x / c.width) * 20;
+    g.lineTo(x, c.height / 2 + somDoGelo(t, 0.25 + 0.75 * Math.max(0, (t - 15) / 5)) * (c.height / 2 - 2));
+  }
+  g.stroke();
+  const f = document.createElement('figure');
+  f.className = 'gravacao';
+  const legenda = document.createElement('figcaption');
+  legenda.textContent = T.somGravado;
+  f.append(c, legenda);
+  return f;
+}
+
 export function createScreens(root, actions) {
   let current = null;
   let opener = null;
@@ -102,6 +127,7 @@ export function createScreens(root, actions) {
       open('resultado', txt.titulo,
         h('p', { class: `sub ${crash ? 'ruim' : 'bom'}` }, txt.texto),
         motivos(r),
+        r.objetivo === 'escuta' && !crash ? somGravado() : null,
         crash ? null : lines([[T.pontosFase, r.score], [T.melhor, game.best[game.levelIndex + 1]], [T.total, game.totalScore]]),
         curiosidade(game),
         h('div', { class: 'botoes' },

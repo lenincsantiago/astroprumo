@@ -48,9 +48,10 @@ export const LEVELS = [
     id: 5, nome: 'Conamara Chaos', corpo: 'europa',
     // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
     fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
-    terrain: { seed: 83, amp: 5, craters: [{ angle: -2.12, r: 40, depth: 5 }, { angle: -2.34, r: 50, depth: 7 }] },
-    platform: { angle: -2.2, halfWidth: 5 },
+    terrain: { seed: 83, amp: 2, gelo: true, vale: true, craters: [] }, // blocos, cristas e o vale da pista: js/europa.js
+    platform: { angle: -2.2, halfWidth: 7 },
     start: { angle: 0, alt: 250, orbit: true },
+    objetivo: { tipo: 'escuta', segundos: 20, fuga: 15, alturaSegura: 60, altitude: 150 }, // escuta o oceano e foge: js/som-oceano.js
   },
   {
     id: 6, nome: 'Cratera Jezero', corpo: 'marte',
