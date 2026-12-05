@@ -394,6 +394,12 @@ view.renderer.setAnimationLoop((now) => {
       uModulo: raioDe(level) * wrapAngle(Math.atan2(state.x, state.y) - level.platform.angle),
     }, parado ? 0 : frameSeconds);
   }
+  if (level.terrain.vulcao) { // broca de coleta (js/render/broca.js)
+    view.cena({
+      coleta: unloading ? { t: unloading.elapsed } : null, coletou: Boolean(subida),
+      uModulo: raioDe(level) * wrapAngle(Math.atan2(state.x, state.y) - level.platform.angle),
+    }, game.phase === 'paused' ? 0 : frameSeconds);
+  }
   view.render();
 
   const flying = game.phase === 'playing' && state.status === 'flying';

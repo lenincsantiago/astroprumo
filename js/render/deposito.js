@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { AJUSTE_OBJETOS } from './objetos-ajuste.js';
+import { carregarModelo } from './modelo.js';
 
 // Depósito de combustível (alvo da missão 9) no referencial LOCAL: +y = a direção da porta, que gira junto com o
 // depósito (0,5°/s). Tanque cilíndrico (13 m de ponta a ponta) com faixas de aviso e um colar de acoplagem em +y, na
@@ -19,6 +21,7 @@ export function createDeposito(rs = 7.5) {
     return m;
   };
 
+  const inicio = group.children.length;
   // Tanque principal (ao longo de y), tampas e faixas de aviso.
   add(new THREE.CylinderGeometry(3, 3, 7, 28), tank, 0, 0, 0);
   add(new THREE.SphereGeometry(3, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), tank, 0, 3.5, 0);
@@ -27,6 +30,13 @@ export function createDeposito(rs = 7.5) {
   // Estrutura de suporte e antena (não giram em relação ao tanque: é um corpo só).
   add(new THREE.CylinderGeometry(0.1, 0.1, 6, 6), dark, 3.4, 0, 0);
   add(new THREE.SphereGeometry(0.7, 12, 8), dark, 3.4, 3.2, 0);
+
+  const reserva = group.children.slice(inicio); // casco simples: sai quando o modelo 3D chega
+  carregarModelo('SM_Deposito', AJUSTE_OBJETOS.deposito, (modelo) => {
+    for (const o of reserva) o.geometry.dispose();
+    group.remove(...reserva);
+    group.add(modelo);
+  });
 
   // Colar de acoplagem em +y: pescoço saindo da cúpula, cone, anel de luzes e alvo central.
   add(new THREE.CylinderGeometry(1.1, 1.1, rs - 1.1 - 6, 16), dark, 0, (6 + rs - 1.1) / 2, 0);

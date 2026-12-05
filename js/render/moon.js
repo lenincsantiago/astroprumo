@@ -11,6 +11,7 @@ import { wrapAngle, FUNDO, terrainHeightAt, platformY, colunasMalha, linhasMalha
 import { raioDe, bodyOf, semChao } from '../bodies.js';
 import { faixaEm, paredeEm } from '../europa.js';
 import { createOceano } from './oceano.js';
+import { createBroca } from './broca.js';
 
 // Textura procedural do terreno dos outros mundos, no tom de cada um (corTerreno RGB): ruído e crateras pequenas;
 // em Bennu, pedregulhos. Europa fica sem crateras: as rachaduras vêm de makeRachaduras.
@@ -290,6 +291,11 @@ export function createMoon(level, tier) {
     const oceano = createOceano(level, tier);
     frame.add(oceano);
     group.userData.cena = oceano.userData.cena;
+  }
+  if (level.terrain.vulcao) { // Monte Olimpo: a broca de coleta
+    const broca = createBroca(level);
+    frame.add(broca);
+    group.userData.cena = broca.userData.cena;
   }
 
   if (objetivoDe(level).tipo === 'farol') { // resgate: sem pista nem base, só o farol e o módulo caído

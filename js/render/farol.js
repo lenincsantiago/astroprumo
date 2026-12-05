@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { createLanderModel } from './lander.js';
+import { AJUSTE_OBJETOS } from './objetos-ajuste.js';
+import { carregarModelo } from './modelo.js';
 
 // Farol de emergência e módulo caído (missão de resgate noturno), no referencial local do alvo
 // (x = tangente, y = para cima, z = para fora do plano). Tudo dentro do campo plano em volta do farol, mas
@@ -18,6 +20,14 @@ export function createFarol(raio = 2000, zona = 50) {
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.7, 14, 10), lampMat);
   lamp.position.set(0, 12.4, Z0);
   group.add(pole, lamp);
+  carregarModelo('SM_Farol', AJUSTE_OBJETOS.farol, (modelo) => {
+    modelo.position.z = Z0;
+    pole.geometry.dispose();
+    group.remove(pole);
+    lamp.scale.setScalar(0.6); // a luz continua em código, dentro da lente do modelo
+    lamp.position.y = 12.3;
+    group.add(modelo);
+  });
 
   // Anel de luzes baixas em volta do poste: mostra a área de pouso (raio ~6 m).
   const ringMat = new THREE.MeshStandardMaterial({ color: 0x102030, emissive: 0x6fd6ff, emissiveIntensity: 3 });
@@ -39,6 +49,11 @@ export function createFarol(raio = 2000, zona = 50) {
   const flare = new THREE.Sprite(flareMat);
   flare.scale.set(40, 40, 1);
   flare.position.set(0, 12.4, Z0);
+  const onde = new THREE.Vector3();
+  flare.onBeforeRender = (_r, _s, camera) => { // de perto o clarão encolhe, para o farol aparecer
+    const t = Math.min(40, Math.max(6, 0.14 * camera.position.distanceTo(flare.getWorldPosition(onde))));
+    flare.scale.set(t, t, 1);
+  };
   group.add(flare);
 
   // Luz do farol sobre o terreno em volta.

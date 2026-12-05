@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { AJUSTE_OBJETOS } from './objetos-ajuste.js';
+import { carregarModelo } from './modelo.js';
 
 // Estação Prumo (alvo da missão 8) no referencial LOCAL da estação: x = tangente da órbita, y = "para cima",
 // z = para fora do plano. A porta fica na traseira (−x) e fica de frente para quem se aproxima. O raio do casco
@@ -18,6 +20,7 @@ export function createEstacao(rs = 6) {
     return m;
   };
 
+  const inicio = group.children.length;
   // Módulo principal (ao longo de x), módulo vertical e laboratório lateral.
   add(new THREE.CylinderGeometry(2.6, 2.6, 9, 24), hull, 0.5, 0, 0, [0, 0, Math.PI / 2]);
   add(new THREE.CylinderGeometry(1.8, 1.8, 7, 20), hull, 1.5, 0, 0);
@@ -28,6 +31,13 @@ export function createEstacao(rs = 6) {
     add(new THREE.BoxGeometry(9, 0.12, 4.2), panel, 1.5, 0, z * 8.2);
   }
   add(new THREE.SphereGeometry(1.1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), trim, 3.5, 4.2, 0);
+
+  const reserva = group.children.slice(inicio); // casco simples: sai quando o modelo 3D chega
+  carregarModelo('SM_Estacao', AJUSTE_OBJETOS.estacao, (modelo) => {
+    for (const o of reserva) o.geometry.dispose();
+    group.remove(...reserva);
+    group.add(modelo);
+  });
 
   // Porta traseira em −x: cone de encaixe, anel de luzes e alvo de alinhamento.
   const cone = add(new THREE.CylinderGeometry(1.1, 1.9, 1.4, 24, 1, true), trim, -rs + 0.7, 0, 0, [0, 0, Math.PI / 2]);
