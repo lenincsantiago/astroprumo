@@ -37,7 +37,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 
 Todas as missões ficam liberadas desde o começo, e não há vidas: cada uma pode ser repetida quantas vezes quiser.
 
-Quando o módulo entra na sombra, uma lanterna com três feixes liga sozinha.
+Quando o módulo entra na sombra, uma lanterna liga sozinha e ilumina o chão à frente e aos lados.
 
 ## Física real
 

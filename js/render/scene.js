@@ -92,7 +92,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
     guia.visible = false;
     lander.group.visible = true;
     acesa = false;
-    lanterna.update(false, 0);
+    lanterna.update(false, 0, 0);
     flash.intensity = 0;
     rig.reset();
   }
@@ -169,12 +169,10 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   setLevel(level);
   resize();
 
-  // Compila os shaders antes do primeiro quadro (chama e feixes ficam invisíveis, então precisam ser forçados).
+  // Compila os shaders antes do primeiro quadro (a chama fica invisível, então precisa ser forçada).
   lander.flame.mesh.visible = true;
-  for (const f of lanterna.focos) f.feixe.visible = true;
   await renderer.compileAsync(scene, camera);
   lander.flame.mesh.visible = false;
-  for (const f of lanterna.focos) f.feixe.visible = false;
 
   // Baixa um nível de qualidade (pixel ratio, sombra, bloom, poeira). Retorna o novo nível ou null.
   // Os shaders do nível novo são compilados antes e a troca só vem 1 s depois, para o jogo não engasgar nela.
@@ -226,7 +224,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       acesa = lanternaLigada(acesa, { sol, noite: modificadoresDe(lv).includes('noite'), semChao: semChao(lv), manual });
       lanterna.group.position.copy(lander.group.position);
       lanterna.group.rotation.z = lander.group.rotation.z;
-      lanterna.update(acesa && lander.group.visible, fr.vt); // some junto com o módulo na explosão
+      lanterna.update(acesa && lander.group.visible, fr.vt, altitude); // some junto com o módulo na explosão
 
       // Poeira: sai do solo abaixo do motor quando perto dele. Velocidades em (tangente, para cima) -> (x, y).
       const reach = 22;
