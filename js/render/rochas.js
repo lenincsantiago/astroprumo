@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Rochas instanciadas, feitas para aparecer contra o solo cinza: base escura, topo claro e uma sombra
+// Rochas instanciadas, no tom do solo: base um pouco mais escura, topo um pouco mais claro e uma sombra
 // desenhada no chão (vale a qualquer distância, ao contrário do mapa de sombra, que só cobre perto do módulo).
 
 export function materialSombra() {
@@ -24,7 +24,7 @@ function sombrear(geo) {
   const cor = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const t = (p.getY(i) - min.y) / (max.y - min.y);
-    cor.fill(0.22 + 1.25 * t * t, i * 3, i * 3 + 3);
+    cor.fill(0.6 + 0.65 * t * t, i * 3, i * 3 + 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(cor, 3));
   return g;
@@ -80,7 +80,7 @@ function normalizar(modelo) {
 export function prepararRocha(modelo, leve) {
   const mat = malhaDe(modelo).material.clone();
   mat.vertexColors = true;
-  mat.color.setRGB(1, 0.93, 0.85); // um tom mais quente que o do solo
+  mat.color.setRGB(2.3, 2.2, 2.05); // as fotos das rochas são ~2,5x mais escuras que a do solo: isto iguala o tom
   return { mat, geo: sombrear(normalizar(modelo)), leve: leve && sombrear(normalizar(leve)), distante: leve && formaDistante() };
 }
 
