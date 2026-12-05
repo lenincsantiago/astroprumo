@@ -12,7 +12,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
     <td><img src="imagens/07-cratera-tycho.jpg" alt="Descida na cratera Tycho, com o rover, os destroços e as rochas"><br><sub>Cratera Tycho: rover, destroços e rochas</sub></td>
   </tr>
   <tr>
-    <td><img src="imagens/02-marte-jezero.jpg" alt="Pouso em Marte, na cratera Jezero"><br><sub>Marte: gravidade de 3,71 m/s² e ar com arrasto</sub></td>
+    <td><img src="imagens/02-marte-olimpo.jpg" alt="Módulo sobre a pista no cume do Monte Olimpo, em Marte, com as crateras do topo ao fundo"><br><sub>Marte: o cume do Monte Olimpo</sub></td>
     <td><img src="imagens/03-europa-jupiter.jpg" alt="Órbita sobre as zonas de caos de Europa, com blocos de gelo"><br><sub>Europa: zonas de caos no gelo</sub></td>
   </tr>
   <tr>
@@ -33,7 +33,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 | 3 | Lua | Resgate noturno: achar o farol de um módulo caído |
 | 4 | Lua | Rover com instrumentos no fundo da cratera Tycho |
 | 5 | Europa | "O som do oceano": pousar num vale de gelo, escutar o oceano e fugir quando a fenda se abre |
-| 6 | Marte | Sensor sísmico na cratera Jezero (g = 3,71 m/s²) |
+| 6 | Marte | Monte Olimpo: pousar no cume, recolher lava jovem e voltar à órbita (g = 3,71 m/s²) |
 | 7 | Bennu (asteroide) | Coleta de amostra por toque e arremetida, a menos de 0,1 m/s |
 | 8 | Lua | Encontro e acoplagem com a Estação Prumo, em órbita |
 | 9 | Espaço profundo | Acoplagem num depósito de combustível que gira |
@@ -49,7 +49,7 @@ Quando o módulo entra na sombra, uma lanterna liga sozinha e ilumina o chão à
 - Arrasto do ar em Marte e vento de poeira.
 - Propulsores de translação (RCS) com tanque próprio e regras de acoplagem baseadas nas reais: aproximação de até 0,10 m/s, lateral de até 0,05 m/s, alinhamento de até 5°.
 - Assistente de acoplagem: segure `I` (no celular, toque no botão **Auto**) e ele leva o módulo pela linha verde até a porta, sem passar da velocidade segura.
-- Lua, Marte e Europa estão em escala reduzida (2 km de raio), porque as velocidades orbitais reais não cabem num jogo. Bennu usa tamanho e gravidade reais.
+- Lua e Europa (2 km de raio) e Marte (6 km) estão em escala reduzida, porque as velocidades orbitais reais não cabem num jogo. Bennu usa tamanho e gravidade reais.
 
 ## Controles
 
@@ -90,6 +90,12 @@ O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos
 Quatro das rochas são os modelos *Moon Rock 01, 02, 05 e 06*, do Poly Haven (https://polyhaven.com/models/nature), em domínio público (CC0), simplificados e acinzentados: `assets/modelos/SM_RochaC` a `SM_RochaF`.
 
 O instrumento de escuta da missão 5 (`assets/modelos/SM_Sismografo`) foi gerado por IA na Tripo, a partir de texto, e reduzido para o jogo. Vale para ele o mesmo que para os demais modelos da Tripo.
+
+O solo de Marte usa as texturas *Red Laterite Soil Stones* (https://polyhaven.com/a/red_laterite_soil_stones) e *Dirt Aerial 03* (https://polyhaven.com/a/dirt_aerial_03), do Poly Haven, em domínio público (CC0): `assets/texturas/marte_*.jpg`. No jogo a cor é clareada para o laranja de Marte.
+
+A cor de Marte vista de longe vem do mosaico colorido *Viking MDIM 2.1* (https://commons.wikimedia.org/wiki/File:Mars_Viking_MDIM21_ClrMosaic_1km.jpg), da NASA / JPL / USGS, em domínio público, reduzido para 1920×960: `assets/texturas/marte_nasa.jpg`. A fonte da imagem não endossa este jogo.
+
+Os paredões e as dunas de Marte usam as texturas *Rock Face* (https://polyhaven.com/a/rock_face) e a ondulação de *Sand 03* (https://polyhaven.com/a/sand_03), do Poly Haven, em domínio público (CC0): `assets/texturas/marte_rocha_*.jpg` (rock_face) e `marte_duna_nor_gl.jpg` (sand_03). As rochas de Marte são os mesmos modelos da Lua, tingidos.
 
 O gelo de Europa usa as texturas *Snow 02* (https://polyhaven.com/a/snow_02) e *Snow Field Aerial* (https://polyhaven.com/a/snow_field_aerial), do Poly Haven, em domínio público (CC0): `assets/texturas/europa_*.jpg`. O tremor e a fenda da missão 5 são uma dramatização.
 

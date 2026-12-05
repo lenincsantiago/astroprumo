@@ -90,3 +90,70 @@ ${sh.fragmentShader}`
   }, (e) => console.warn('Textura do gelo de Europa não carregou.', e));
   return mat;
 }
+
+// Solo de Marte: fotos do Poly Haven (CC0). uv: 1 unidade = 40 m. De perto, Red Laterite Soil Stones a cada 5 m
+// (cor e pedrinhas); a cada 80 m, Dirt Aerial 03, só manchas claras e escuras, para a repetição não marcar.
+// De longe, a cor vem do mapa real (Viking, NASA/JPL/USGS), alinhado por giro (js/render/mapa-lua.js).
+export function materialSoloMarte(textura, giro, raio) {
+  const mat = new THREE.MeshStandardMaterial({ map: textura, roughness: 1, metalness: 0 });
+  const lisa = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
+  const uniforms = { solo: { value: lisa() }, soloLonge: { value: lisa() }, relevoLonge: { value: lisa() }, rochaCor: { value: lisa() }, rochaRelevo: { value: lisa() }, dunaRelevo: { value: lisa() } };
+  const temFoto = { value: 0 }; // 0 até as fotos chegarem (ou se falharem): fica a textura pintada por código
+  const temMapa = { value: 0 }; // 0 até o mapa chegar: sem ele ficam só as fotos de perto
+  const mapa = new THREE.TextureLoader().load('assets/texturas/marte_nasa.jpg', () => { temMapa.value = 1; }, undefined,
+    (e) => console.warn('Mapa de Marte não carregou.', e));
+  mapa.colorSpace = THREE.SRGBColorSpace;
+  mapa.wrapS = THREE.RepeatWrapping;
+  mapa.generateMipmaps = false; // com mipmaps, a emenda de longitude vira um risco
+  mapa.minFilter = THREE.LinearFilter;
+  mat.addEventListener('dispose', () => { mapa.dispose(); Object.values(uniforms).forEach((u) => u.value.dispose()); }); // ficam fora do alcance de disposeGroup
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms, { temFoto, temMapa, raioMarte: { value: raio }, mapaMarte: { value: mapa }, giroMapa: { value: new THREE.Matrix3().set(...giro) } });
+    sh.vertexShader = `attribute vec3 marte2;\nvarying vec3 vMarte2;\nvarying vec3 vPosMarte;\n${sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vPosMarte = position;\n  vMarte2 = marte2;')}`;
+    sh.fragmentShader = `uniform sampler2D mapaMarte;\nuniform float temMapa;\nuniform mat3 giroMapa;\nvarying vec3 vPosMarte;\nuniform sampler2D solo;\nuniform sampler2D soloLonge;\nuniform sampler2D relevoLonge;\nuniform float temFoto;
+uniform sampler2D rochaCor;\nuniform sampler2D rochaRelevo;\nuniform sampler2D dunaRelevo;\nuniform float raioMarte;\nvarying vec3 vMarte2;
+// nos paredões a foto é projetada pela altura, para não esticar (u e z somados: serve a paredões virados para os dois lados)
+vec2 uvRocha(vec2 uv) { return vec2((uv.x + uv.y) * 4.0, (length(vPosMarte) - raioMarte) / 10.0 + uv.y * 2.0); }
+vec4 relevoMarte(sampler2D t, vec2 uv) {
+  vec3 n = mix(texture2D(t, uv * 8.0).xyz, texture2D(dunaRelevo, uv * 6.0).xyz, vMarte2.y);
+  n = mix(n, texture2D(rochaRelevo, uvRocha(uv)).xyz, vMarte2.x);
+  return vec4(normalize(n + texture2D(relevoLonge, uv * 0.5).xyz - 1.0) * 0.5 + 0.5, 1.0);
+}
+${sh.fragmentShader}`
+      .replace('#include <map_fragment>', `#include <map_fragment>
+  {
+    vec3 p = vec3(0.3, 0.59, 0.11);
+    float longe = dot(texture2D(soloLonge, vMapUv * 0.5).rgb, p) / dot(texture2D(soloLonge, vMapUv * 0.5, 16.0).rgb, p); // 16: a média da foto
+    vec3 foto = texture2D(solo, vMapUv * 8.0).rgb * vec3(2.4, 2.1, 1.6); // a laterita é escura: clareada para o laranja de Marte
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * foto * clamp(longe, 0.65, 1.35), temFoto);
+    vec3 r = giroMapa * normalize(vPosMarte);
+    vec3 real = texture2D(mapaMarte, vec2(atan(r.y, r.x) / 6.2831853 + 0.5, asin(clamp(r.z, -1.0, 1.0)) / 3.1415927 + 0.5)).rgb;
+    // o mosaico é apagado e azulado nas sombras: o brilho dele escolhe a cor, do marrom ao laranja vivo (valores lineares)
+    float v = dot(real, p);
+    vec3 laranja = mix(mix(vec3(0.10, 0.035, 0.021), vec3(0.36, 0.095, 0.028), smoothstep(0.02, 0.12, v)), vec3(0.75, 0.23, 0.062), smoothstep(0.12, 0.30, v));
+    real = mix(laranja, real, 0.2);
+    float grao = mix(1.0, clamp(dot(foto, p) / dot(texture2D(solo, vMapUv * 8.0, 16.0).rgb * vec3(2.4, 2.1, 1.6), p), 0.6, 1.4), temFoto * (1.0 - vMarte2.x)); // no paredão o grão do chão ficaria esticado
+    float longeCam = smoothstep(35.0, 160.0, length(vViewPosition));
+    // perto: pedrinhas na cor do lugar; longe: o mapa, com um resto das manchas de 80 m
+    diffuseColor.rgb = mix(diffuseColor.rgb, real * mix(grao, clamp(longe, 0.85, 1.15), longeCam), temMapa * mix(0.6, 1.0, max(longeCam, vMarte2.x)));
+    float pedra = dot(texture2D(rochaCor, uvRocha(vMapUv)).rgb, p) / dot(texture2D(rochaCor, uvRocha(vMapUv), 16.0).rgb, p);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * clamp(pedra, 0.4, 1.8) * vec3(0.78, 0.72, 0.7), vMarte2.x); // rocha: mais escura e menos vermelha
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.16, 1.07, 0.86), vMarte2.y); // areia: mais clara e amarelada
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.42, 0.4, 0.42), vMarte2.z); // lava: basalto escuro
+  }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * 0.12; // a poeira no ar clareia as sombras')
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', 'relevoMarte( normalMap, vNormalMapUv )'));
+  };
+  const loader = new THREE.TextureLoader();
+  Promise.all(['marte_diff', 'marte_nor_gl', 'marte_longe_diff', 'marte_longe_nor_gl', 'marte_rocha_diff', 'marte_rocha_nor_gl', 'marte_duna_nor_gl'].map((n) => loader.loadAsync(`assets/texturas/${n}.jpg`))).then((fotos) => {
+    for (const t of fotos) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
+    const [perto, relevo, longe, relevoLonge, rocha, rochaRelevo, duna] = fotos;
+    perto.colorSpace = longe.colorSpace = rocha.colorSpace = THREE.SRGBColorSpace;
+    for (const [nome, foto] of [['solo', perto], ['soloLonge', longe], ['relevoLonge', relevoLonge], ['rochaCor', rocha], ['rochaRelevo', rochaRelevo], ['dunaRelevo', duna]]) { uniforms[nome].value.dispose(); uniforms[nome].value = foto; }
+    mat.normalMap = relevo;
+    mat.normalScale.set(1.5, 1.5);
+    temFoto.value = 1;
+    mat.needsUpdate = true;
+  }, (e) => console.warn('Textura do solo de Marte não carregou.', e));
+  return mat;
+}

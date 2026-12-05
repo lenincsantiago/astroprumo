@@ -3,7 +3,8 @@ import { createBase } from './base.js';
 import { createFarol } from './farol.js';
 import { createTycho } from './tycho.js';
 import { createRochasLua } from './rochas-lua.js';
-import { materialSoloLua, materialGeloEuropa } from './solo-lua.js';
+import { materialSoloLua, materialSoloMarte, materialGeloEuropa } from './solo-lua.js';
+import { areiaEm, lavaEm } from '../marte.js';
 import { giroMapa } from './mapa-lua.js';
 import { objetivoDe } from '../missions.js';
 import { wrapAngle, FUNDO, terrainHeightAt, platformY, colunasMalha, linhasMalha, bigCraters, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
@@ -87,6 +88,42 @@ function marcarGelo(geo, level) {
     v[i * 2 + 1] = paredeEm(level, theta, phi);
   }
   geo.setAttribute('gelo2', new THREE.BufferAttribute(v, 2));
+}
+
+// Por vértice em Marte: x = rocha exposta (onde o chão é íngreme), y = areia das dunas, z = lava escura.
+function marcarMarte(geo, level) {
+  const p = geo.attributes.position, n = geo.attributes.normal, v = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, y, z);
+    const theta = Math.atan2(x, y), phi = Math.asin(z / r);
+    const ingreme = 1 - (x * n.getX(i) + y * n.getY(i) + z * n.getZ(i)) / r; // 0 = plano
+    v[i * 3] = Math.min(1, Math.max(0, (ingreme - 0.03) / 0.16));
+    v[i * 3 + 1] = areiaEm(level, theta, phi);
+    v[i * 3 + 2] = lavaEm(level, theta, phi);
+  }
+  geo.setAttribute('marte2', new THREE.BufferAttribute(v, 3));
+}
+
+// Marte tem o triplo da volta da Lua: o chão vai em pedaços, e o que está fora da tela não é desenhado.
+// Os pedaços dividem os mesmos vértices (as normais já calculadas não deixam emenda); cada um tem seu índice.
+function emPedacos(malha, cols, n = 64) {
+  const geo = malha.geometry, idx = geo.index.array, p = geo.attributes.position, linha = (cols - 1) * 6;
+  const grupo = new THREE.Group(), ponto = new THREE.Vector3(), caixa = new THREE.Box3();
+  for (let k = 0; k < n; k++) {
+    const de = Math.floor((k * (cols - 1)) / n) * 6, ate = Math.floor(((k + 1) * (cols - 1)) / n) * 6;
+    const meu = new Uint32Array((idx.length / linha) * (ate - de));
+    for (let j = 0, q = 0; j * linha < idx.length; j++, q += ate - de) meu.set(idx.subarray(j * linha + de, j * linha + ate), q);
+    const g = new THREE.BufferGeometry();
+    for (const [nome, a] of Object.entries(geo.attributes)) g.setAttribute(nome, a);
+    g.setIndex(new THREE.BufferAttribute(meu, 1));
+    caixa.makeEmpty();
+    for (const i of meu) caixa.expandByPoint(ponto.fromBufferAttribute(p, i));
+    g.boundingSphere = caixa.getBoundingSphere(new THREE.Sphere()); // a automática usaria todos os vértices do planeta
+    const m = new THREE.Mesh(g, malha.material);
+    m.receiveShadow = true;
+    grupo.add(m);
+  }
+  return grupo;
 }
 
 // Sorteio com semente fixa: a Lua é a mesma em toda partida.
@@ -226,9 +263,12 @@ export function createMoon(level, tier) {
   const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
   if (lua) { pintarManchas(geo); pintarDegraus(geo, level); pintarBordas(geo, level); }
   if (corpo.id === 'europa') marcarGelo(geo, level);
-  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras()) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
+  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
   mesh.receiveShadow = true;
-  group.add(mesh);
+  if (corpo.id === 'marte') {
+    marcarMarte(geo, level);
+    group.add(emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length));
+  } else group.add(mesh);
 
   // Referencial local da pista: x = tangente, y = para cima, z = para fora do plano.
   const { angle, halfWidth } = level.platform;
@@ -240,7 +280,7 @@ export function createMoon(level, tier) {
   group.add(frame);
   const ticks = []; // chamados pela cena a cada quadro, com o tempo e o estado do módulo
   group.userData.tick = (t, estado) => { for (const f of ticks) f(t, estado); };
-  if (lua) {
+  if (lua || corpo.id === 'marte') {
     const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
     frame.add(rochas);
     ticks.push(rochas.userData.tick);

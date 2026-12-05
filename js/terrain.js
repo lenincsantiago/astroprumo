@@ -1,5 +1,6 @@
 import { raioDe, bodyOf, semChao } from './bodies.js';
 import { alturaEuropa, colunasEuropa } from './europa.js';
+import { alturaMarte } from './marte.js';
 
 // Altura do terreno h(θ, φ) sobre a Lua esférica: pura e determinística (usada pela física e pelo desenho).
 // θ = ângulo no plano de jogo (0 = topo, cresce para +x); φ = latitude (só relevo visual).
@@ -46,7 +47,7 @@ const taparia = (level, angle, z, r) => r > 16 && level.terrain.craters.some((c)
 // Muitas pequenas e poucas grandes; as grandes ficam longe do plano. Determinístico pela semente da fase.
 const scatterCache = new WeakMap();
 export function scatterCraters(level, count = 500) {
-  if (level.terrain.gelo) return []; // Europa quase não tem crateras
+  if (level.terrain.gelo || level.terrain.marte) return []; // Europa quase não tem crateras; as de Marte estão em marte.js
   const alcance = level.terrain.campo ? 1.5 : 1; // com borda, a cratera vai até 1,5 raio
   let list = scatterCache.get(level);
   if (list) return list;
@@ -148,6 +149,7 @@ const craterDrop = (R, theta, phi, c, borda) => {
 // Terreno sem a área plana: ondulações + crateras da fase + (fora do plano) crateras visuais.
 function rawHeight(level, theta, phi = 0) {
   if (level.terrain.gelo) return alturaEuropa(level, theta, phi);
+  if (level.terrain.marte) return alturaMarte(level, theta, phi);
   const { seed, amp, craters, campo, pico } = level.terrain;
   const [p1, p2] = phases(seed);
   // As cristas das ondas serpenteiam em z (os termos em sin(z) valem 0 no plano de jogo, φ = 0): sem listras retas vistas de cima.
@@ -234,6 +236,7 @@ export function meshAxis(c, lo, hi, fine, cap, plateau, far = null) {
 
 // Colunas da malha (m ao longo da superfície, a partir da pista). cap = passo máximo longe dela (qualidade).
 export function colunasMalha(level, cap, half = Math.PI * raioDe(level)) {
+  if (level.terrain.marte) return colunasMarte(half, cap);
   if (!level.terrain.gelo) return meshAxis(0, -half, half, 1.5, cap, plateauMalha(level));
   const n = colunasEuropa(raioDe(level)); // Europa: colunas iguais em toda qualidade, as mesmas da física
   return Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * 2 * half);
@@ -243,6 +246,8 @@ export function colunasMalha(level, cap, half = Math.PI * raioDe(level)) {
 // então a qualidade baixa (sem sombras) economiza aqui, com linhas mais espaçadas.
 export function linhasMalha(level, tier) {
   const half = (Math.PI * raioDe(level)) / 2;
+  if (level.terrain.marte) return faixas(half, tier, tier.shadows
+    ? [[70, 2.5], [480, 9], [900, 24]] : [[60, 5], [480, 16], [900, 36]], tier.shadows ? [[70, 3], [220, 12], [600, 28]] : [[60, 5], [220, 20], [600, 44]]);
   if (!level.terrain.gelo) return meshAxis(-30, -half, half, 2.5, tier.moonCap.lat, 60, { from: 700, cap: tier.moonCap.latFar });
   // Europa: finas no voo (±70 m) e quase tanto ao fundo, até os blocos grandes acabarem (−520 m); depois abrem.
   const [fino, fundo] = tier.shadows ? [2.5, 6] : [5, 14];
@@ -252,6 +257,30 @@ export function linhasMalha(level, tier) {
     for (let d = 0, passo = fino; d < half;) {
       if (d >= fimFundo) passo = Math.min(d < 700 ? tier.moonCap.lat : tier.moonCap.latFar, passo * 1.15);
       else if (d >= fimFino) passo = fundo;
+      d = Math.min(half, d + passo);
+      zs.push(dir * d);
+    }
+  }
+  return zs.sort((a, b) => a - b);
+}
+
+// Marte: finas na pista, 4 m no resto do Monte Olimpo (penhasco e caldeira) e, na volta toda, 1,1 vez o passo da
+// qualidade (é o triplo da volta da Lua).
+function colunasMarte(half, cap) {
+  const perto = meshAxis(0, -460, 460, 1.5, 3.5, 40);
+  const n = Math.ceil((half - 460) / (1.1 * cap)), passo = (half - 460) / n;
+  const fora = Array.from({ length: n }, (_, i) => 460 + (i + 1) * passo);
+  return [...fora.map((u) => -u).reverse(), ...perto, ...fora];
+}
+
+// Linhas por faixas [até |z|, passo], ao fundo e do lado da câmera; depois abrem até o limite da qualidade.
+function faixas(metade, tier, fundo, frente) {
+  const half = Math.min(metade, 5000); // a mais de 5 km para os lados nada aparece (o horizonte em órbita fica a 4 km)
+  const zs = [0];
+  for (const [dir, lista] of [[-1, fundo], [1, frente]]) {
+    for (let d = 0, passo = lista[0][1]; d < half;) {
+      const f = lista.find(([ate]) => d < ate);
+      passo = f ? f[1] : Math.min(d < 1800 ? tier.moonCap.lat : tier.moonCap.latFar, passo * 1.5);
       d = Math.min(half, d + passo);
       zs.push(dir * d);
     }

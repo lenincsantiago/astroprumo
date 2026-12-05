@@ -59,8 +59,8 @@ export function predictPath(s, level, { seconds = 150, dt = 0.5, max = 400 } = {
   const R = raioDe(level);
   const margin = (px, py) => Math.hypot(px, py) - groundRadius(level, Math.atan2(px, py)) - PHYS.footY;
   // Com atmosfera o arrasto pede passos menores (o erro do passo de 0,5 s chegava a 100 m): cada ponto do traço
-  // vale `n` passos internos de dt/n (≤ 0,1 s). Sem atmosfera, n = 1 (como sempre).
-  const n = bodyOf(level).atmosfera ? Math.max(1, Math.ceil(dt / 0.1)) : 1, h = dt / n;
+  // vale `n` passos internos de dt/n (≤ 0,04 s). Sem atmosfera, n = 1 (como sempre).
+  const n = bodyOf(level).atmosfera ? Math.max(1, Math.ceil(dt / 0.04)) : 1, h = dt / n;
   for (let t = 0; t < seconds && points.length < max; t += dt) {
     for (let i = 0; i < n; i++) {
       const r = Math.hypot(x, y);

@@ -30,14 +30,14 @@ export const MISSOES = {
     curiosidade: 'Uma noite na Lua dura cerca de 14 dias da Terra.',
   },
   6: {
-    titulo: 'Sensor sísmico em Marte',
+    titulo: 'O calor sob o Monte Olimpo',
     linhas: [
-      'Cratera Jezero, Marte. Gravidade de 3,71 m/s²: mais que o dobro da Lua. O empuxo do módulo vence o peso por apenas 1,3 vez.',
-      'A atmosfera é fina (0,020 kg/m³): o arrasto é pequeno, mas existe e muda onde o módulo cai. Rajadas de poeira de até 12 m/s sopram no local.',
-      'Entregue o sensor sísmico no local marcado. A carga é frágil.',
+      'Monte Olimpo, Marte: o maior vulcão conhecido do Sistema Solar, com 21,9 km de altura. Os derrames de lava mais novos têm cerca de 25 milhões de anos: pouco, para um planeta. Ainda há calor lá embaixo?',
+      'Gravidade de 3,71 m/s² e vento fino de até 8 m/s. Este módulo leva um motor reforçado e mais combustível.',
+      'O vulcão só aparece de perto: ao ouvir o alerta, mantenha altura. Suba a encosta voando, pouse no cume ao lado da caldeira, espere a broca recolher a lava jovem e leve a amostra de volta à órbita.',
     ],
-    objetivo: 'Pousar na pista e ficar estável por 3 s para instalar o sensor.',
-    curiosidade: 'O rover Perseverance, da NASA, pousou na cratera Jezero em 2021, num local onde já existiu um lago.',
+    objetivo: 'Pousar no cume, ficar estável por 5 s para recolher a lava e voltar à órbita.',
+    curiosidade: 'Marte não tem placas tectônicas que se movem: o magma saiu pelo mesmo ponto por muito tempo e empilhou um vulcão gigante.',
   },
   5: {
     titulo: 'O som do oceano',

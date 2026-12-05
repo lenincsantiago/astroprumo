@@ -22,7 +22,7 @@ export function createRochasLua(level, tier, altura) {
   if (!tier.shadows) pedras = pedras.filter((p, i) => (p.tam >= GRANDE && !p.longe) || i % 2); // qualidade baixa: metade das pequenas e distantes
 
   const fatias = Array.from({ length: FATIAS_ROCHA }, () => ({ grupo: new THREE.Group(), pedras: [] }));
-  for (const p of pedras) fatias[fatiaDaRocha(p.u)].pedras.push(p);
+  for (const p of pedras) fatias[fatiaDaRocha(p.u, 2 * Math.PI * R)].pedras.push(p);
   const sombra = materialSombra();
   let modelos = null;
   // Cada fatia é montada na primeira vez que aparece (espalha o custo ao longo do voo).
@@ -46,6 +46,7 @@ export function createRochasLua(level, tier, altura) {
       const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
       const ler = async (n) => (await new GLTFLoader().loadAsync(`assets/modelos/${n}.gltf`)).scene;
       modelos = await Promise.all(NOMES_ROCHA.map(async (n) => prepararRocha(await ler(n), await ler(`${n}_leve`))));
+      if (level.terrain.marte) for (const m of modelos) m.mat.color.multiply(new THREE.Color().setRGB(0.95, 0.5, 0.34)); // basalto empoeirado
     } catch (e) {
       console.warn('Modelo das rochas não carregou.', e); // só cenário: o jogo segue sem elas
     }

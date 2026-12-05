@@ -54,13 +54,15 @@ export const LEVELS = [
     objetivo: { tipo: 'escuta', segundos: 20, fuga: 15, alturaSegura: 60, altitude: 150 }, // escuta o oceano e foge: js/som-oceano.js
   },
   {
-    id: 6, nome: 'Cratera Jezero', corpo: 'marte',
-    // Marte: g = 3,71 m/s², ar fino (0,020 kg/m³) com arrasto real e vento de poeira (rajadas de até 12 m/s).
-    fuel: 550, wind: { amp: 0, freq: 0.1 }, ventoMs: { amp: 12, freq: 0.05 }, limits: LIMITES,
-    terrain: { seed: 71, amp: 9, craters: [{ angle: 2.48, r: 45, depth: 8 }, { angle: 2.3, r: 35, depth: 6 }] },
+    id: 6, nome: 'Monte Olimpo', corpo: 'marte',
+    local: { lat: 17.6, lon: -133.8 }, // cume do Monte Olimpo no mapa real (o vulcão do jogo fica 110 m ao norte da pista)
+    // Marte: g = 3,71 m/s², ar fino (0,020 kg/m³) com arrasto real e vento. Módulo reforçado: motor de 18 kN.
+    fuel: 900, wind: { amp: 0, freq: 0.1 }, ventoMs: { amp: 8, freq: 0.05 }, limits: LIMITES,
+    modulo: { maxThrust: 18000, maxFuelFlow: 6 },
+    terrain: { seed: 71, marte: true, amp: 2.2, craters: [], vulcao: { angle: 2.4, z: -110, raio: 350, altura: 80, penhasco: 25 } }, // js/marte.js
     platform: { angle: 2.4, halfWidth: 9 },
-    start: { angle: 0, alt: 250, orbit: true },
-    objetivo: { tipo: 'descarga', segundos: 3 }, // sensor sísmico
+    start: { angle: 0.567, alt: 250, orbit: true }, // o cume fica 11 km à frente
+    objetivo: { tipo: 'retorno', segundos: 5, altitude: 150 }, // recolhe lava jovem e volta à órbita
   },
   {
     id: 7, nome: 'Local Nightingale', corpo: 'bennu',

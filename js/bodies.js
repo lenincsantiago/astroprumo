@@ -1,5 +1,5 @@
 // Corpos celestes (puro): dados reais por mundo. Cada fase declara `corpo: 'marte'` etc. (padrão: a Lua).
-// Escala: Lua, Marte e Europa têm raio de 2 km (as velocidades orbitais reais de 1,7 a 3,5 km/s não cabem num
+// Escala: Lua e Europa têm raio de 2 km e Marte, 6 km, para a curvatura dele quase sumir (as velocidades orbitais reais de 1,7 a 3,5 km/s não cabem num
 // jogo), mas com a GRAVIDADE REAL da superfície. Bennu usa tamanho e gravidade reais.
 // g: gravidade na superfície (m/s²). atmosfera: { rho0 kg/m³ no solo (real), H m de altura de escala } ou null.
 // A altura de escala de Marte é COMPRIMIDA: a real (11,1 km) deixaria o ar denso demais na altitude de órbita do jogo
@@ -13,7 +13,7 @@ export const BODIES = {
     ceu: { fundo: 0x000004, neblina: null }, solFator: 1, corTerreno: [140, 138, 134], corPoeira: [0.55, 0.53, 0.5], corpoNoCeu: 'terra',
   },
   marte: {
-    id: 'marte', nome: 'Marte', raio: 2000, g: 3.71, atmosfera: { rho0: 0.020, H: 150 }, limiteAltura: 1200,
+    id: 'marte', nome: 'Marte', raio: 6000, g: 3.71, atmosfera: { rho0: 0.020, H: 150 }, limiteAltura: 1200,
     ceu: { fundo: 0x1a0f0a, neblina: 0x7a4b32 }, solFator: 0.9, corTerreno: [168, 98, 62], corPoeira: [0.72, 0.42, 0.28], corpoNoCeu: null,
   },
   europa: {

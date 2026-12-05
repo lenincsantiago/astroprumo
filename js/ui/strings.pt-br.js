@@ -27,7 +27,7 @@ export const T = {
   melhor: 'Melhor',
   semPontos: 'sem pontos',
 
-  hud: { descarregando: 'Descarregando…', coletando: 'Coletando amostra…', recolhendo: 'Recolhendo instrumentos…', escutando: 'Escutando o oceano…', sinalCalmo: 'Som sob o gelo', sinalForte: 'Algo se move lá embaixo!', fuga: (s) => `Saia do vale: ${s} s`, muralha: (m) => `⚠ Muralha de gelo à frente: ${m} m. Fique acima de 40 m.`, decole: (alt, v) => `Decole: suba a ${alt} m, incline para um lado e chegue a ${v} m/s de velocidade horizontal.`, travando: 'Travando…', base: 'Base', farol: 'Farol', pista: 'Pista', local: 'Local', pontos: 'Pontos', lanterna: 'Lanterna', som: 'Som' },
+  hud: { descarregando: 'Descarregando…', coletando: 'Coletando amostra…', recolhendo: 'Recolhendo a carga…', escutando: 'Escutando o oceano…', sinalCalmo: 'Som sob o gelo', sinalForte: 'Algo se move lá embaixo!', fuga: (s) => `Saia do vale: ${s} s`, muralha: (m) => `⚠ Muralha de gelo à frente: ${m} m. Fique acima de 40 m.`, vulcao: (m) => `⚠ Monte Olimpo à frente: ${m} m. Fique acima de 120 m.`, decole: (alt, v) => `Decole: suba a ${alt} m, incline para um lado e chegue a ${v} m/s de velocidade horizontal.`, travando: 'Travando…', base: 'Base', farol: 'Farol', pista: 'Pista', local: 'Local', pontos: 'Pontos', lanterna: 'Lanterna', som: 'Som' },
   status: { ok: 'seguro', warn: 'atenção', bad: 'perigo' },
 
   pausado: 'Jogo pausado',
@@ -40,7 +40,7 @@ export const T = {
     hard: { titulo: 'Pouso duro', texto: 'O módulo aguentou, mas a pontuação caiu pela metade.' },
     crash: { titulo: 'Explosão!', texto: 'O módulo foi destruído.' },
     carga: { titulo: 'Carga perdida', texto: 'O módulo pousou, mas a carga foi danificada.' },
-    retorno: { perfect: { titulo: 'Missão cumprida!', texto: 'Instrumentos recolhidos e módulo de volta à órbita. Excelente!' } },
+    retorno: { perfect: { titulo: 'Missão cumprida!', texto: 'Carga a bordo e módulo de volta à órbita. Excelente!' } },
     escuta: {
       perfect: { titulo: 'Há água em movimento sob o gelo', texto: 'Os dados chegaram: o instrumento ouviu o oceano, e você saiu do vale a tempo. Missão cumprida!' },
       rompeu: { titulo: 'O vale se rompeu', texto: 'O gelo cedeu antes de o módulo passar das muralhas.' },
@@ -106,8 +106,8 @@ export const T = {
     inicioOrbita: (n, nome, obj) => `Fase ${n}, ${nome}. Você começa em órbita. ${obj}`,
     descarregando: (s) => `Descarregando. Fique parado por ${s} segundos.`,
     coletando: (s) => `Contato. Fique em contato por ${s} segundos para coletar a amostra.`,
-    recolhendo: (s) => `Pouso concluído. Fique parado por ${s} segundos para recolher os instrumentos.`,
-    decole: (alt, v) => `Instrumentos a bordo. Decole, suba a ${alt} metros e chegue a ${v} metros por segundo de velocidade horizontal.`,
+    recolhendo: (s) => `Pouso concluído. Fique parado por ${s} segundos para recolher a carga.`,
+    decole: (alt, v) => `Carga a bordo. Decole, suba a ${alt} metros e chegue a ${v} metros por segundo de velocidade horizontal.`,
     escutando: (s) => `Pouso concluído. Instrumento cravado no gelo. Fique parado por ${s} segundos para escutar.`,
     acordou: (s, alt) => `O gelo acordou! Você tem ${s} segundos para subir acima de ${alt} metros.`,
     restam: (s) => `Restam ${s} segundos`,

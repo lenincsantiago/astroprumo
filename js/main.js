@@ -18,6 +18,7 @@ import { MISSOES } from './ui/missions.pt-br.js';
 import { textoResultado } from './ui/resultado.js';
 import { objetivoDe, temEspera, temVolta } from './missions.js';
 import { criarFuga, passoFuga, avisoMuralha, estaloEm, cenaDoGelo } from './som-oceano.js';
+import { avisoOlimpo } from './marte.js';
 import { platformY, wrapAngle } from './terrain.js';
 import { checarAcoplagem, acoplar, relativo, assistente } from './docking.js';
 
@@ -76,7 +77,7 @@ let lastRotate = 0; // giro apertado no último passo (jatos de giro: visual e s
 let unloading = null; // descarga em andamento: { total, elapsed, r } (segundos parado antes do resultado)
 let subida = null; // missão de retorno, depois da coleta: { pouso: estado no toque, r: resultado do pouso }
 let fuga = null; // missão de escuta, depois que o gelo acorda: criarFuga() + proximo (s) do tremor/alarme
-let avisando = false, bipeAviso = 0; // aviso da muralha na tela e o próximo bipe (s)
+let avisando = false, bipeAviso = 0; // aviso de relevo na tela e o próximo bipe (s)
 let estaloAntes = 0;
 let motivoFim = null; // por que a missão acabou (o espetáculo do gelo precisa saber se foi o vale)
 let strandedCheck = 0; // próximo instante (s) em que checa se o módulo ficou preso em órbita sem combustível
@@ -243,18 +244,20 @@ function somDaMissao(dt) {
   estaloAntes = v;
 }
 
-// Aviso antes da muralha do vale: a câmera não mostra o maciço a tempo.
-function avisoDaMuralha(dt, vt, alt) {
+// Aviso antes da muralha do vale (Europa) ou do Monte Olimpo (Marte): a câmera não mostra o obstáculo a tempo.
+function avisoDeRelevo(dt, vt, alt) {
   let d = null;
-  if (level.terrain.vale && game.phase === 'playing' && state.status === 'flying' && !subida && !resolved) {
-    const u = raioDe(level) * wrapAngle(Math.atan2(state.x, state.y) - level.platform.angle);
-    d = avisoMuralha(u, vt, alt - platformY(level));
+  if ((level.terrain.vale || level.terrain.vulcao) && game.phase === 'playing' && state.status === 'flying' && !subida && !resolved) {
+    const theta = Math.atan2(state.x, state.y);
+    d = level.terrain.vulcao ? avisoOlimpo(level, theta, vt, Math.hypot(state.x, state.y) - raioDe(level))
+      : avisoMuralha(raioDe(level) * wrapAngle(theta - level.platform.angle), vt, alt - platformY(level));
   }
   if (d === null) { avisando = false; return null; }
-  if (!avisando) { avisando = true; bipeAviso = 0; announce(T.hud.muralha(d)); }
+  const texto = (level.terrain.vulcao ? T.hud.vulcao : T.hud.muralha)(d);
+  if (!avisando) { avisando = true; bipeAviso = 0; announce(texto); }
   bipeAviso -= dt;
   if (bipeAviso <= 0) { audio.ping(); bipeAviso = 0.8; }
-  return d;
+  return texto;
 }
 
 // O gelo acordado: tremor, alarme e a contagem até o módulo passar das muralhas.
@@ -412,7 +415,7 @@ view.renderer.setAnimationLoop((now) => {
   }
 
   somDaMissao(frameSeconds);
-  const aviso = avisoDaMuralha(frameSeconds, fr.vt, alt);
+  const aviso = avisoDeRelevo(frameSeconds, fr.vt, alt);
 
   const showTouch = (touchSeen || input.touch.available) && (shownPhase === 'playing');
   if (touchEl.hidden === showTouch) touchEl.hidden = !showTouch;

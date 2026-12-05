@@ -103,12 +103,13 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
     if (lv !== currentLevel) {
       // Sol mais perto da pista que da partida (45% do caminho): a pista, onde se pousa, fica bem iluminada;
       // o lado oposto da Lua fica escuro.
-      const sa = lv.platform.angle + 0.45 * wrapAngle(lv.start.angle - lv.platform.angle);
+      const desvio = 0.45 * wrapAngle(lv.start.angle - lv.platform.angle), max = lv.terrain.vulcao ? 0.55 : Math.PI;
+      const sa = lv.platform.angle + Math.max(-max, Math.min(max, desvio)); // Monte Olimpo: partida longe, mas o cume continua claro
       sunDir.set(0.8 * Math.sin(sa), 0.8 * Math.cos(sa), 0.6).normalize();
       const corpo = bodyOf(lv);
       // Visual do mundo: céu, neblina de poeira (Marte), cor e força do Sol, cor da poeira e o corpo no céu.
       scene.background = new THREE.Color(corpo.ceu.fundo);
-      scene.fog = corpo.ceu.neblina ? new THREE.Fog(corpo.ceu.neblina, 250, 2200) : new THREE.Fog(corpo.ceu.fundo, 600, 3500);
+      scene.fog = corpo.ceu.neblina ? new THREE.Fog(corpo.ceu.neblina, 400, 4200) : new THREE.Fog(corpo.ceu.fundo, 600, 3500);
       sunBase = 3.4 * corpo.solFator;
       sun.color.set(corpo.id === 'marte' ? 0xffd9b0 : corpo.id === 'europa' ? 0xeaf2ff : 0xfff4e6);
       dustRgb = corpo.corPoeira;

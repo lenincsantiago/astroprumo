@@ -1,6 +1,7 @@
 import { fieldCraters, wrapAngle, BASE_ZONE } from '../terrain.js';
 import { raioDe } from '../bodies.js';
 import { objetivoDe } from '../missions.js';
+import { pecasMarte } from '../marte.js';
 
 // Rochas da Lua (só cenário): u = metros ao longo do voo a partir da pista; z < 0 = atrás dela.
 // A Lua é dividida em fatias: só as próximas do módulo são desenhadas.
@@ -8,9 +9,10 @@ export const FATIAS_ROCHA = 48;
 // A e B: Tripo. C a F: Poly Haven moon_rock_01, 02, 05 e 06 (CC0).
 export const NOMES_ROCHA = ['A', 'B', 'C', 'D', 'E', 'F'].map((l) => `SM_Rocha${l}`);
 const VOLTA = 2 * Math.PI * 2000;
-export const fatiaDaRocha = (u) => Math.min(FATIAS_ROCHA - 1, Math.max(0, Math.floor((u / VOLTA + 0.5) * FATIAS_ROCHA)));
+export const fatiaDaRocha = (u, volta = VOLTA) => Math.min(FATIAS_ROCHA - 1, Math.max(0, Math.floor((u / volta + 0.5) * FATIAS_ROCHA)));
 
 export function rochasDaLua(level) {
+  if (level.terrain.marte) return rochasDeMarte(level);
   let a = level.terrain.seed + 77;
   const rnd = () => (a = (a * 48271) % 2147483647) / 2147483647;
   const R = raioDe(level), { angle: pista, halfWidth } = level.platform;
@@ -49,6 +51,40 @@ export function rochasDaLua(level) {
         const du = i ? (rnd() - 0.5) * 36 : 0, dz = i ? (rnd() - 0.5) * 36 : 0;
         por(cu + du, Math.min(-170, cz + dz), 5 + 6 * rnd() ** 2, { longe: true });
       }
+    }
+  }
+  return lista;
+}
+
+// Marte: blocos nas bordas das crateras e no pé das mesas, cascalho grosso perto da linha de voo e grupos até o horizonte.
+function rochasDeMarte(level) {
+  let a = level.terrain.seed + 77;
+  const rnd = () => (a = (a * 48271) % 2147483647) / 2147483647;
+  const R = raioDe(level), volta = 2 * Math.PI * R, { angle: pista, halfWidth } = level.platform, v = level.terrain.vulcao;
+  const lista = [], pecas = pecasMarte(level);
+  const por = (u, z, tam, extra) => {
+    const d = R * wrapAngle(u / R);
+    if (z > 0 && (z < 60 || tam > 3)) return;
+    if (Math.abs(z) < 12 + tam) return;
+    if (Math.abs(d) <= halfWidth + 20 && Math.abs(z) <= 25) return;
+    if (v && Math.hypot(d + R * wrapAngle(pista - v.angle), z - v.z) <= 75) return; // caldeira limpa
+    lista.push({ u: d, z, tam, giro: rnd() * 2 * Math.PI, modelo: Math.floor(rnd() * NOMES_ROCHA.length), ...extra });
+  };
+  const emVolta = (peca, n, de, ate) => {
+    for (let i = 0; i < n; i++) {
+      const g = rnd() * 2 * Math.PI, d = peca.r * (de + (ate - de) * rnd());
+      por(R * wrapAngle(peca.angle - pista) + d * Math.cos(g), peca.z + d * Math.sin(g), i % 4 ? 1.5 + 3.5 * rnd() ** 2 : 4 + 4 * rnd());
+    }
+  };
+  const perto = (p) => p.z > -220 && p.z < 140;
+  pecas.crateras.filter((c) => c.r >= 14 && perto(c)).filter((c, i) => i % 3 === 0).forEach((c) => emVolta(c, 6, 0.9, 1.25));
+  pecas.mesas.filter((m) => m.z > -420 && m.z < 20).forEach((m) => emVolta(m, 7, 1.05, 1.4));
+  for (let i = 0; i < 110; i++) por((rnd() - 0.5) * 420, -15 - rnd() * 170, i % 3 ? 1.2 + 2 * rnd() ** 2 : 3 + 4 * rnd() ** 2); // em volta da pista
+  for (let i = 0; i < 700; i++) por((rnd() - 0.5) * volta, (rnd() * 2 - 1) * 170, 1.5 + 4 * rnd() ** 3);
+  for (let u = -volta / 2; u < volta / 2; u += 110) {
+    for (let z = -180; z > -1100; z -= 130) {
+      const cu = u + rnd() * 110, cz = z - rnd() * 130, sorte = rnd(), n = sorte < 0.1 ? 5 : sorte < 0.25 ? 1 : 0;
+      for (let i = 0; i < n; i++) por(cu + (i ? (rnd() - 0.5) * 40 : 0), Math.min(-180, cz + (i ? (rnd() - 0.5) * 40 : 0)), 5 + 7 * rnd() ** 2, { longe: true });
     }
   }
   return lista;

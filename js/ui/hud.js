@@ -109,7 +109,7 @@ export function createHud(root) {
         desenharSinal(info.escuta);
       }
       el.aviso.hidden = info.aviso == null;
-      if (info.aviso != null) setText(el.aviso, T.hud.muralha(info.aviso));
+      if (info.aviso != null) setText(el.aviso, info.aviso);
       el.fuga.hidden = info.fuga == null;
       if (info.fuga != null) setText(el.fuga, T.hud.fuga(Math.ceil(info.fuga)));
       const pct = Math.round(info.fuelPct);
