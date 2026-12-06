@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TERRA_RAIO } from '../missions.js';
+import { TERRA_RAIO, JUPITER_RAIO } from '../missions.js';
 
 const SOL_DIST = 2900; // m da câmera: logo antes das estrelas
 
@@ -25,25 +25,6 @@ function makeEarthTexture(size = 512) {
   g.fillStyle = '#eef3f8'; // gelo nos polos
   g.fillRect(0, 0, c.width, 10);
   g.fillRect(0, c.height - 10, c.width, 10);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-// Júpiter: esfera grande de bandas (laranja, creme e marrom), com a Grande Mancha Vermelha.
-function makeJupiterTexture(size = 512) {
-  const c = document.createElement('canvas');
-  c.width = size; c.height = size / 2;
-  const g = c.getContext('2d');
-  const cores = ['#d9b38c', '#b98a5e', '#e8d3b0', '#a8734a', '#d9a273', '#c79a6e', '#ead9bd', '#b27c52'];
-  const h = c.height / cores.length;
-  cores.forEach((cor, i) => { g.fillStyle = cor; g.fillRect(0, i * h, c.width, h + 1); });
-  for (let i = 0; i < 260; i++) { // turbulência entre as bandas
-    g.fillStyle = `rgba(${150 + Math.random() * 90},${110 + Math.random() * 70},${70 + Math.random() * 50},0.18)`;
-    g.beginPath(); g.ellipse(Math.random() * c.width, Math.random() * c.height, 10 + Math.random() * 50, 1 + Math.random() * 4, 0, 0, Math.PI * 2); g.fill();
-  }
-  g.fillStyle = 'rgba(176,72,40,0.85)'; // Grande Mancha Vermelha
-  g.beginPath(); g.ellipse(c.width * 0.62, c.height * 0.62, 38, 20, 0, 0, Math.PI * 2); g.fill();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -83,13 +64,21 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   });
   group.add(earth);
 
+  // Júpiter: mapa real da Cassini (NASA). Sem o arquivo, fica uma esfera cor de areia.
   const jupiter = new THREE.Mesh(
-    new THREE.SphereGeometry(700, 64, 32),
-    new THREE.MeshStandardMaterial({ map: makeJupiterTexture(), roughness: 1, emissive: 0x3a2412, emissiveIntensity: 0.55, fog: false }),
+    new THREE.SphereGeometry(JUPITER_RAIO, 64, 32),
+    new THREE.MeshStandardMaterial({ color: 0xd9b38c, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.06, fog: false }),
   );
-  jupiter.position.set(-900, 700, -2400); // enorme no céu de Europa (~25° de diâmetro)
-  jupiter.rotation.set(0.2, 0.5, 0.05);
+  new THREE.TextureLoader().load('assets/jupiter.jpg', (foto) => {
+    foto.colorSpace = THREE.SRGBColorSpace;
+    const m = jupiter.material;
+    m.map = m.emissiveMap = foto;
+    m.color.set(0xffffff);
+    m.needsUpdate = true;
+  });
   group.add(jupiter);
+  let jupiterGiro = 0;
+  const jupiterEixo = new THREE.Quaternion();
   for (const corpo of [earth, jupiter]) corpo.material.defines.SEM_SOMBRA_PLANETA = ''; // estão no céu: o planeta do chão não os tapa
   earth.visible = corpoNoCeu === 'terra';
   jupiter.visible = corpoNoCeu === 'jupiter';
@@ -109,7 +98,8 @@ export function createSky(tier, corpoNoCeu = 'terra') {
     update(cameraPosition, dt) {
       group.position.copy(cameraPosition);
       earth.rotateY(dt * 7.27e-5); // rotação real: uma volta em 24 h
-      jupiter.rotation.y += dt * 0.02;
+      jupiterGiro += dt * 1.76e-4; // rotação real: uma volta em 9,9 h
+      jupiter.quaternion.copy(jupiterEixo).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), jupiterGiro));
     },
     // Posição e face da Terra na fase (js/missions.js orientarTerra); null = fase sem Terra.
     setTerra(o) {
@@ -117,6 +107,13 @@ export function createSky(tier, corpoNoCeu = 'terra') {
       earth.position.fromArray(o.pos);
       const eixos = [o.eixoX, o.eixoY, o.eixoZ].map((e) => new THREE.Vector3().fromArray(e));
       earth.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...eixos));
+    },
+    // Lugar e eixo de Júpiter no céu de Europa (js/missions.js orientarJupiter); null = fase sem Júpiter.
+    setJupiter(o) {
+      if (!o) return;
+      jupiter.position.fromArray(o.pos);
+      jupiter.scale.setScalar(o.escala);
+      jupiterEixo.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().fromArray(o.eixo));
     },
     // Troca o corpo visível no céu quando a fase muda de mundo.
     setCorpo(corpo) { earth.visible = corpo === 'terra'; jupiter.visible = corpo === 'jupiter'; },

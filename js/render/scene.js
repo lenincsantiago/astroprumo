@@ -3,7 +3,7 @@ import { gravityAt } from '../physics.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
 import { terrainHeightAt, groundRadius } from '../terrain.js';
 import { localFrame, altitude as altitudeOf } from '../orbit.js';
-import { modificadoresDe, orientarTerra } from '../missions.js';
+import { modificadoresDe, orientarTerra, orientarJupiter } from '../missions.js';
 import { alvoEstado } from '../docking.js';
 import { createEstacao } from './estacao.js';
 import { createDeposito } from './deposito.js';
@@ -113,6 +113,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   function setLevel(lv) {
     definirPlaneta(semChao(lv) ? 0 : raioDe(lv)); // no lado da noite o planeta tapa o Sol
     definirPreenchimento(lv); // luz de dia ou de noite conforme o lugar
+    sky.setJupiter(orientarJupiter(lv));
     sky.setTerra(orientarTerra(lv)); // também ao reiniciar: o giro lento não se acumula
     if (lv !== currentLevel) {
       sunDir.fromArray(direcaoDoSol(lv)).normalize();

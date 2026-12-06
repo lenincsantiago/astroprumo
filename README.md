@@ -112,3 +112,5 @@ O solo da Lua usa a textura *Moon 02*, do Poly Haven (https://polyhaven.com/a/mo
 As manchas claras e escuras vistas de longe vêm do mapa de cor da sonda LRO, no *CGI Moon Kit* do Scientific Visualization Studio, da NASA (https://svs.gsfc.nasa.gov/4720): `assets/texturas/lua_nasa.jpg`. A NASA é a fonte da imagem e não endossa este jogo.
 
 A imagem da Terra (`assets/terra.jpg`) é da NASA Earth Observatory, *Blue Marble: Next Generation*, reduzida para 2048×1024 e com os oceanos clareados. Fonte: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg
+
+O mapa de Júpiter (`assets/jupiter.jpg`) é o mosaico cilíndrico *Cassini's Best Maps of Jupiter* (PIA07782), da NASA / JPL / Instituto de Ciência Espacial, em domínio público, recortado nos polos e reduzido para 2048×1024. Fonte: https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/ . A NASA é a fonte da imagem e não endossa este jogo.

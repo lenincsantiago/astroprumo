@@ -52,6 +52,8 @@ export const LEVELS = [
   {
     id: 5, nome: 'Conamara Chaos', corpo: 'europa',
     sol: { altura: 25, azimute: 270 },
+    // Júpiter 1,2x maior que o real e mais perto do centro da tela: no real ele ficaria de lado, fora da tela. Fica um pouco à esquerda do norte (para onde a câmera olha).
+    jupiter: { azimute: -15, altura: -3, escala: 1.2, inclinacao: 18 },
     // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
     fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
     terrain: { seed: 83, amp: 2, gelo: true, vale: true, craters: [] }, // blocos, cristas e o vale da pista: js/europa.js
