@@ -48,6 +48,7 @@ export function createRochasLua(level, tier, altura) {
       const ler = async (n) => (await new GLTFLoader().loadAsync(`assets/modelos/${n}.gltf`)).scene;
       modelos = await Promise.all(NOMES_ROCHA.map(async (n) => prepararRocha(await ler(n), await ler(`${n}_leve`))));
       if (level.terrain.marte) for (const m of modelos) m.mat.color.multiply(new THREE.Color().setRGB(0.95, 0.5, 0.34)); // basalto empoeirado
+      if (level.corpo === 'bennu') for (const m of modelos) m.mat.color.multiplyScalar(0.22); // carvão: ~4% de albedo
     } catch (e) {
       console.warn('Modelo das rochas não carregou.', e); // só cenário: o jogo segue sem elas
     }

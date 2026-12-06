@@ -13,6 +13,7 @@ export const fatiaDaRocha = (u, volta = VOLTA) => Math.min(FATIAS_ROCHA - 1, Mat
 
 export function rochasDaLua(level) {
   if (level.terrain.marte) return rochasDeMarte(level);
+  if (level.corpo === 'bennu') return rochasDeBennu(level);
   let a = level.terrain.seed + 77;
   const rnd = () => (a = (a * 48271) % 2147483647) / 2147483647;
   const R = raioDe(level), { angle: pista, halfWidth } = level.platform;
@@ -53,6 +54,24 @@ export function rochasDaLua(level) {
       }
     }
   }
+  return lista;
+}
+
+// Bennu (raio 245 m, volta de ~1,5 km): entulho grosso e uns poucos blocos grandes, como na foto da OSIRIS-REx.
+function rochasDeBennu(level) {
+  let a = level.terrain.seed + 77;
+  const rnd = () => (a = (a * 48271) % 2147483647) / 2147483647;
+  const volta = 2 * Math.PI * raioDe(level), { halfWidth } = level.platform;
+  const lista = [];
+  const por = (u, z, tam) => {
+    if (z > 0 && (z < 60 || tam > 3)) return; // na frente: longe e pequenas, para não tapar a câmera
+    if (Math.abs(z) < 12 + tam) return;
+    if (Math.abs(u) <= halfWidth + 20 && Math.abs(z) <= 25) return; // local da amostra
+    lista.push({ u, z, tam, giro: rnd() * 2 * Math.PI, modelo: Math.floor(rnd() * NOMES_ROCHA.length) });
+  };
+  for (let i = 0; i < 90; i++) por((rnd() - 0.5) * 400, -15 - rnd() * 110, i % 3 ? 0.8 + 2 * rnd() ** 2 : 3 + 4 * rnd() ** 2); // em volta do local
+  for (let i = 0; i < 160; i++) por((rnd() - 0.5) * volta, (rnd() * 2 - 1) * 170, 0.8 + 3.5 * rnd() ** 3);
+  for (let i = 0; i < 14; i++) por((rnd() - 0.5) * volta, -40 - rnd() * 130, 10 + 14 * rnd() ** 2); // blocos grandes
   return lista;
 }
 

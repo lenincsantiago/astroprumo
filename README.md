@@ -98,6 +98,8 @@ A cor de Marte vista de longe vem do mosaico colorido *Viking MDIM 2.1* (https:/
 
 Os paredões e as dunas de Marte usam as texturas *Rock Face* (https://polyhaven.com/a/rock_face) e a ondulação de *Sand 03* (https://polyhaven.com/a/sand_03), do Poly Haven, em domínio público (CC0): `assets/texturas/marte_rocha_*.jpg` (rock_face) e `marte_duna_nor_gl.jpg` (sand_03). As rochas de Marte são os mesmos modelos da Lua, tingidos.
 
+O solo de Bennu usa a textura *Rocks Ground 09* (https://polyhaven.com/a/rocks_ground_09), do Poly Haven, em domínio público (CC0): `assets/texturas/bennu_diff.jpg` (acinzentada e escurecida para os 4% de albedo do asteroide) e `bennu_nor_gl.jpg`.
+
 O gelo de Europa usa as texturas *Snow 02* (https://polyhaven.com/a/snow_02) e *Snow Field Aerial* (https://polyhaven.com/a/snow_field_aerial), do Poly Haven, em domínio público (CC0): `assets/texturas/europa_*.jpg`. O tremor e a fenda da missão 5 são uma dramatização.
 
 A marca de pneu do rover na cratera Tycho vem da textura *Moon Track 03*, do Poly Haven (https://polyhaven.com/a/moon_track_03), em domínio público (CC0): `assets/texturas/lua_trilha.jpg`.

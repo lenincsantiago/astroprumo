@@ -3,7 +3,7 @@ import { createBase } from './base.js';
 import { createFarol } from './farol.js';
 import { createTycho } from './tycho.js';
 import { createRochasLua } from './rochas-lua.js';
-import { materialSoloLua, materialSoloMarte, materialGeloEuropa } from './solo-lua.js';
+import { materialSoloLua, materialSoloMarte, materialGeloEuropa, materialSoloBennu } from './solo-lua.js';
 import { areiaEm, lavaEm } from '../marte.js';
 import { giroMapa } from './mapa-lua.js';
 import { objetivoDe } from '../missions.js';
@@ -265,7 +265,7 @@ export function createMoon(level, tier) {
   const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
   if (lua) { pintarManchas(geo); pintarDegraus(geo, level); pintarBordas(geo, level); }
   if (corpo.id === 'europa') marcarGelo(geo, level);
-  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
+  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : materialSoloBennu(tex));
   mesh.receiveShadow = true;
   const desenhada = alturaDesenhada(level, tier), raio = raioDe(level);
   group.userData.alturaEm = (theta, phi) => desenhada(raio * wrapAngle(theta - level.platform.angle), raio * phi); // o chão que se vê
@@ -287,7 +287,7 @@ export function createMoon(level, tier) {
   const ticks = []; // chamados pela cena a cada quadro, com o tempo e o estado do módulo
   group.userData.tick = (t, estado) => { for (const f of ticks) f(t, estado); };
   if (relevo) ticks.push(relevo.tick);
-  if (lua || corpo.id === 'marte') {
+  if (lua || corpo.id === 'marte' || corpo.id === 'bennu') {
     const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
     frame.add(rochas);
     ticks.push(rochas.userData.tick);

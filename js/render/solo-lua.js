@@ -91,6 +91,23 @@ ${sh.fragmentShader}`
   return mat;
 }
 
+// Solo de Bennu: Rocks Ground 09 do Poly Haven (CC0), já acinzentada e escurecida (~4% de albedo). uv: 1 unidade = 40 m,
+// foto a cada 40/REPETE m. Até a foto chegar (ou se falhar) fica a textura pintada por código.
+const REPETE_BENNU = 3;
+export function materialSoloBennu(textura) {
+  const mat = new THREE.MeshStandardMaterial({ map: textura, roughness: 1, metalness: 0 });
+  const loader = new THREE.TextureLoader();
+  Promise.all(['bennu_diff', 'bennu_nor_gl'].map((n) => loader.loadAsync(`assets/texturas/${n}.jpg`))).then(([cor, relevo]) => {
+    for (const t of [cor, relevo]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(REPETE_BENNU, REPETE_BENNU); }
+    cor.colorSpace = THREE.SRGBColorSpace;
+    mat.map = cor;
+    mat.normalMap = relevo;
+    mat.needsUpdate = true;
+    mat.addEventListener('dispose', () => { cor.dispose(); relevo.dispose(); });
+  }, (e) => console.warn('Textura do solo de Bennu não carregou.', e));
+  return mat;
+}
+
 // Solo de Marte: fotos do Poly Haven (CC0). uv: 1 unidade = 40 m. De perto, Red Laterite Soil Stones a cada 5 m
 // (cor e pedrinhas); a cada 80 m, Dirt Aerial 03, só manchas claras e escuras, para a repetição não marcar.
 // De longe, a cor vem do mapa real (Viking, NASA/JPL/USGS), alinhado por giro (js/render/mapa-lua.js).
