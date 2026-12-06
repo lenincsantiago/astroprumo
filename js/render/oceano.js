@@ -83,7 +83,12 @@ export function createOceano(level, tier) {
   // ---- lascas e jatos ----
   const fraco = !tier.shadows;
   const nLascas = fraco ? 16 : 42;
-  const lascas = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.55), new THREE.MeshStandardMaterial({ color: 0xdfe9f4, roughness: 0.6, flatShading: true }), nLascas);
+  const matLasca = new THREE.MeshStandardMaterial({ color: 0xdfe9f4, roughness: 0.6, flatShading: true });
+  const lascas = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.55), matLasca, nLascas);
+  const fotoGelo = new THREE.TextureLoader(); // gelo do chão (snow_02, Poly Haven): as lascas são pedaços dele
+  const pegar = (nome, srgb) => fotoGelo.load(`assets/texturas/${nome}.jpg`, (t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; matLasca.needsUpdate = true; });
+  matLasca.map = pegar('europa_diff', true);
+  matLasca.normalMap = pegar('europa_nor_gl', false);
   lascas.frustumCulled = false;
   lascas.visible = false;
   group.add(lascas);
