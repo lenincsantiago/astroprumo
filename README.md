@@ -20,7 +20,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
     <td><img src="imagens/05-espaco-deposito.jpg" alt="Aproximação do depósito de combustível em espaço profundo"><br><sub>Depósito girando no espaço profundo</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="imagens/08-europa-som-do-oceano.jpg" alt="Módulo num vale de gelo em Europa, com o instrumento cravado e a fenda azul se abrindo"><br><sub>Europa, "O som do oceano": a fenda se abre e é hora de fugir</sub></td>
+    <td colspan="2"><img src="imagens/08-europa-som-do-oceano.jpg" alt="Módulo num vale de gelo em Europa, com o instrumento cravado, a fenda azul se abrindo e Júpiter no céu"><br><sub>Europa, "O som do oceano": a fenda se abre e é hora de fugir</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="imagens/09-bennu-nightingale.jpg" alt="Módulo sobre o local de coleta em Bennu, com o chão escuro de entulho e blocos de rocha"><br><sub>Bennu, local Nightingale: chão de entulho escuro e blocos de rocha</sub></td>
