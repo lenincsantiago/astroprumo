@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AJUSTE_OBJETOS } from './objetos-ajuste.js';
 import { carregarModelo } from './modelo.js';
+import { luzPosicao, pontaDe, VERMELHA, VERDE, BRANCA } from './posicao.js';
 
 // Estação Prumo (alvo da missão 8) no referencial LOCAL da estação: x = tangente da órbita, y = "para cima",
 // z = para fora do plano. A porta fica na traseira (−x) e fica de frente para quem se aproxima. O raio do casco
@@ -33,7 +34,13 @@ export function createEstacao(rs = 6) {
   add(new THREE.SphereGeometry(1.1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), trim, 3.5, 4.2, 0);
 
   const reserva = group.children.slice(inicio); // casco simples: sai quando o modelo 3D chega
+  // luzes de posição nas pontas (acompanham o modelo quando ele chega)
+  const [cima, baixo, popa] = [luzPosicao(VERMELHA, 1.5, 4.5, 0), luzPosicao(VERDE, 1.5, -3.5, 0), luzPosicao(BRANCA, 5.2, 0, 0)];
+  group.add(cima, baixo, popa);
   carregarModelo('SM_Estacao', AJUSTE_OBJETOS.estacao, (modelo) => {
+    cima.position.copy(pontaDe(modelo, 'y', 1));
+    baixo.position.copy(pontaDe(modelo, 'y', -1));
+    popa.position.copy(pontaDe(modelo, 'x', 1));
     for (const o of reserva) o.geometry.dispose();
     group.remove(...reserva);
     group.add(modelo);

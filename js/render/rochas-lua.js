@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { platformY, wrapAngle } from '../terrain.js';
 import { raioDe } from '../bodies.js';
+import { solDaPista } from '../sombra-rocha.js';
 import { rochasDaLua, fatiaDaRocha, FATIAS_ROCHA, NOMES_ROCHA } from './rochas-ajuste.js';
 import { criarRochas, criarSombras, materialSombra, prepararRocha } from './rochas.js';
 
@@ -23,13 +24,13 @@ export function createRochasLua(level, tier, altura) {
 
   const fatias = Array.from({ length: FATIAS_ROCHA }, () => ({ grupo: new THREE.Group(), pedras: [] }));
   for (const p of pedras) fatias[fatiaDaRocha(p.u, 2 * Math.PI * R)].pedras.push(p);
-  const sombra = materialSombra();
+  const sombra = materialSombra(), sol = solDaPista(level);
   let modelos = null;
   // Cada fatia é montada na primeira vez que aparece (espalha o custo ao longo do voo).
   const montar = (f) => {
     f.montada = true;
     if (!f.pedras.length) return;
-    f.grupo.add(criarSombras(f.pedras, chao, sombra));
+    f.grupo.add(criarSombras(f.pedras, chao, cima, sol, sombra));
     modelos.forEach((m, qual) => {
       for (const forma of ['geo', 'leve']) {
         const lista = f.pedras.filter((p) => p.modelo === qual && formaDe(p) === forma);

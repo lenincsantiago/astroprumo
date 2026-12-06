@@ -1,0 +1,30 @@
+// Luz de preenchimento (o que o Sol não alcança), conforme a altura do Sol em cada lugar (puro).
+// As cores são lineares e já incluem a força da luz. A conta em GLSL está em js/render/luz-preenchimento.js.
+import { bodyOf, semChao } from './bodies.js';
+import { modificadoresDe } from './missions.js';
+
+export const CURVA_DIA = [-0.15, 0.2]; // seno da altura do Sol: toda noite e todo dia
+export const CURVA_POEIRA = [-0.2, 0.3]; // Marte: o brilho da poeira no ar demora um pouco mais
+export const POEIRA = { noite: 0.01, dia: 0.12 }; // quanto da cor do objeto a poeira devolve
+
+// Noite: metade da luz anterior (céu 0x3a4a78 e chão 0x1a1816, em linear, vezes 0,7 / 2).
+const NOITE_CEU = [0.042311, 0.068478, 0.187821].map((c) => c * 0.35);
+const NOITE_CHAO = [0.01033, 0.009134, 0.008023].map((c) => c * 0.35);
+// Dia: o que o chão iluminado devolve (de baixo) e um céu fraco (de cima), na cor do mundo. Escolha de visual.
+const DIA = {
+  lua: { ceu: [0.05, 0.05, 0.05], chao: [0.07, 0.07, 0.07] },
+  europa: { ceu: [0.04, 0.052, 0.075], chao: [0.06, 0.075, 0.1] },
+  marte: { ceu: [0.085, 0.048, 0.03], chao: [0.07, 0.035, 0.018] },
+  bennu: { ceu: [0.035, 0.035, 0.035], chao: [0.03, 0.03, 0.03] },
+};
+
+const suave = ([a, b], v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const quantoDia = (seno) => suave(CURVA_DIA, seno);
+export const brilhoPoeira = (seno) => POEIRA.noite + (POEIRA.dia - POEIRA.noite) * suave(CURVA_POEIRA, seno);
+
+// null = a fase fica com a luz de sempre (noturna e espaço profundo).
+export function preenchimentoDe(level) {
+  if (semChao(level) || modificadoresDe(level).includes('noite')) return null;
+  const id = bodyOf(level).id, dia = DIA[id] ?? DIA.lua;
+  return { diaCeu: dia.ceu, diaChao: dia.chao, noiteCeu: NOITE_CEU, noiteChao: NOITE_CHAO, poeira: id === 'marte' };
+}

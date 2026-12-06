@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { terrainHeightAt, platformY } from '../terrain.js';
 import { raioDe } from '../bodies.js';
+import { solDaPista } from '../sombra-rocha.js';
 import { criarRochas, criarSombras, prepararRocha } from './rochas.js';
 import { ROVER, DESTROCOS, pedrasTycho } from './tycho-ajuste.js';
 import { criarTrilha } from './trilha.js';
@@ -51,7 +52,8 @@ export function createTycho(level, altura) {
   group.add(criarTrilha((x, z) => chao(x, z, altura(x, z))));
 
   const pedras = pedrasTycho(level);
-  group.add(criarSombras(pedras, chao));
+  const centro = new THREE.Vector3(0, -(R + py), 0), cima = (p) => p.clone().sub(centro).normalize();
+  group.add(criarSombras(pedras, chao, cima, solDaPista(level)));
   NOMES_ROCHA.forEach((nome, qual) => carregar(nome, (m) => group.add(criarRochas(prepararRocha(m), pedras.filter((p) => p.modelo === qual), chao))));
 
   group.userData.tick = (t) => { luz.visible = comRover && Math.sin(t * 5) > 0; };

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { gravityAt } from '../physics.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
-import { terrainHeightAt, groundRadius, wrapAngle } from '../terrain.js';
+import { terrainHeightAt, groundRadius } from '../terrain.js';
 import { localFrame, altitude as altitudeOf } from '../orbit.js';
 import { modificadoresDe, orientarTerra } from '../missions.js';
 import { alvoEstado } from '../docking.js';
@@ -15,6 +15,12 @@ import { lanternaLigada } from '../lanterna.js';
 import { ParticlePool } from './particles.js';
 import { createCameraRig } from './camera.js';
 import { tierSettings, nextLowerTier } from './quality.js';
+import { definirPlaneta } from './sombra-planeta.js';
+import { solNoPonto } from '../sombra-planeta.js';
+import { luzPosicao, VERMELHA, VERDE, BRANCA } from './posicao.js';
+import { createSombraModulo } from './sombra-modulo.js';
+import { definirPreenchimento } from './luz-preenchimento.js';
+import { direcaoDoSol } from '../sombra-rocha.js';
 
 // Monta a cena 3D inteira. tierKey: 'high' | 'medium' | 'low' (pode baixar ao vivo com downgrade()).
 export async function createScene(canvas, level, tierKey, { reducedMotion = false } = {}) {
@@ -33,7 +39,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   let currentLevel = null;
   const rig = createCameraRig(camera, { reducedMotion, heightAt: (th, ph) => terrainHeightAt(currentLevel, th, ph), raio: () => raioDe(currentLevel) });
 
-  // Sol duro, fixo no mundo por fase; a sombra segue o módulo.
+  // Sol duro, fixo no mundo por fase; a área da sombra real fica sobre a pista ou segue a sombra do módulo.
   const sunDir = new THREE.Vector3(0, 1, 0);
   const sun = new THREE.DirectionalLight(0xfff4e6, 3.4);
   sun.castShadow = tier.shadows;
@@ -42,12 +48,10 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
+  const sombraModulo = createSombraModulo(sun);
+  scene.add(sombraModulo.mancha);
   const hemi = new THREE.HemisphereLight(0x3a4a78, 0x1a1816, 0.7); // "céu" = para cima local (muda ao dar a volta na Lua)
   scene.add(hemi);
-  // Noite: sem Sol; só uma luz fraca sobre o próprio módulo, a lanterna, o farol e as luzes da pista.
-  const lamp = new THREE.PointLight(0xcfe3ff, 300, 110, 2);
-  lamp.visible = false;
-  scene.add(lamp);
 
   const sky = createSky(tier, 'terra');
   scene.add(sky.group);
@@ -58,6 +62,10 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
 
   const lanterna = createLanterna();
   scene.add(lanterna.group);
+  const posicao = new THREE.Group(); // luzes de posição do módulo (só na acoplagem)
+  posicao.add(luzPosicao(VERMELHA, -1.8, 0.8, 1), luzPosicao(VERDE, 1.8, 0.8, 1), luzPosicao(BRANCA, 0, -1.2, 1.8));
+  posicao.visible = false;
+  scene.add(posicao);
   let acesa = false;
 
   const dust = new ParticlePool(tier.dust, { size: 1.1, opacity: 0.55 });
@@ -99,13 +107,11 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   }
 
   function setLevel(lv) {
+    definirPlaneta(semChao(lv) ? 0 : raioDe(lv)); // no lado da noite o planeta tapa o Sol
+    definirPreenchimento(lv); // luz de dia ou de noite conforme o lugar
     sky.setTerra(orientarTerra(lv)); // também ao reiniciar: o giro lento não se acumula
     if (lv !== currentLevel) {
-      // Sol mais perto da pista que da partida (45% do caminho): a pista, onde se pousa, fica bem iluminada;
-      // o lado oposto da Lua fica escuro.
-      const desvio = 0.45 * wrapAngle(lv.start.angle - lv.platform.angle), max = lv.terrain.vulcao ? 0.55 : Math.PI;
-      const sa = lv.platform.angle + Math.max(-max, Math.min(max, desvio)); // Monte Olimpo: partida longe, mas o cume continua claro
-      sunDir.set(0.8 * Math.sin(sa), 0.8 * Math.cos(sa), 0.6).normalize();
+      sunDir.fromArray(direcaoDoSol(lv)).normalize();
       const corpo = bodyOf(lv);
       // Visual do mundo: céu, neblina de poeira (Marte), cor e força do Sol, cor da poeira e o corpo no céu.
       scene.background = new THREE.Color(corpo.ceu.fundo);
@@ -115,9 +121,9 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       dustRgb = corpo.corPoeira;
       sky.setCorpo(corpo.corpoNoCeu);
       const noite = modificadoresDe(lv).includes('noite');
-      // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu, e a luz sobre o módulo
+      // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu; o resto é lanterna e farol
       sun.intensity = sunBase;
-      sun.visible = !noite; hemi.intensity = noite ? 0.3 : 0.7; lamp.visible = noite;
+      sun.visible = !noite; hemi.intensity = noite ? 0.3 : 0.7;
       if (moon) { scene.remove(moon); disposeGroup(moon); }
       currentLevel = lv;
       moon = createMoon(lv, tier);
@@ -220,13 +226,18 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       const fr = localFrame(state);
       const altitude = altitudeOf(state, lv);
       hemi.position.set(fr.up.x, fr.up.y, 0);
-      lamp.position.set(state.x + fr.up.x * 5, state.y + fr.up.y * 5, 8); // lanterna do módulo, um pouco à frente
 
       const sol = fr.up.x * sunDir.x + fr.up.y * sunDir.y;
-      acesa = lanternaLigada(acesa, { sol, noite: modificadoresDe(lv).includes('noite'), semChao: semChao(lv), manual });
+      const al = lv.alvo ? alvoEstado(lv, simTime) : null;
+      // na acoplagem em órbita o que decide é o módulo ter Sol; o farol mira o alvo
+      const moduloAoSol = al && !semChao(lv) ? solNoPonto([state.x, state.y, 0], sunDir.toArray(), raioDe(lv)) : undefined;
+      acesa = lanternaLigada(acesa, { sol, noite: modificadoresDe(lv).includes('noite'), semChao: semChao(lv), manual, moduloAoSol });
       lanterna.group.position.copy(lander.group.position);
       lanterna.group.rotation.z = lander.group.rotation.z;
-      lanterna.update(acesa && lander.group.visible, fr.vt, altitude); // some junto com o módulo na explosão
+      lanterna.update(acesa && lander.group.visible, fr.vt, altitude, al ? Math.max(0, Math.hypot(state.x - al.x, state.y - al.y) - 3) : null, moduloAoSol ?? 1); // espaço profundo: sempre ao Sol // some junto com o módulo na explosão
+      posicao.position.copy(lander.group.position);
+      posicao.rotation.z = lander.group.rotation.z;
+      posicao.visible = al !== null && lander.group.visible;
 
       // Poeira: sai do solo abaixo do motor quando perto dele. Velocidades em (tangente, para cima) -> (x, y).
       const reach = 22;
@@ -266,7 +277,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
 
       // Bússola: só voando, e some perto do objetivo (menos de 40 m), onde os marcos da pista/farol já guiam.
       let alvoX, alvoY;
-      if (lv.alvo) { const al = alvoEstado(lv, simTime); alvoX = al.portX; alvoY = al.portY; }
+      if (al) { alvoX = al.portX; alvoY = al.portY; }
       else { const th = lv.platform.angle, rr = raioDe(lv) + terrainHeightAt(lv, th); alvoX = rr * Math.sin(th); alvoY = rr * Math.cos(th); }
       guia.visible = showTrail && state.status === 'flying' && lander.group.visible && Math.hypot(alvoX - state.x, alvoY - state.y) > 40;
       if (guia.visible) {
@@ -276,11 +287,10 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
         guia.computeLineDistances();
       }
 
-      sun.position.set(state.x + sunDir.x * 200, state.y + sunDir.y * 200, sunDir.z * 200);
-      sun.target.position.set(state.x, state.y, 0);
+      sombraModulo.update(lv, state, sunDir, altitude, tier.shadows, lander.group.visible, moon?.userData.alturaEm);
       let ex = null;
       if (alvoObj) { // alvo no instante da simulação: posição, giro e luzes
-        const a = alvoEstado(lv, simTime);
+        const a = al;
         alvoObj.position.set(a.x, a.y, 0);
         alvoObj.rotation.z = -a.ang;
         alvoObj.userData.tick?.(time);

@@ -8,7 +8,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 
 <table>
   <tr>
-    <td><img src="imagens/06-noite-lanterna.jpg" alt="Módulo com a lanterna acesa sobre o farol, na missão noturna"><br><sub>Resgate noturno: a lanterna e o farol</sub></td>
+    <td><img src="imagens/06-noite-lanterna.jpg" alt="A lanterna no chão e o farol na missão noturna, com o módulo quase invisível no escuro"><br><sub>Resgate noturno: a lanterna e o farol</sub></td>
     <td><img src="imagens/07-cratera-tycho.jpg" alt="Descida na cratera Tycho, com o rover, os destroços e as rochas"><br><sub>Cratera Tycho: rover, destroços e rochas</sub></td>
   </tr>
   <tr>
@@ -40,13 +40,14 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 
 Todas as missões ficam liberadas desde o começo, e não há vidas: cada uma pode ser repetida quantas vezes quiser.
 
-Quando o módulo entra na sombra, uma lanterna liga sozinha e ilumina o chão à frente e aos lados.
+Quando o módulo entra na sombra, uma lanterna liga sozinha e ilumina o chão à frente e aos lados. Nas acoplagens ela vira um farol na ponta do módulo, e luzes de posição marcam o módulo e o alvo.
 
 ## Física real
 
 - Gravidade de Newton, `g = GM/r²`, com a **gravidade real** de cada mundo: Lua 1,62, Marte 3,71, Europa 1,31 e Bennu 0,00006 m/s².
 - Órbitas de verdade: acelerar para a frente sobe a órbita e você fica para trás.
 - Arrasto do ar em Marte e vento de poeira.
+- Luz e sombra: o planeta tapa o Sol no lado da noite, o relevo projeta sombra no chão e a sombra das rochas segue o Sol. Lá no alto, o módulo continua ao Sol depois que anoitece no chão.
 - Propulsores de translação (RCS) com tanque próprio e regras de acoplagem baseadas nas reais: aproximação de até 0,10 m/s, lateral de até 0,05 m/s, alinhamento de até 5°.
 - Assistente de acoplagem: segure `I` (no celular, toque no botão **Auto**) e ele leva o módulo pela linha verde até a porta, sem passar da velocidade segura.
 - Lua e Europa (2 km de raio) e Marte (6 km) estão em escala reduzida, porque as velocidades orbitais reais não cabem num jogo. Bennu usa tamanho e gravidade reais.

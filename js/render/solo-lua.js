@@ -141,7 +141,6 @@ ${sh.fragmentShader}`
     diffuseColor.rgb *= mix(vec3(1.0), vec3(1.16, 1.07, 0.86), vMarte2.y); // areia: mais clara e amarelada
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.42, 0.4, 0.42), vMarte2.z); // lava: basalto escuro
   }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * 0.12; // a poeira no ar clareia as sombras')
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', 'relevoMarte( normalMap, vNormalMapUv )'));
   };
   const loader = new THREE.TextureLoader();

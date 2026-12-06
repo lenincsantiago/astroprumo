@@ -3,9 +3,11 @@ export const LIGA = 0.10;
 export const DESLIGA = 0.20; // folga entre os dois limites: não pisca na fronteira entre luz e sombra
 
 // antes: estava acesa. manual: true/false = escolha do jogador; null = automática.
-export function lanternaLigada(antes, { sol, noite, semChao, manual }) {
+// moduloAoSol (0..1, só na acoplagem em órbita): lá no alto o que importa é o próprio módulo ter Sol, não o chão.
+export function lanternaLigada(antes, { sol, noite, semChao, manual, moduloAoSol }) {
   if (manual !== null) return manual;
   if (semChao) return false; // espaço profundo: não há lado escuro de um mundo
+  if (moduloAoSol !== undefined) return moduloAoSol < 0.5 ? true : moduloAoSol > 0.8 ? false : antes;
   if (noite || sol < LIGA) return true;
   return sol > DESLIGA ? false : antes;
 }
@@ -25,4 +27,15 @@ export function claridadeNoChao(alt) {
 export function intensidadeDoFoco(alt, cos) {
   const altura = Number.isFinite(alt) ? Math.max(alt, 12) : 12;
   return claridadeNoChao(alt) * (altura / cos) ** DECAIMENTO;
+}
+
+const FAROL_ALCANCE = 150; // m: farol de acoplagem na ponta do módulo
+
+// Intensidade do farol para o alvo a `distancia` m: claridade quase constante, mais fraca encostando.
+// noSol (0..1): com o alvo iluminado pelo Sol a vista não está adaptada ao escuro, e o farol quase não se nota.
+export function intensidadeDoFarol(distancia, noSol = 0) {
+  const d = Math.min(FAROL_ALCANCE, Math.max(4, distancia));
+  // alta de propósito: ilumina de frente o que a câmera vê de lado, e faz as vezes da vista que se adapta ao escuro
+  const claridade = 3.5 + 5.5 * Math.min(1, (d - 4) / 14); // 3,5 encostando; 9 a partir de 18 m
+  return claridade * (1 - 0.9 * noSol) * d ** DECAIMENTO;
 }

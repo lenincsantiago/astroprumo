@@ -88,6 +88,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   jupiter.position.set(-900, 700, -2400); // enorme no céu de Europa (~25° de diâmetro)
   jupiter.rotation.set(0.2, 0.5, 0.05);
   group.add(jupiter);
+  for (const corpo of [earth, jupiter]) corpo.material.defines.SEM_SOMBRA_PLANETA = ''; // estão no céu: o planeta do chão não os tapa
   earth.visible = corpoNoCeu === 'terra';
   jupiter.visible = corpoNoCeu === 'jupiter';
 

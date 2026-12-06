@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AJUSTE_OBJETOS } from './objetos-ajuste.js';
 import { carregarModelo } from './modelo.js';
+import { luzPosicao, pontaDe, VERMELHA, VERDE, BRANCA } from './posicao.js';
 
 // Depósito de combustível (alvo da missão 9) no referencial LOCAL: +y = a direção da porta, que gira junto com o
 // depósito (0,5°/s). Tanque cilíndrico (13 m de ponta a ponta) com faixas de aviso e um colar de acoplagem em +y, na
@@ -32,7 +33,13 @@ export function createDeposito(rs = 7.5) {
   add(new THREE.SphereGeometry(0.7, 12, 8), dark, 3.4, 3.2, 0);
 
   const reserva = group.children.slice(inicio); // casco simples: sai quando o modelo 3D chega
+  // luzes de posição nos lados e no fundo do tanque
+  const [direita, esquerda, fundo] = [luzPosicao(VERMELHA, 3.5, 0, 0), luzPosicao(VERDE, -3.2, 0, 0), luzPosicao(BRANCA, 0, -6.6, 0)];
+  group.add(direita, esquerda, fundo);
   carregarModelo('SM_Deposito', AJUSTE_OBJETOS.deposito, (modelo) => {
+    direita.position.copy(pontaDe(modelo, 'x', 1));
+    esquerda.position.copy(pontaDe(modelo, 'x', -1));
+    fundo.position.copy(pontaDe(modelo, 'y', -1));
     for (const o of reserva) o.geometry.dispose();
     group.remove(...reserva);
     group.add(modelo);

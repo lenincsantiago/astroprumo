@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sombraDaRocha } from '../sombra-rocha.js';
 
 // Rochas instanciadas, no tom do solo: base um pouco mais escura, topo um pouco mais claro e uma sombra
 // desenhada no chão (vale a qualquer distância, ao contrário do mapa de sombra, que só cobre perto do módulo).
@@ -30,21 +31,28 @@ function sombrear(geo) {
   return g;
 }
 
-// pedras: [{ x, z, tam, giro }]; chao(x, z) = ponto do chão no referencial do grupo.
-export function criarSombras(pedras, chao, mat = materialSombra()) {
+// pedras: [{ x, z, tam, giro }]; chao(x, z) = ponto do chão no referencial do grupo; cima(ponto) = vertical do lugar;
+// sol = direção do Sol no mesmo referencial, ou null (fase noturna).
+export function criarSombras(pedras, chao, cima, sol, mat = materialSombra()) {
   const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const inst = new THREE.InstancedMesh(geo, mat, pedras.length);
-  const o = new THREE.Object3D(), cima = new THREE.Vector3(0, 1, 0);
+  const o = new THREE.Object3D(), x = new THREE.Vector3(), z = new THREE.Vector3(), base = new THREE.Matrix4();
+  // normal do chão em (px, pz), medida na largura da rocha
+  const normal = (px, pz, d) => {
+    const tx = chao(px + d, pz).sub(chao(px - d, pz)), tz = chao(px, pz + d).sub(chao(px, pz - d));
+    return tz.cross(tx).normalize();
+  };
   pedras.forEach((p, i) => {
-    // alongada para o lado oposto ao Sol, como as sombras do módulo e do rover
-    const sx = p.x - 0.4 * p.tam, sz = p.z - 0.1 * p.tam;
+    // do lado oposto ao Sol daquele lugar, conforme a inclinação do chão (js/sombra-rocha.js)
     const d = p.tam / 2;
-    // normal do chão: a sombra deita na inclinação das paredes
-    const tx = chao(sx + d, sz).sub(chao(sx - d, sz)), tz = chao(sx, sz + d).sub(chao(sx, sz - d));
-    const n = tz.cross(tx).normalize();
+    const { lado, comp, larg, desvio } = sombraDaRocha(cima(chao(p.x, p.z)).toArray(), sol, normal(p.x, p.z, d).toArray());
+    const [lx, , lz] = lado ?? [1, 0, 0];
+    const sx = p.x + lx * desvio * p.tam, sz = p.z + lz * desvio * p.tam;
+    const n = normal(sx, sz, d); // a sombra deita na inclinação das paredes
     o.position.copy(chao(sx, sz)).addScaledVector(n, 0.2 + 0.03 * p.tam); // folga: o chão sob blocos grandes não é plano
-    o.quaternion.setFromUnitVectors(cima, n);
-    o.scale.set(p.tam * 2.3, 1, p.tam * 1.5);
+    x.fromArray(lado ?? [1, 0, 0]).addScaledVector(n, -x.dot(n)).normalize(); // comprimento da mancha, deitado no chão
+    o.quaternion.setFromRotationMatrix(base.makeBasis(x, n, z.crossVectors(x, n)));
+    o.scale.set(p.tam * comp, 1, p.tam * larg);
     o.updateMatrix();
     inst.setMatrixAt(i, o.matrix);
   });

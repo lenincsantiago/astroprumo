@@ -12,6 +12,7 @@ import { raioDe, bodyOf, semChao } from '../bodies.js';
 import { faixaEm, paredeEm } from '../europa.js';
 import { createOceano } from './oceano.js';
 import { createBroca } from './broca.js';
+import { createSombraRelevo } from './sombra-relevo.js';
 
 // Textura procedural do terreno dos outros mundos, no tom de cada um (corTerreno RGB): ruído e crateras pequenas;
 // em Bennu, pedregulhos. Europa fica sem crateras: as rachaduras vêm de makeRachaduras.
@@ -266,6 +267,10 @@ export function createMoon(level, tier) {
   if (corpo.id === 'europa') marcarGelo(geo, level);
   const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 }));
   mesh.receiveShadow = true;
+  const desenhada = alturaDesenhada(level, tier), raio = raioDe(level);
+  group.userData.alturaEm = (theta, phi) => desenhada(raio * wrapAngle(theta - level.platform.angle), raio * phi); // o chão que se vê
+  const { us, zs } = eixosDaMalha(level, tier);
+  const relevo = createSombraRelevo(level, geo, us, zs, mesh.material); // antes de emPedacos, que reparte os atributos
   if (corpo.id === 'marte') {
     marcarMarte(geo, level);
     group.add(emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length));
@@ -281,6 +286,7 @@ export function createMoon(level, tier) {
   group.add(frame);
   const ticks = []; // chamados pela cena a cada quadro, com o tempo e o estado do módulo
   group.userData.tick = (t, estado) => { for (const f of ticks) f(t, estado); };
+  if (relevo) ticks.push(relevo.tick);
   if (lua || corpo.id === 'marte') {
     const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
     frame.add(rochas);
