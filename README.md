@@ -13,7 +13,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
   </tr>
   <tr>
     <td><img src="imagens/02-marte-olimpo.jpg" alt="Módulo sobre a pista no cume do Monte Olimpo, em Marte, com as crateras do topo ao fundo"><br><sub>Marte: o cume do Monte Olimpo</sub></td>
-    <td><img src="imagens/03-europa-jupiter.jpg" alt="Órbita sobre as zonas de caos de Europa, com blocos de gelo"><br><sub>Europa: zonas de caos no gelo</sub></td>
+    <td><img src="imagens/03-europa-jupiter.jpg" alt="Descida sobre a pista em Europa, com blocos de gelo e Júpiter no céu"><br><sub>Europa: blocos de gelo e Júpiter no céu</sub></td>
   </tr>
   <tr>
     <td><img src="imagens/04-acoplagem-estacao.jpg" alt="Aproximação da porta da Estação Prumo, em órbita da Lua"><br><sub>Acoplagem com a estação em órbita da Lua</sub></td>
