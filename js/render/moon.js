@@ -254,6 +254,29 @@ function buildMoonGeometry(level, tier, azulejo) {
   return geo;
 }
 
+// Pista de pouso: foto (Poly Haven, CC0) de cor e relevo por mundo; faixa e luzes de borda mudam de cor também.
+const ESTILO_PISTA = {
+  lua: { tex: 'lua', faixa: 0xffd23f, luz: 0x2dff9a },
+  marte: { tex: 'marte', faixa: 0xff8a2b, luz: 0xff5a1f },
+  europa: { tex: 'europa', faixa: 0xdff2ff, luz: 0x6fd8ff },
+};
+const METROS_POR_REPETICAO = 8; // tamanho (m) de cada repetição da foto sobre a pista
+function materialPista(estilo, largura, profundidade) {
+  const mat = new THREE.MeshStandardMaterial({ color: 0x8a94a4, roughness: 0.7, metalness: 0.2 }); // cor de reserva até a foto chegar
+  const loader = new THREE.TextureLoader();
+  const carregar = (arquivo, srgb) => loader.load(`assets/texturas/pista_${estilo.tex}_${arquivo}.jpg`, (t) => {
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(largura / METROS_POR_REPETICAO, profundidade / METROS_POR_REPETICAO);
+    t.anisotropy = 4;
+    mat.needsUpdate = true;
+  });
+  mat.map = carregar('diff', true);
+  mat.normalMap = carregar('nor_gl', false);
+  mat.color.set(0xffffff);
+  return mat;
+}
+
 // Lua + pista de pouso (e, depois, a base). Retorna um Group (descartar com disposeGroup).
 export function createMoon(level, tier) {
   const group = new THREE.Group();
@@ -322,9 +345,10 @@ export function createMoon(level, tier) {
     return group;
   }
 
+  const estilo = ESTILO_PISTA[corpo.id] ?? ESTILO_PISTA.lua;
   const pad = new THREE.Mesh(
     new THREE.BoxGeometry(halfWidth * 2, 0.8, PAD_HALF_DEPTH * 2),
-    new THREE.MeshStandardMaterial({ color: 0x8a94a4, roughness: 0.55, metalness: 0.35 }),
+    materialPista(estilo, halfWidth * 2, PAD_HALF_DEPTH * 2),
   );
   pad.position.set(0, -0.4 + 0.02, 0);
   pad.receiveShadow = true;
@@ -333,11 +357,11 @@ export function createMoon(level, tier) {
   // Faixa central e luzes de borda (emissivas: aparecem no bloom)
   const stripe = new THREE.Mesh(
     new THREE.BoxGeometry(halfWidth * 2 - 1, 0.02, 0.5),
-    new THREE.MeshBasicMaterial({ color: 0xffd23f }),
+    new THREE.MeshBasicMaterial({ color: estilo.faixa }),
   );
   stripe.position.set(0, 0.04, 0);
   frame.add(stripe);
-  const lightMat = new THREE.MeshStandardMaterial({ color: 0x113322, emissive: 0x2dff9a, emissiveIntensity: 2.5 });
+  const lightMat = new THREE.MeshStandardMaterial({ color: 0x113322, emissive: estilo.luz, emissiveIntensity: 2.5 });
   for (const s of [-1, 1]) {
     for (const z of [-(PAD_HALF_DEPTH - 1), PAD_HALF_DEPTH - 1]) {
       const l = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), lightMat);

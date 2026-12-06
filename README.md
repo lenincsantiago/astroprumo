@@ -103,6 +103,9 @@ Os paredões e as dunas de Marte usam as texturas *Rock Face* (https://polyhaven
 
 O solo de Bennu usa a textura *Rocks Ground 09* (https://polyhaven.com/a/rocks_ground_09), do Poly Haven, em domínio público (CC0): `assets/texturas/bennu_diff.jpg` (acinzentada e escurecida para os 4% de albedo do asteroide) e `bennu_nor_gl.jpg`.
 
+
+As pistas de pouso usam as texturas *Hangar Concrete Floor* (https://polyhaven.com/a/hangar_concrete_floor), *Metal Plate 02* (https://polyhaven.com/a/metal_plate_02) e *Blue Metal Plate* (https://polyhaven.com/a/blue_metal_plate), do Poly Haven, em domínio público (CC0): `assets/texturas/pista_lua_*.jpg`, `pista_marte_*.jpg` e `pista_europa_*.jpg`. As imagens de cor foram clareadas.
+
 O gelo de Europa usa as texturas *Snow 02* (https://polyhaven.com/a/snow_02) e *Snow Field Aerial* (https://polyhaven.com/a/snow_field_aerial), do Poly Haven, em domínio público (CC0): `assets/texturas/europa_*.jpg`. O tremor e a fenda da missão 5 são uma dramatização.
 
 A marca de pneu do rover na cratera Tycho vem da textura *Moon Track 03*, do Poly Haven (https://polyhaven.com/a/moon_track_03), em domínio público (CC0): `assets/texturas/lua_trilha.jpg`.
