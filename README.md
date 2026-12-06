@@ -13,14 +13,11 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
   </tr>
   <tr>
     <td><img src="imagens/02-marte-olimpo.jpg" alt="Módulo sobre a pista no cume do Monte Olimpo, em Marte, com as crateras do topo ao fundo"><br><sub>Marte: o cume do Monte Olimpo</sub></td>
-    <td><img src="imagens/03-europa-jupiter.jpg" alt="Descida sobre a pista em Europa, com blocos de gelo e Júpiter no céu"><br><sub>Europa: blocos de gelo e Júpiter no céu</sub></td>
+    <td><img src="imagens/08-europa-som-do-oceano.jpg" alt="Módulo num vale de gelo em Europa, com o instrumento cravado, a fenda azul se abrindo e Júpiter no céu"><br><sub>Europa, "O som do oceano": a fenda se abre e é hora de fugir</sub></td>
   </tr>
   <tr>
     <td><img src="imagens/04-acoplagem-estacao.jpg" alt="Aproximação da porta da Estação Prumo, em órbita da Lua"><br><sub>Acoplagem com a estação em órbita da Lua</sub></td>
     <td><img src="imagens/05-espaco-deposito.jpg" alt="Aproximação do depósito de combustível em espaço profundo"><br><sub>Depósito girando no espaço profundo</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="imagens/08-europa-som-do-oceano.jpg" alt="Módulo num vale de gelo em Europa, com o instrumento cravado, a fenda azul se abrindo e Júpiter no céu"><br><sub>Europa, "O som do oceano": a fenda se abre e é hora de fugir</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="imagens/09-bennu-nightingale.jpg" alt="Módulo sobre o local de coleta em Bennu, com o chão escuro de entulho e blocos de rocha"><br><sub>Bennu, local Nightingale: chão de entulho escuro e blocos de rocha</sub></td>
