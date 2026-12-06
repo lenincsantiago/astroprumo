@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { TERRA_RAIO } from '../missions.js';
 
+const SOL_DIST = 2900; // m da câmera: logo antes das estrelas
+
 // Textura procedural da Terra: oceano, continentes e nuvens.
 function makeEarthTexture(size = 512) {
   const c = document.createElement('canvas');
@@ -92,8 +94,18 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   earth.visible = corpoNoCeu === 'terra';
   jupiter.visible = corpoNoCeu === 'jupiter';
 
+  // Disco do Sol, na direção real dele, no tamanho visto de cada mundo. Forte o bastante para o brilho (bloom) da
+  // qualidade alta; o planeta e o relevo o escondem pelo teste de profundidade.
+  const disco = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.7, 5.2), toneMapped: false, fog: false }));
+  group.add(disco);
+
   return {
     group,
+    // direcao = vetor unitário do Sol; graus = diâmetro aparente.
+    setSol(direcao, graus) {
+      disco.position.copy(direcao).multiplyScalar(SOL_DIST);
+      disco.scale.setScalar(SOL_DIST * Math.tan((graus * Math.PI) / 360));
+    },
     update(cameraPosition, dt) {
       group.position.copy(cameraPosition);
       earth.rotateY(dt * 7.27e-5); // rotação real: uma volta em 24 h

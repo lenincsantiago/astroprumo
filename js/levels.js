@@ -5,12 +5,14 @@
 // corpo: mundo da fase (js/bodies.js; padrão lua). modulo: troca o módulo (js/physics.js). ventoMs: vento do ar (corpos com atmosfera).
 // local: lugar real na Lua (graus), que decide onde a Terra fica no céu. terra: face da Terra voltada para a Lua. Só nas fases lunares.
 // objetivo e modificadores: veja js/missions.js (omitidos = pista, sem modificadores).
+// sol: altura (graus) do Sol na pista e azimute (0 = norte, 90 = leste, o sentido do voo); omitido nas órbitas.
 // wind.amp: aceleração lateral máxima aproximada (m/s²); freq: Hz das rajadas.
 const LIMITES = { vy: 2, vx: 1, tiltDeg: 10 };
 
 export const LEVELS = [
   {
     id: 1, nome: 'Mar da Tranquilidade',
+    sol: { altura: 11, azimute: 270 },
     fuel: 600, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
     local: { lat: 0.7, lon: 23.5 }, terra: { lat: 10, lon: -80 }, // Tranquilidade
     terrain: { seed: 11, campo: true, amp: 1, craters: [{ angle: -0.1, r: 40, depth: 4 }, { angle: 0.085, r: 50, depth: 6 }] },
@@ -19,6 +21,7 @@ export const LEVELS = [
   },
   {
     id: 2, nome: 'Planície Rochosa',
+    sol: { altura: 3, azimute: 270 },
     fuel: 560, wind: { amp: 0.05, freq: 0.08 }, limits: LIMITES,
     local: { lat: -87.4, lon: -5 }, terra: { lat: 15, lon: 20 }, // cratera Haworth, polo sul
     terrain: { seed: 23, campo: true, amp: 1.4, craters: [{ angle: 2.17, r: 45, depth: 8 }, { angle: 2.01, r: 35, depth: 6 }] },
@@ -28,33 +31,37 @@ export const LEVELS = [
   },
   {
     id: 3, nome: 'Montes Altos',
+    sol: { altura: -6, azimute: 270 },
     fuel: 520, wind: { amp: 0.12, freq: 0.07 }, limits: LIMITES,
     local: { lat: -84.9, lon: 12.9 }, terra: { lat: 25, lon: 90 }, // monte Malapert, polo sul
     terrain: { seed: 37, campo: true, amp: 3.2, craters: [{ angle: -2.67, r: 50, depth: 10 }, { angle: -2.48, r: 40, depth: 9 }] },
     platform: { angle: -2.6, halfWidth: 50 }, // aqui é o campo plano em volta do farol (não há pista)
     start: { angle: 2.083, alt: 250, orbit: true }, // o farol (θ = −2,6) fica 3,2 km à frente, no sentido da órbita: a seta do painel aponta → e ele surge no horizonte
-    objetivo: { tipo: 'farol', raio: 50 }, modificadores: ['noite'], // resgate noturno
+    objetivo: { tipo: 'farol', raio: 50 }, // resgate: o Sol já se pôs no local (sol.altura < 0)
   },
   {
     id: 4, nome: 'Cratera Tycho',
+    sol: { altura: 28, azimute: 270 },
     fuel: 440, wind: { amp: 0.34, freq: 0.12 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
     local: { lat: -43.3, lon: -11.4 }, terra: { lat: -25, lon: 135 }, // Tycho
     terrain: { seed: 59, campo: true, amp: 2, craters: [{ angle: 3.1, r: 140, depth: 50, degraus: 1 }], pico: { angle: 3.135, z: -55, r: 36, altura: 14 } },
     platform: { angle: 3.1, halfWidth: 6, semBase: true }, // perto da emenda (θ = ±π): a volta da Lua não pode ter costura
-    start: { angle: -1.0, alt: 250, orbit: true },
+    start: { angle: 1.006, alt: 250, orbit: true }, // 120° a oeste da pista: de dia (o Sol está a oeste)
     objetivo: { tipo: 'retorno', segundos: 3, altitude: 150 }, // recolhe os instrumentos e volta à órbita
   },
   {
     id: 5, nome: 'Conamara Chaos', corpo: 'europa',
+    sol: { altura: 25, azimute: 270 },
     // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
     fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
     terrain: { seed: 83, amp: 2, gelo: true, vale: true, craters: [] }, // blocos, cristas e o vale da pista: js/europa.js
     platform: { angle: -2.2, halfWidth: 7 },
-    start: { angle: 0, alt: 250, orbit: true },
+    start: { angle: 1.989, alt: 250, orbit: true }, // 120° a oeste da pista: de dia (o Sol está a oeste)
     objetivo: { tipo: 'escuta', segundos: 20, fuga: 15, alturaSegura: 60, altitude: 150 }, // escuta o oceano e foge: js/som-oceano.js
   },
   {
     id: 6, nome: 'Monte Olimpo', corpo: 'marte',
+    sol: { altura: 20, azimute: 270 },
     local: { lat: 17.6, lon: -133.8 }, // cume do Monte Olimpo no mapa real (o vulcão do jogo fica 110 m ao norte da pista)
     // Marte: g = 3,71 m/s², ar fino (0,020 kg/m³) com arrasto real e vento. Módulo reforçado: motor de 18 kN.
     fuel: 900, wind: { amp: 0, freq: 0.1 }, ventoMs: { amp: 8, freq: 0.05 }, limits: LIMITES,
@@ -66,6 +73,7 @@ export const LEVELS = [
   },
   {
     id: 7, nome: 'Local Nightingale', corpo: 'bennu',
+    sol: { altura: 40, azimute: 270 },
     // Bennu: tamanho e gravidade reais (raio 245 m, g = 6e-5 m/s²). Propulsores de controle fino (30 N): toque e arremetida.
     fuel: 60, wind: { amp: 0, freq: 0.1 }, limits: { vy: 0.2, vx: 0.2, tiltDeg: 10 },
     modulo: { dryMass: 1500, maxThrust: 30, maxFuelFlow: 0.0139 },

@@ -30,7 +30,7 @@ Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular.
 | --- | --- | --- |
 | 1 | Lua | Pouso de qualificação sobre a pista da Base Prumo (a aula) |
 | 2 | Lua | Reabastecimento da base, a partir da órbita: a carga é frágil |
-| 3 | Lua | Resgate noturno: achar o farol de um módulo caído |
+| 3 | Lua | Resgate noturno: você parte de dia, cruza a divisa e acha, no escuro, o farol de um módulo caído |
 | 4 | Lua | Rover com instrumentos no fundo da cratera Tycho |
 | 5 | Europa | "O som do oceano": pousar num vale de gelo, escutar o oceano e fugir quando a fenda se abre |
 | 6 | Marte | Monte Olimpo: pousar no cume, recolher lava jovem e voltar à órbita (g = 3,71 m/s²) |
@@ -47,7 +47,7 @@ Quando o módulo entra na sombra, uma lanterna liga sozinha e ilumina o chão à
 - Gravidade de Newton, `g = GM/r²`, com a **gravidade real** de cada mundo: Lua 1,62, Marte 3,71, Europa 1,31 e Bennu 0,00006 m/s².
 - Órbitas de verdade: acelerar para a frente sobe a órbita e você fica para trás.
 - Arrasto do ar em Marte e vento de poeira.
-- Luz e sombra: o planeta tapa o Sol no lado da noite, o relevo projeta sombra no chão e a sombra das rochas segue o Sol. Lá no alto, o módulo continua ao Sol depois que anoitece no chão.
+- Luz e sombra: o Sol tem a altura real de cada lugar (3° no polo sul da Lua, 11° na Tranquilidade, como nos pousos da Apollo), o planeta tapa o Sol no lado da noite, o relevo projeta sombra no chão e a sombra das rochas segue o Sol. Lá no alto, o módulo continua ao Sol depois que anoitece no chão.
 - Propulsores de translação (RCS) com tanque próprio e regras de acoplagem baseadas nas reais: aproximação de até 0,10 m/s, lateral de até 0,05 m/s, alinhamento de até 5°.
 - Assistente de acoplagem: segure `I` (no celular, toque no botão **Auto**) e ele leva o módulo pela linha verde até a porta, sem passar da velocidade segura.
 - Lua e Europa (2 km de raio) e Marte (6 km) estão em escala reduzida, porque as velocidades orbitais reais não cabem num jogo. Bennu usa tamanho e gravidade reais.

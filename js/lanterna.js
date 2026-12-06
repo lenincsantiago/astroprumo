@@ -1,15 +1,15 @@
 // Quando a lanterna do módulo fica acesa (puro). sol = "para cima" local · direção do Sol (menor = mais escuro).
-export const LIGA = 0.10;
-export const DESLIGA = 0.20; // folga entre os dois limites: não pisca na fronteira entre luz e sombra
+export const LIGA = 0.01; // Sol no horizonte
+export const DESLIGA = 0.035; // 2° // folga entre os dois limites: não pisca na fronteira entre luz e sombra
 
 // antes: estava acesa. manual: true/false = escolha do jogador; null = automática.
 // moduloAoSol (0..1, só na acoplagem em órbita): lá no alto o que importa é o próprio módulo ter Sol, não o chão.
-export function lanternaLigada(antes, { sol, noite, semChao, manual, moduloAoSol }) {
+export function lanternaLigada(antes, { sol, noite, semChao, manual, moduloAoSol, relevo = 1 }) {
   if (manual !== null) return manual;
   if (semChao) return false; // espaço profundo: não há lado escuro de um mundo
   if (moduloAoSol !== undefined) return moduloAoSol < 0.5 ? true : moduloAoSol > 0.8 ? false : antes;
-  if (noite || sol < LIGA) return true;
-  return sol > DESLIGA ? false : antes;
+  if (noite || sol < LIGA || relevo < 0.5) return true; // relevo (0..1): o morro tapando o Sol no lugar
+  return sol > DESLIGA && relevo > 0.8 ? false : antes;
 }
 
 export const DECAIMENTO = 1.4; // como a luz do foco enfraquece com a distância

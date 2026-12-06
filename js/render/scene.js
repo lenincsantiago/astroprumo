@@ -21,6 +21,8 @@ import { luzPosicao, VERMELHA, VERDE, BRANCA } from './posicao.js';
 import { createSombraModulo } from './sombra-modulo.js';
 import { definirPreenchimento } from './luz-preenchimento.js';
 import { direcaoDoSol } from '../sombra-rocha.js';
+import { exposicaoDe } from '../sol.js';
+import { solNoRelevo } from '../sombra-relevo.js';
 
 // Monta a cena 3D inteira. tierKey: 'high' | 'medium' | 'low' (pode baixar ao vivo com downgrade()).
 export async function createScene(canvas, level, tierKey, { reducedMotion = false } = {}) {
@@ -90,6 +92,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   let moon = null;
   let estadoCena = null; // último estado do espetáculo da missão de escuta
   let alvoObj = null; // estação ou depósito da missão de acoplagem (posição e giro vêm de alvoEstado a cada quadro)
+  let exposicao = null; // regulagem da câmera (js/sol.js), aproximada aos poucos
   let sunBase = 3.4; // Sol do mundo atual (3,4 × solFator)
   let dustRgb = [0.55, 0.53, 0.5]; // cor da poeira do mundo atual
   let time = 0;
@@ -99,6 +102,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   function reset() {
     dust.clear(); boom.clear(); rcs.clear(); engineLight.intensity = 0;
     guia.visible = false;
+    exposicao = null; // recomeçar (também com R) volta já regulado para o Sol do começo
     lander.group.visible = true;
     acesa = false;
     lanterna.update(false, 0, 0);
@@ -120,6 +124,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       sun.color.set(corpo.id === 'marte' ? 0xffd9b0 : corpo.id === 'europa' ? 0xeaf2ff : 0xfff4e6);
       dustRgb = corpo.corPoeira;
       sky.setCorpo(corpo.corpoNoCeu);
+      sky.setSol(sunDir, corpo.solGraus);
       const noite = modificadoresDe(lv).includes('noite');
       // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu; o resto é lanterna e farol
       sun.intensity = sunBase;
@@ -206,6 +211,12 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
 
   const rnd = (a, b) => a + Math.random() * (b - a);
 
+  // 0..1: quanto o chão em theta (no plano do voo) recebe o Sol, contando o relevo.
+  function solSobreOChao(lv, theta) {
+    const R = raioDe(lv), altura = (t, f) => terrainHeightAt(lv, t, f), r = R + altura(theta, 0) + 0.3;
+    return solNoRelevo([r * Math.sin(theta), r * Math.cos(theta), 0], sunDir.toArray(), R, altura, 200);
+  }
+
   return {
     renderer, camera, scene, downgrade, setLevel, resize,
     get lanternaAcesa() { return acesa; },
@@ -231,7 +242,12 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       const al = lv.alvo ? alvoEstado(lv, simTime) : null;
       // na acoplagem em órbita o que decide é o módulo ter Sol; o farol mira o alvo
       const moduloAoSol = al && !semChao(lv) ? solNoPonto([state.x, state.y, 0], sunDir.toArray(), raioDe(lv)) : undefined;
-      acesa = lanternaLigada(acesa, { sol, noite: modificadoresDe(lv).includes('noite'), semChao: semChao(lv), manual, moduloAoSol });
+      // perto do chão, um morro na frente do Sol também escurece o lugar
+      const relevo = !al && !semChao(lv) && sol > 0 && altitude < 60 ? solSobreOChao(lv, fr.theta) : 1;
+      acesa = lanternaLigada(acesa, { sol, noite: modificadoresDe(lv).includes('noite'), semChao: semChao(lv), manual, moduloAoSol, relevo });
+      const alvoExp = lv.sol && !semChao(lv) ? exposicaoDe(sol) : 1; // órbitas: como antes
+      exposicao = exposicao === null ? alvoExp : exposicao + (alvoExp - exposicao) * Math.min(1, frameDt * 1.5);
+      renderer.toneMappingExposure = exposicao;
       lanterna.group.position.copy(lander.group.position);
       lanterna.group.rotation.z = lander.group.rotation.z;
       lanterna.update(acesa && lander.group.visible, fr.vt, altitude, al ? Math.max(0, Math.hypot(state.x - al.x, state.y - al.y) - 3) : null, moduloAoSol ?? 1); // espaço profundo: sempre ao Sol // some junto com o módulo na explosão

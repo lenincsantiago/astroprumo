@@ -6,30 +6,30 @@
 // (250 m), e o módulo cairia em menos de um minuto. Com a escala 1:1700 do planeta daria 6,5 m (arrasto nulo);
 // 150 m deixa o ar fraco na órbita e perceptível só na descida final. ρ₀ é o valor real.
 // limiteAltura: acima disso (m) o módulo "se perdeu no espaço".
-// Visual: ceu (fundo e neblina), solFator (multiplica o Sol), corTerreno/corPoeira (RGB 0..255), corpoNoCeu.
+// Visual: solGraus (diâmetro do Sol visto dali), ceu (fundo e neblina), solFator (multiplica o Sol), corTerreno/corPoeira (RGB 0..255), corpoNoCeu.
 export const BODIES = {
   lua: {
     id: 'lua', nome: 'Lua', raio: 2000, g: 1.62, atmosfera: null, limiteAltura: 1200,
-    ceu: { fundo: 0x000004, neblina: null }, solFator: 1, corTerreno: [140, 138, 134], corPoeira: [0.55, 0.53, 0.5], corpoNoCeu: 'terra',
+    solGraus: 0.53, ceu: { fundo: 0x000004, neblina: null }, solFator: 1, corTerreno: [140, 138, 134], corPoeira: [0.55, 0.53, 0.5], corpoNoCeu: 'terra',
   },
   marte: {
     id: 'marte', nome: 'Marte', raio: 6000, g: 3.71, atmosfera: { rho0: 0.020, H: 150 }, limiteAltura: 1200,
-    ceu: { fundo: 0x1a0f0a, neblina: 0x7a4b32 }, solFator: 0.9, corTerreno: [168, 98, 62], corPoeira: [0.72, 0.42, 0.28], corpoNoCeu: null,
+    solGraus: 0.35, ceu: { fundo: 0x1a0f0a, neblina: 0x7a4b32 }, solFator: 0.9, corTerreno: [168, 98, 62], corPoeira: [0.72, 0.42, 0.28], corpoNoCeu: null,
   },
   europa: {
     id: 'europa', nome: 'Europa', raio: 2000, g: 1.315, atmosfera: null, limiteAltura: 1200,
-    ceu: { fundo: 0x000006, neblina: null }, solFator: 0.8, corTerreno: [205, 215, 225], corPoeira: [0.8, 0.85, 0.9], corpoNoCeu: 'jupiter',
+    solGraus: 0.10, ceu: { fundo: 0x000006, neblina: null }, solFator: 0.8, corTerreno: [205, 215, 225], corPoeira: [0.8, 0.85, 0.9], corpoNoCeu: 'jupiter',
   },
   bennu: {
     id: 'bennu', nome: 'Bennu', raio: 245, g: 6e-5, atmosfera: null, limiteAltura: 300,
-    ceu: { fundo: 0x000003, neblina: null }, solFator: 1, corTerreno: [62, 60, 58], corPoeira: [0.3, 0.3, 0.3], corpoNoCeu: null,
+    solGraus: 0.47, ceu: { fundo: 0x000003, neblina: null }, solFator: 1, corTerreno: [62, 60, 58], corPoeira: [0.3, 0.3, 0.3], corpoNoCeu: null,
   },
 
   // Espaço profundo: sem planeta (g = 0), sem atmosfera e sem chão. A origem das coordenadas é o alvo da missão;
   // o limite de área é a distância ao alvo (level.alvo.distMax), não a altitude.
   espaco: {
     id: 'espaco', nome: 'Espaço profundo', raio: 1, g: 0, atmosfera: null, semChao: true, limiteAltura: Infinity,
-    ceu: { fundo: 0x000003, neblina: null }, solFator: 1, corTerreno: [0, 0, 0], corPoeira: [0, 0, 0], corpoNoCeu: null,
+    solGraus: 0.53, ceu: { fundo: 0x000003, neblina: null }, solFator: 1, corTerreno: [0, 0, 0], corPoeira: [0, 0, 0], corpoNoCeu: null,
   },
 };
 

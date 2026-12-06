@@ -2,9 +2,14 @@
 import { wrapAngle } from './terrain.js';
 import { modificadoresDe } from './missions.js';
 
-// Sol mais perto da pista que da partida (45% do caminho): a pista, onde se pousa, fica bem iluminada; o lado oposto
-// fica escuro. Monte Olimpo: a partida é longe, mas o cume continua claro. Retorna a direção no mundo.
+// Direção do Sol no mundo. Com `level.sol`: a altura e o azimute reais do lugar, medidos na pista. Sem ele (órbitas):
+// o Sol mais perto da pista que da partida (45% do caminho).
 export function direcaoDoSol(level) {
+  if (level.sol) {
+    const e = (level.sol.altura * Math.PI) / 180, z = (level.sol.azimute * Math.PI) / 180, a = level.platform.angle;
+    const leste = Math.cos(e) * Math.sin(z), norte = Math.cos(e) * Math.cos(z), cima = Math.sin(e); // norte do jogo = −z
+    return [leste * Math.cos(a) + cima * Math.sin(a), cima * Math.cos(a) - leste * Math.sin(a), -norte];
+  }
   const desvio = 0.45 * wrapAngle(level.start.angle - level.platform.angle), max = level.terrain.vulcao ? 0.55 : Math.PI;
   const a = level.platform.angle + Math.max(-max, Math.min(max, desvio));
   return [0.8 * Math.sin(a), 0.8 * Math.cos(a), 0.6];

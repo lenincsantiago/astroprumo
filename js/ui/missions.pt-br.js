@@ -24,7 +24,7 @@ export const MISSOES = {
     titulo: 'Resgate noturno',
     linhas: [
       'Contato perdido com o módulo MX-2 durante a noite lunar. A baliza de emergência está ativa.',
-      'Não há iluminação solar na área. Use o farol e as luzes do módulo.',
+      'O Sol já se pôs no local: você parte de dia e pousa no escuro. Siga o farol e use a lanterna.',
     ],
     objetivo: 'Pousar a menos de 50 m do farol.',
     curiosidade: 'Uma noite na Lua dura cerca de 14 dias da Terra.',
