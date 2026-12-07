@@ -149,7 +149,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       scene.fog = corpo.ceu.neblina ? new THREE.Fog(corpo.ceu.neblina, 400, 4200) : corpo.id === 'lua' || corpo.id === 'europa' ? new THREE.Fog(corpo.ceu.fundo, 1e5, 2e5) // Lua e Europa: sem ar, o longe fica nítido (o objeto continua, para não recompilar os shaders)
         : new THREE.Fog(corpo.ceu.fundo, 600, 3500);
       sunBase = 3.4 * corpo.solFator;
-      sun.color.set(corpo.id === 'marte' ? 0xffd9b0 : corpo.id === 'europa' ? 0xeaf2ff : 0xfff4e6);
+      sun.color.set(corpo.id === 'marte' ? 0xffe8cc : corpo.id === 'europa' ? 0xeaf2ff : 0xfff4e6);
       dustRgb = corpo.corPoeira;
       sky.setCorpo(corpo.corpoNoCeu);
       sky.setSol(sunDir, corpo.solGraus);

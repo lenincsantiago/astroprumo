@@ -15,7 +15,7 @@ export const BODIES = {
   },
   marte: {
     id: 'marte', nome: 'Marte', raio: 6000, g: 3.71, atmosfera: { rho0: 0.020, H: 150 }, limiteAltura: 1200,
-    solGraus: 0.35, ceu: { fundo: 0x000003, neblina: 0xb08060, zenite: 0x7e553c }, solFator: 0.9, corTerreno: [168, 98, 62], corPoeira: [0.72, 0.42, 0.28], corpoNoCeu: null, polo: { ra: 317.68, dec: 52.89 },
+    solGraus: 0.35, ceu: { fundo: 0x000003, neblina: 0xc2a27a, zenite: 0x8c7155 }, solFator: 0.9, corTerreno: [156, 112, 76], corPoeira: [0.72, 0.54, 0.38], corpoNoCeu: null, polo: { ra: 317.68, dec: 52.89 },
   },
   europa: {
     id: 'europa', nome: 'Europa', raio: 2000, g: 1.315, atmosfera: null, limiteAltura: 1200,

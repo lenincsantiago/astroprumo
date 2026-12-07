@@ -196,19 +196,24 @@ ${sh.fragmentShader}`
   {
     vec3 p = vec3(0.3, 0.59, 0.11);
     float longe = dot(texture2D(soloLonge, vMapUv * 0.5).rgb, p) / dot(texture2D(soloLonge, vMapUv * 0.5, 16.0).rgb, p); // 16: a média da foto
-    vec3 foto = texture2D(solo, vMapUv * 8.0).rgb * vec3(2.4, 2.1, 1.6); // a laterita é escura: clareada para o laranja de Marte
+    vec3 laterita = texture2D(solo, vMapUv * 8.0).rgb;
+    vec3 foto = mix(vec3(dot(laterita, p)), laterita, 0.55) * vec3(2.3, 2.2, 1.9); // a laterita é escura e vermelha: clareada e puxada para o ocre
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * foto * clamp(longe, 0.65, 1.35), temFoto);
     vec3 r = giroMapa * normalize(vPosMarte);
     vec3 real = texture2D(mapaMarte, vec2(atan(r.y, r.x) / 6.2831853 + 0.5, asin(clamp(r.z, -1.0, 1.0)) / 3.1415927 + 0.5)).rgb;
-    // o mosaico é apagado e azulado nas sombras: o brilho dele escolhe a cor, do marrom ao laranja vivo (valores lineares)
+    // o mosaico é apagado e azulado nas sombras: o brilho dele escolhe a cor, do cinza quase preto à ferrugem e ao ocre claro (valores lineares)
     float v = dot(real, p);
-    vec3 laranja = mix(mix(vec3(0.10, 0.035, 0.021), vec3(0.36, 0.095, 0.028), smoothstep(0.02, 0.12, v)), vec3(0.75, 0.23, 0.062), smoothstep(0.12, 0.30, v));
-    real = mix(laranja, real, 0.2);
-    float grao = mix(1.0, clamp(dot(foto, p) / dot(texture2D(solo, vMapUv * 8.0, 16.0).rgb * vec3(2.4, 2.1, 1.6), p), 0.6, 1.4), temFoto * (1.0 - vMarte2.x)); // no paredão o grão do chão ficaria esticado
+    vec3 paleta = mix(mix(vec3(0.075, 0.056, 0.047), vec3(0.33, 0.17, 0.085), smoothstep(0.02, 0.12, v)), vec3(0.66, 0.41, 0.22), smoothstep(0.12, 0.30, v));
+    real = mix(paleta, real, 0.2);
+    float grao = mix(1.0, clamp(dot(laterita, p) / dot(texture2D(solo, vMapUv * 8.0, 16.0).rgb, p), 0.6, 1.4), temFoto * (1.0 - vMarte2.x)); // no paredão o grão do chão ficaria esticado
     float longeCam = smoothstep(35.0, 160.0, length(vViewPosition));
     // perto: pedrinhas na cor do lugar; longe: o mapa, com um resto das manchas de 80 m
     diffuseColor.rgb = mix(diffuseColor.rgb, real * mix(grao, mix(clamp(longe, 0.85, 1.15), 1.0, pesoLonge(length(vViewPosition), ${VISTA.marte.d0.toFixed(1)}, ${VISTA.marte.d1.toFixed(1)})), longeCam), temMapa * mix(0.6, 1.0, max(longeCam, vMarte2.x)));
-    vec2 uvr = uvRocha(vMapUv), u6 = vMapUv * 6.0, dxr = dFdx(uvr), dyr = dFdy(uvr), d6x = dFdx(u6), d6y = dFdy(u6); // gradientes antes dos desvios
+    // manchas grandes (a mesma foto aérea, ladrilho de ~600 m): areia escura cinzenta e poeira clara
+    float mancha = dot(texture2D(soloLonge, vMapUv * 0.067).rgb, p) / dot(texture2D(soloLonge, vMapUv * 0.067, 16.0).rgb, p);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, p)) * vec3(0.78, 0.74, 0.72), 0.85 * smoothstep(0.96, 0.78, mancha) * temFoto);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.18, 1.22, 1.26), smoothstep(1.05, 1.25, mancha) * temFoto);
+    vec2 uvr = uvRocha(vMapUv), u6 =vMapUv * 6.0, dxr = dFdx(uvr), dyr = dFdy(uvr), d6x = dFdx(u6), d6y = dFdy(u6); // gradientes antes dos desvios
     if (vMarte2.x > 0.001) {
       float pedra = dot(textureGrad(rochaCor, uvr, dxr, dyr).rgb, p) / dot(textureLod(rochaCor, uvr, 16.0).rgb, p); // lod 16: o último mipmap, a média da foto (era o viés 16 do texture2D)
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * clamp(pedra, 0.4, 1.8) * vec3(0.78, 0.72, 0.7), vMarte2.x); // rocha: mais escura e menos vermelha
