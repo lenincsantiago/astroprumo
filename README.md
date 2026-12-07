@@ -2,7 +2,7 @@
 
 Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular. Você pilota um módulo em **9 missões com física real**: pousa na Lua, em Marte, em Europa e num asteroide, e se encontra e acopla com uma estação e um depósito de combustível em movimento.
 
-> **Versão 0.10.0-beta.** O jogo está em **beta e em desenvolvimento ativo**: pode ter erros, e as missões, os gráficos e os controles ainda mudam. Se achar um problema, abra uma *issue*.
+> **Versão 0.11.0-beta.** O jogo está em **beta e em desenvolvimento ativo**: pode ter erros, e as missões, os gráficos e os controles ainda mudam. Se achar um problema, abra uma *issue*.
 
 **Jogue aqui:** https://lenincsantiago.github.io/astroprumo/ (também em https://alert-ivory-pony-34.hostingersite.com/)
 
@@ -126,5 +126,6 @@ O desenho de Europa visto de longe vem do mosaico global *Europa Voyager-Galileo
 
 O projeto começou em 25/11/2026 e já passou de 100 alterações em poucas semanas (até 07/12/2026). Enquanto estiver em beta, a versão é `0.N.0-beta`, em que **N sobe a cada cerca de 10 alterações** (v0.10.0-beta = 105 alterações). A versão 1.0 chega quando o jogo sair do beta. O número aparece na tela inicial do jogo.
 
+- **0.11.0-beta (07/12/2026):** o mapa é montado em fatias (a tela não congela mais ao carregar); Io, Ganimedes e Calisto no céu de Europa; luar da Terra no lado escuro da Lua e Terra com fases; planetas reais no céu de Bennu (posições de 20/10/2020); Via Láctea sem riscos.
 - **0.10.0-beta (07/12/2026):** céu real em todas as missões (83 mil estrelas do catálogo HYG e a Via Láctea da ESO, nítidas), céu de Marte com Fobos, Deimos e a Terra, e a versão beta na tela inicial.
 

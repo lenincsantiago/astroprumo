@@ -108,8 +108,7 @@ export const LEVELS = [
     objetivo: { tipo: 'acoplagem', segundos: 3 },
   },
   {
-    id: 9, nome: 'Depósito em órbita profunda', corpo: 'espaco',
-    data: '2020-10-20T22:12:00Z', // o jogo não diz onde fica: mesmo ponto e dia de Bennu (js/planetas.js)
+    id: 9, nome: 'Depósito em órbita profunda', solLong: 30, corpo: 'espaco',
     // Espaço profundo: sem planeta, gravidade ou atmosfera. Depósito de combustível girando a 0,5°/s; a origem é o depósito.
     fuel: 40, rcsFuel: 16, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
     terrain: { seed: 1, amp: 0, craters: [] },

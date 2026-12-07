@@ -2,7 +2,7 @@
 export const T = {
   titulo: 'Astroprumo',
   subtitulo: 'Pouse com suavidade e acople em órbita. O combustível é limitado.',
-  versao: 'Beta v0.10.0',
+  versao: 'Beta v0.11.0',
   aviso: 'Jogo em beta e em desenvolvimento: pode ter erros e mudar a cada versão.',
   jogar: 'Jogar',
   selecionarFase: 'Selecionar fase',
