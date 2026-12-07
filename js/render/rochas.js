@@ -102,6 +102,7 @@ export function criarRochas({ geo, mat }, pedras, chao, cima) {
     const n = cima ? cima(o.position) : eixo;
     o.position.addScaledVector(n, 0.18 * p.tam); // parte de baixo enterrada
     o.quaternion.setFromUnitVectors(eixo, n).multiply(giro.setFromAxisAngle(eixo, p.giro));
+    if (p.inclina) o.rotateX(p.inclina); // lascas de gelo tombadas
     o.scale.setScalar(p.tam);
     o.updateMatrix();
     inst.setMatrixAt(i, o.matrix);

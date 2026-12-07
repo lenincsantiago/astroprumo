@@ -18,7 +18,7 @@ export function feicoesLonge(level) {
   const R = raioDe(level), t = level.terrain, rnd = mulberry32(t.seed + 7000), entre = (a, b) => a + (b - a) * rnd();
   const corpo = bodyOf(level).id;
   const [qtd, tipos, alt, zona] = corpo === 'marte' ? [3, ['vulcao'], [55, 85], [1800, 4500]]
-    : corpo === 'europa' ? [4, ['macico'], [55, 85], ZONA]
+    : corpo === 'europa' ? [4, ['macico'], [18, 30], ZONA]
       : [6, ['macico', 'cratera'], [60, 110], ZONA];
   lista = [];
   if (corpo === 'marte' && level.local) { // Alba Mons, no mapa real (40,5°N, 110°O): ao norte do Olimpo, do lado do horizonte

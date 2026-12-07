@@ -107,9 +107,9 @@ O céu usa estrelas reais do catálogo *HYG v4.1* (https://www.astronexus.com/pr
 
 As pistas de pouso usam as texturas *Hangar Concrete Floor* (https://polyhaven.com/a/hangar_concrete_floor), *Metal Plate 02* (https://polyhaven.com/a/metal_plate_02) e *Blue Metal Plate* (https://polyhaven.com/a/blue_metal_plate), do Poly Haven, em domínio público (CC0): `assets/texturas/pista_lua_*.jpg`, `pista_marte_*.jpg` e `pista_europa_*.jpg`. As imagens de cor foram clareadas.
 
-As lavas do Monte Olimpo usam a textura *Dark Rock* (https://polyhaven.com/a/dark_rock), e a segunda foto do chão da Lua, em escala grande, usa *Rock Boulder Dry* (https://polyhaven.com/a/rock_boulder_dry), ambas do Poly Haven, em domínio público (CC0): `assets/texturas/marte_lava_*.jpg` e `assets/texturas/lua_longe_*.jpg`. As lascas de gelo de Europa reaproveitam a textura de neve do chão.
+As lavas do Monte Olimpo usam a textura *Dark Rock* (https://polyhaven.com/a/dark_rock), e a segunda foto do chão da Lua, em escala grande, usa *Rock Boulder Dry* (https://polyhaven.com/a/rock_boulder_dry), ambas do Poly Haven, em domínio público (CC0): `assets/texturas/marte_lava_*.jpg` e `assets/texturas/lua_longe_*.jpg`. As lascas de gelo de Europa reaproveitam as texturas de gelo do chão.
 
-O gelo de Europa usa as texturas *Snow 02* (https://polyhaven.com/a/snow_02) e *Snow Field Aerial* (https://polyhaven.com/a/snow_field_aerial), do Poly Haven, em domínio público (CC0): `assets/texturas/europa_*.jpg`. O tremor e a fenda da missão 5 são uma dramatização.
+O gelo de Europa usa as texturas *Snow 02* (https://polyhaven.com/a/snow_02), do Poly Haven, e *Ice 002* e *Ice 004* (https://ambientcg.com/view?id=Ice004), do ambientCG, todas em domínio público (CC0): `assets/texturas/europa_*.jpg`. Das fotos entram só o desenho e o relevo (neve e rachaduras); a cor, as faixas avermelhadas e os blocos de gelo são feitos por código.
 
 A marca de pneu do rover na cratera Tycho vem da textura *Moon Track 03*, do Poly Haven (https://polyhaven.com/a/moon_track_03), em domínio público (CC0): `assets/texturas/lua_trilha.jpg`.
 

@@ -107,9 +107,12 @@ ${sh.fragmentShader}`
     }
     diffuseColor.rgb = mix(diffuseColor.rgb, noMapa, vista * temMapaEu);
     float m = clamp(max(vGelo2.x, 0.8 * risco * (1.0 - vista)) * mix(0.4, 1.6, smoothstep(0.85, 1.15, longe)), 0.0, 1.0);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.188, 0.078, 0.045), 0.75 * m); // rgb(120, 80, 60) em linear
+    // manchas amareladas bem largas (centenas de metros), como o gelo exposto à radiação
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.05, 0.98, 0.84), smoothstep(0.1, 0.9, sin(vPosEu.x / 97.0 + 2.0 * sin(vPosEu.z / 131.0)) * sin(vPosEu.z / 79.0 + vPosEu.y / 113.0)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.23, 0.085, 0.04), 0.78 * m); // marrom-avermelhado, em linear
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.15, 1.22, 1.35), vGelo2.y); // paredão: gelo azulado
-    diffuseColor.rgb *= claro(gelo, vMapUv * 8.0) * mix(1.0, clamp(longe, 0.6, 1.25), 0.6);
+    diffuseColor.rgb *= claro(gelo, vMapUv * 8.0) * clamp(longe, 0.5, 1.15);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.04, 0.9, 0.8), smoothstep(0.92, 0.7, longe)); // sujeira avermelhada dentro das rachaduras
   }`)
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', 'relevoGelo( normalMap, vNormalMapUv, length( vViewPosition ) )'));
   };

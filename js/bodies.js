@@ -19,7 +19,7 @@ export const BODIES = {
   },
   europa: {
     id: 'europa', nome: 'Europa', raio: 2000, g: 1.315, atmosfera: null, limiteAltura: 1200,
-    solGraus: 0.10, ceu: { fundo: 0x000006, neblina: null }, solFator: 0.8, corTerreno: [205, 215, 225], corPoeira: [0.8, 0.85, 0.9], corpoNoCeu: 'jupiter', polo: { ra: 268.06, dec: 64.50 },
+    solGraus: 0.10, ceu: { fundo: 0x000006, neblina: null }, solFator: 0.8, corTerreno: [218, 215, 204], corPoeira: [0.8, 0.85, 0.9], corpoNoCeu: 'jupiter', polo: { ra: 268.06, dec: 64.50 },
   },
   bennu: {
     id: 'bennu', nome: 'Bennu', raio: 245, g: 6e-5, atmosfera: null, limiteAltura: 300,

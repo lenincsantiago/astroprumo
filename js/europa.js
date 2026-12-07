@@ -56,14 +56,14 @@ function criarPlacas(level, rnd) {
     const p = { zona, angle: wrapAngle(angle), z, r, h, rampa };
     if (Math.hypot(R * wrapAngle(p.angle - pista.angle), z) - r < 80 + pista.halfWidth) return;
     if (lista.some((q) => Math.hypot(R * wrapAngle(p.angle - q.angle), z - q.z) < r + q.r + 3)) return;
-    const minimo = { fundo: 10, voo: 3, frente: 2 }[zona];
+    const minimo = { fundo: 6, voo: 3, frente: 2 }[zona];
     Object.assign(p, { lados: poligono(rnd, r), incl: rnd() * Math.min(0.3 * h, h - minimo), rumo: rnd() * 2 * Math.PI });
     lista.push(p);
   };
   for (const angle of sortearVolta(rnd, 25)) { // fundo
     const z = entre(-360, -190), n = 3 + Math.floor(rnd() * 5);
-    tentar('fundo', angle, z, entre(45, 65), entre(18, 28), entre(10, 14));
-    for (let i = 1; i < n * 2; i++) tentar('fundo', angle + entre(-160, 160) / R, Math.min(-120, Math.max(-450, z + entre(-110, 110))), entre(20, 36), entre(10, 20), entre(8, 12));
+    tentar('fundo', angle, z, entre(45, 65), entre(11, 17), entre(7, 10));
+    for (let i = 1; i < n * 2; i++) tentar('fundo', angle + entre(-160, 160) / R, Math.min(-120, Math.max(-450, z + entre(-110, 110))), entre(20, 36), entre(6, 13), entre(5, 8));
   }
   const volta = 2 * Math.PI * R;
   for (let s = rnd() * 300; s < volta - 200;) { // linha de voo: zona, trecho liso, zona...
@@ -77,7 +77,7 @@ function criarPlacas(level, rnd) {
   return lista;
 }
 
-// Cristas duplas curvas: curva = quanto as pontas se afastam da reta (m). Seis delas cruzam uma vizinha.
+// Cristas duplas curvas: curva = quanto as pontas se afastam da reta (m). Como em Europa, cruzam-se por toda parte.
 function criarCristas(level, rnd) {
   const R = raioDe(level), pista = level.platform, lista = [];
   const entre = (a, b) => a + (b - a) * rnd();
@@ -90,12 +90,20 @@ function criarCristas(level, rnd) {
     }
     lista.push(c);
   };
-  sortearVolta(rnd, 15).forEach((angle, i) => {
-    const z = entre(-220, 80), rot = entre(0.3, 2.8);
+  sortearVolta(rnd, 34).forEach((angle, i) => {
+    const z = entre(-380, 100), rot = entre(0.3, 2.8);
     nova(angle, z, rot);
-    if (i % 2 === 0 && i < 12) nova(angle + entre(-30, 30) / R, z + entre(-20, 20), rot + entre(0.7, 1.4));
+    if (i % 2 === 0) nova(angle + entre(-30, 30) / R, z + entre(-20, 20), rot + entre(0.7, 1.4));
   });
   return lista;
+}
+
+// Faixas largas avermelhadas (só cor): longas, quase deitadas no sentido do voo, com listras paralelas por dentro.
+function criarFaixas(level, rnd) {
+  const entre = (a, b) => a + (b - a) * rnd();
+  return sortearVolta(rnd, 14).map((angle) => ({
+    angle, z: entre(-420, 60), rot: entre(-0.6, 0.6) + (rnd() < 0.3 ? 1.4 : 0), comp: entre(350, 900), curva: entre(-90, 90), meia: entre(14, 40),
+  }));
 }
 
 const cache = new WeakMap();
@@ -105,8 +113,10 @@ function pecas(level) {
   const rnd = mulberry32(level.terrain.seed + 2000), R = raioDe(level);
   const placas = criarPlacas(level, rnd), cristas = criarCristas(level, rnd);
   const vale = criarVale(level, mulberry32(level.terrain.seed + 7000));
+  const faixas = criarFaixas(level, mulberry32(level.terrain.seed + 3000));
   r = {
     placas, cristas, vale,
+    faixasEm: fatiar(R, faixas, (f) => f.comp / 2 + Math.abs(f.curva) + f.meia),
     placasEm: fatiar(R, placas, (p) => p.r + 2 * p.rampa),
     paredesEm: fatiar(R, [...placas, ...vale], (p) => p.r + 2 * p.rampa),
     cristasEm: fatiar(R, cristas, (c) => c.comp / 2 + Math.abs(c.curva) + FAIXA),
@@ -116,6 +126,7 @@ function pecas(level) {
 }
 
 export const placas = (level) => pecas(level).placas;
+export const macicos = (level) => pecas(level).vale;
 export const cristas = (level) => pecas(level).cristas;
 
 // Distância (m) do ponto à borda do bloco: negativa por dentro; null se está longe.
@@ -154,17 +165,25 @@ function criarVale(level, rnd) {
   }));
 }
 
-// Altura dos maciços no ponto: topo denteado; do lado da câmera (z > 14) somem, para não tapar o módulo.
+// Colunas de gelo partido: o plano é dividido em células tortas de ~9 m, cada uma com a sua altura (0..1 de queda).
+function degrau(u, z) {
+  const i = Math.floor((u + 3 * Math.sin(z / 7)) / 8), j = Math.floor((z + 0.35 * u) / 10);
+  const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+// Altura dos maciços no ponto: topo em degraus, paredes quase verticais; do lado da câmera (z > 14) somem, para não tapar o módulo.
 function alturaVale(level, theta, phi, u) {
   const R = raioDe(level), z = R * phi, camera = suave((14 - z) / 8);
   if (!camera || Math.abs(u) > 100) return 0;
-  const dente = 1 - 0.16 * Math.abs(Math.sin(u / 3.1 + z / 5)) * (0.6 + 0.4 * Math.sin(u / 7 - z / 4));
+  const dente = 1 - 0.3 * degrau(u, z);
   let alto = 0;
   for (const q of pecas(level).vale) {
     const borda = bordaPlaca(R, q, theta, phi);
-    if (!borda || borda[0] >= q.rampa) continue;
+    const rampa = 0.6 * q.rampa; // mais íngreme que os blocos soltos
+    if (!borda || borda[0] >= rampa) continue;
     const topo = q.h - q.incl * Math.min(1, Math.max(0, 0.5 + borda[1] / (2 * q.r)));
-    alto = Math.max(alto, topo * suave(1 - borda[0] / q.rampa));
+    alto = Math.max(alto, topo * suave(1 - borda[0] / rampa));
   }
   return alto * dente * camera;
 }
@@ -213,6 +232,11 @@ function relevo(level, theta, phi) {
 export function faixaEm(level, theta, phi) {
   const R = raioDe(level);
   let v = level.terrain.vale ? suave((7 - naFenda(doVale(level, theta), R * phi)) / 4) : 0;
+  for (const f of pecas(level).faixasEm(theta)) {
+    const [x, y] = naCrista(R, f, theta, phi);
+    const listra = 0.55 + 0.25 * Math.cos(y / 2.6) * Math.cos(y / 7.3);
+    v = Math.max(v, listra * suave((f.meia - Math.abs(y)) / 8) * pontas(f, x));
+  }
   for (const c of pecas(level).cristasEm(theta)) {
     const [x, y] = naCrista(R, c, theta, phi);
     v = Math.max(v, suave((FAIXA - Math.abs(y)) / (FAIXA - c.vao)) * pontas(c, x));

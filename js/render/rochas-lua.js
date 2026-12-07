@@ -4,6 +4,7 @@ import { raioDe } from '../bodies.js';
 import { solDaPista } from '../sombra-rocha.js';
 import { rochasDaLua, fatiaDaRocha, FATIAS_ROCHA, NOMES_ROCHA } from './rochas-ajuste.js';
 import { criarRochas, criarSombras, materialSombra, prepararRocha } from './rochas.js';
+import { blocosDeGelo } from './blocos-gelo.js';
 
 const ALCANCE = 900; // m ao longo do voo, para cada lado do módulo (o horizonte em órbita fica a ~1 km)
 const GRANDE = 6; // m: a partir daqui a rocha usa o modelo completo; abaixo, a versão leve
@@ -44,6 +45,7 @@ export function createRochasLua(level, tier, altura) {
 
   (async () => {
     try {
+      if (level.terrain.gelo) { modelos = await blocosDeGelo(NOMES_ROCHA.length); return; } // feitos por código, sem GLTF
       const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
       const ler = async (n) => (await new GLTFLoader().loadAsync(`assets/modelos/${n}.gltf`)).scene;
       modelos = await Promise.all(NOMES_ROCHA.map(async (n) => prepararRocha(await ler(n), await ler(`${n}_leve`))));

@@ -321,11 +321,9 @@ export function* montarLua(level, tier) {
   group.userData.tick = (t, estado) => { for (const f of ticks) f(t, estado); };
   if (relevo) ticks.push(relevo.tick);
   yield;
-  if (lua || corpo.id === 'marte' || corpo.id === 'bennu') {
-    const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
-    frame.add(rochas);
-    ticks.push(rochas.userData.tick);
-  }
+  const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier)); // em Europa, lascas de gelo
+  frame.add(rochas);
+  ticks.push(rochas.userData.tick);
 
   if (objetivoDe(level).tipo === 'escuta') { // instrumento, fenda e jatos (a pista e o resto vêm abaixo)
     const oceano = createOceano(level, tier);
