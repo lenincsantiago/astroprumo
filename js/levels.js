@@ -54,9 +54,9 @@ export const LEVELS = [
   {
     id: 5, nome: 'Conamara Chaos', solLong: 250, corpo: 'europa',
     sol: { altura: 25, azimute: 270 },
-    // Júpiter 1,2x maior que o real e mais perto do centro da tela: no real ele ficaria de lado, fora da tela. Fica um pouco à esquerda do norte (para onde a câmera olha).
-    jupiter: { azimute: -15, altura: -3, escala: 1.2, inclinacao: 18 },
-    luas: { io: 345, ganimedes: 200, calisto: 220 }, // ângulo de cada lua em volta de Júpiter (js/ceu.js): as três na área do céu que a câmera mostra
+    // Júpiter artístico (escolha do Lenin): 1,7x o real, "nascendo" no gelo à frente da câmera (norte). No real ele ficaria a leste, fora da tela.
+    jupiter: { azimute: -15, altura: -9.5, escala: 1.7, inclinacao: 18 },
+    luas: { io: 13, ganimedes: 200, calisto: 220 }, // ângulo de cada lua em volta de Júpiter (js/ceu.js): as três na área do céu que a câmera mostra
     // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
     fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
     local: { lat: 9, lon: -86 }, // Conamara Chaos real (9°N, 274°E); só orienta o mapa global de longe (js/render/mapa-europa.js)
