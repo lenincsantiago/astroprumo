@@ -4,6 +4,7 @@
 // start: alt = altura do módulo sobre o raio da Lua; orbit = começa em órbita circular.
 // corpo: mundo da fase (js/bodies.js; padrão lua). modulo: troca o módulo (js/physics.js). ventoMs: vento do ar (corpos com atmosfera).
 // local: lugar real na Lua (graus), que decide onde a Terra fica no céu. terra: face da Terra voltada para a Lua. Só nas fases lunares.
+// solLong: longitude eclíptica do Sol (graus) = a data do céu real (js/ceu.js); a fase 1 usa a de Apollo 11 (20/07/1969).
 // objetivo e modificadores: veja js/missions.js (omitidos = pista, sem modificadores).
 // sol: altura (graus) do Sol na pista e azimute (0 = norte, 90 = leste, o sentido do voo); omitido nas órbitas.
 // wind.amp: aceleração lateral máxima aproximada (m/s²); freq: Hz das rajadas.
@@ -11,7 +12,7 @@ const LIMITES = { vy: 2, vx: 1, tiltDeg: 10 };
 
 export const LEVELS = [
   {
-    id: 1, nome: 'Mar da Tranquilidade',
+    id: 1, nome: 'Mar da Tranquilidade', solLong: 117,
     sol: { altura: 11, azimute: 270 },
     fuel: 600, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
     local: { lat: 0.7, lon: 23.5 }, terra: { lat: 10, lon: -80 }, // Tranquilidade
@@ -20,7 +21,7 @@ export const LEVELS = [
     start: { angle: 0, alt: 90 }, // aula: começa em cima da pista, só precisa frear
   },
   {
-    id: 2, nome: 'Planície Rochosa',
+    id: 2, nome: 'Planície Rochosa', solLong: 200,
     sol: { altura: 3, azimute: 270 },
     fuel: 560, wind: { amp: 0.05, freq: 0.08 }, limits: LIMITES,
     local: { lat: -87.4, lon: -5 }, terra: { lat: 15, lon: 20 }, // cratera Haworth, polo sul
@@ -30,7 +31,7 @@ export const LEVELS = [
     objetivo: { tipo: 'descarga', segundos: 3 }, // reabastecimento da base
   },
   {
-    id: 3, nome: 'Montes Altos',
+    id: 3, nome: 'Montes Altos', solLong: 300,
     sol: { altura: -6, azimute: 270 },
     fuel: 520, wind: { amp: 0.12, freq: 0.07 }, limits: LIMITES,
     local: { lat: -84.9, lon: 12.9 }, terra: { lat: 25, lon: 90 }, // monte Malapert, polo sul
@@ -40,7 +41,7 @@ export const LEVELS = [
     objetivo: { tipo: 'farol', raio: 50 }, // resgate: o Sol já se pôs no local (sol.altura < 0)
   },
   {
-    id: 4, nome: 'Cratera Tycho',
+    id: 4, nome: 'Cratera Tycho', solLong: 60,
     sol: { altura: 28, azimute: 270 },
     fuel: 440, wind: { amp: 0.34, freq: 0.12 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
     local: { lat: -43.3, lon: -11.4 }, terra: { lat: -25, lon: 135 }, // Tycho
@@ -50,7 +51,7 @@ export const LEVELS = [
     objetivo: { tipo: 'retorno', segundos: 3, altitude: 150 }, // recolhe os instrumentos e volta à órbita
   },
   {
-    id: 5, nome: 'Conamara Chaos', corpo: 'europa',
+    id: 5, nome: 'Conamara Chaos', solLong: 250, corpo: 'europa',
     sol: { altura: 25, azimute: 270 },
     // Júpiter 1,2x maior que o real e mais perto do centro da tela: no real ele ficaria de lado, fora da tela. Fica um pouco à esquerda do norte (para onde a câmera olha).
     jupiter: { azimute: -15, altura: -3, escala: 1.2, inclinacao: 18 },
@@ -63,7 +64,7 @@ export const LEVELS = [
     objetivo: { tipo: 'escuta', segundos: 20, fuga: 15, alturaSegura: 60, altitude: 150 }, // escuta o oceano e foge: js/som-oceano.js
   },
   {
-    id: 6, nome: 'Monte Olimpo', corpo: 'marte',
+    id: 6, nome: 'Monte Olimpo', solLong: 100, corpo: 'marte',
     sol: { altura: 20, azimute: 270 },
     local: { lat: 17.6, lon: -133.8 }, // cume do Monte Olimpo no mapa real (o vulcão do jogo fica 110 m ao norte da pista)
     // Marte: g = 3,71 m/s², ar fino (0,020 kg/m³) com arrasto real e vento. Módulo reforçado: motor de 18 kN.
@@ -75,8 +76,9 @@ export const LEVELS = [
     objetivo: { tipo: 'retorno', segundos: 5, altitude: 150 }, // recolhe lava jovem e volta à órbita
   },
   {
-    id: 7, nome: 'Local Nightingale', corpo: 'bennu',
+    id: 7, nome: 'Local Nightingale', solLong: 207, corpo: 'bennu',
     sol: { altura: 40, azimute: 270 },
+    local: { lat: 56, lon: 43 }, // Nightingale, no mapa real; só a latitude importa (orienta o eixo do céu: js/ceu.js)
     // Bennu: tamanho e gravidade reais (raio 245 m, g = 6e-5 m/s²). Propulsores de controle fino (30 N): toque e arremetida.
     fuel: 60, wind: { amp: 0, freq: 0.1 }, limits: { vy: 0.2, vx: 0.2, tiltDeg: 10 },
     modulo: { dryMass: 1500, maxThrust: 30, maxFuelFlow: 0.0139 },
@@ -86,7 +88,7 @@ export const LEVELS = [
     objetivo: { tipo: 'amostra', segundos: 5 },
   },
   {
-    id: 8, nome: 'Encontro orbital', // lua
+    id: 8, nome: 'Encontro orbital', solLong: 330, // lua
     // Estação em órbita circular lunar (js/docking.js). O módulo está na MESMA órbita, ~15 m atrás da porta e já com o
     // nariz apontado para ela: a aproximação é só com o RCS. A força de Coriolis da órbita empurra o módulo para o lado;
     // o assistente (docking.js) corrige isso sozinho e freia até uma velocidade segura quando o jogador solta I/K.
@@ -102,7 +104,7 @@ export const LEVELS = [
     objetivo: { tipo: 'acoplagem', segundos: 3 },
   },
   {
-    id: 9, nome: 'Depósito em órbita profunda', corpo: 'espaco',
+    id: 9, nome: 'Depósito em órbita profunda', solLong: 30, corpo: 'espaco',
     // Espaço profundo: sem planeta, gravidade ou atmosfera. Depósito de combustível girando a 0,5°/s; a origem é o depósito.
     fuel: 40, rcsFuel: 16, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
     terrain: { seed: 1, amp: 0, craters: [] },

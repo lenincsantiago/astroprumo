@@ -9,6 +9,7 @@ import { createEstacao } from './estacao.js';
 import { createDeposito } from './deposito.js';
 import { createMoon, disposeGroup } from './moon.js';
 import { createSky } from './sky.js';
+import { orientarCeu } from '../ceu.js';
 import { createLanderModel } from './lander.js';
 import { createLanterna } from './lanterna.js';
 import { lanternaLigada } from '../lanterna.js';
@@ -126,6 +127,8 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       dustRgb = corpo.corPoeira;
       sky.setCorpo(corpo.corpoNoCeu);
       sky.setSol(sunDir, corpo.solGraus);
+      // Céu real girado pelo eixo do corpo; com atmosfera (Marte) as estrelas somem de dia (Sol acima de 0°) e voltam ao cair de −6°.
+      sky.setCeu(orientarCeu(lv), corpo.atmosfera ? Math.min(1, Math.max(0, -(lv.sol?.altura ?? 0) / 6)) : 1);
       const noite = modificadoresDe(lv).includes('noite');
       // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu; o resto é lanterna e farol
       sun.intensity = sunBase;

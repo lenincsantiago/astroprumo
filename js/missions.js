@@ -48,6 +48,9 @@ function ceuPreso(level) {
   return { dir: mundo(-Math.sin(lon), -Math.sin(lat) * Math.cos(lon), Math.cos(lat) * Math.cos(lon)), eixoNorte: mundo(0, Math.cos(lat), Math.sin(lat)) };
 }
 
+// Eixo de rotação do corpo no mundo (norte celeste do corpo). Fase sem `local` (espaço profundo): a vertical do mundo.
+export const poloDoMundo = (level) => (level.local ? ceuPreso(level).eixoNorte : [0, 1, 0]);
+
 // Júpiter em Europa (level.jupiter: azimute a partir do norte, altura, escala sobre o tamanho real e inclinação do eixo).
 // Não é o lugar real: no real ele ficaria de lado, fora da tela. A inclinação do eixo no céu real depende do lugar (de 0° a 90°);
 // o eixo parte da vertical e gira em torno da linha de visada.

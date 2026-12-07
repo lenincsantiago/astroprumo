@@ -101,6 +101,8 @@ Os paredões e as dunas de Marte usam as texturas *Rock Face* (https://polyhaven
 O solo de Bennu usa a textura *Rocks Ground 09* (https://polyhaven.com/a/rocks_ground_09), do Poly Haven, em domínio público (CC0): `assets/texturas/bennu_diff.jpg` (acinzentada e escurecida para os 4% de albedo do asteroide) e `bennu_nor_gl.jpg`.
 
 
+O céu usa estrelas reais do catálogo *HYG v4.1* (https://www.astronexus.com/projects/hyg), de David Nash, licença CC BY-SA 4.0: as 5.070 estrelas de brilho até 6,0, em `assets/ceu/estrelas.json` (só posição, brilho e cor, reorganizados). A Via Láctea é o panorama *The Milky Way panorama* (eso0932a, https://www.eso.org/public/images/eso0932a/), de ESO / S. Brunier, licença CC BY 4.0, reduzido para 4096×2048: `assets/ceu/via-lactea.jpg`. As fontes não endossam este jogo.
+
 As pistas de pouso usam as texturas *Hangar Concrete Floor* (https://polyhaven.com/a/hangar_concrete_floor), *Metal Plate 02* (https://polyhaven.com/a/metal_plate_02) e *Blue Metal Plate* (https://polyhaven.com/a/blue_metal_plate), do Poly Haven, em domínio público (CC0): `assets/texturas/pista_lua_*.jpg`, `pista_marte_*.jpg` e `pista_europa_*.jpg`. As imagens de cor foram clareadas.
 
 As lavas do Monte Olimpo usam a textura *Dark Rock* (https://polyhaven.com/a/dark_rock), e a segunda foto do chão da Lua, em escala grande, usa *Rock Boulder Dry* (https://polyhaven.com/a/rock_boulder_dry), ambas do Poly Haven, em domínio público (CC0): `assets/texturas/marte_lava_*.jpg` e `assets/texturas/lua_longe_*.jpg`. As lascas de gelo de Europa reaproveitam a textura de neve do chão.
