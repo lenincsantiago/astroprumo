@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TERRA_RAIO, JUPITER_RAIO } from '../missions.js';
 import { createCeuMarte } from './ceu-marte.js';
+import { luaDeJupiter, LUAS_JUPITER } from '../ceu.js';
 
 const SOL_DIST = 2900; // m da câmera: logo antes das estrelas
 
@@ -184,6 +185,37 @@ export function createSky(tier, corpoNoCeu = 'terra') {
     m.needsUpdate = true;
   });
   group.add(jupiter);
+  // Io, Ganimedes e Calisto: tamanho e posição reais (3 a 15 px), cor e manchas pintadas por código; o Sol da cena dá a fase.
+  const CARA = { io: ['#d9c05a', '#8a5a24'], ganimedes: ['#8f867a', '#c4bdb2'], calisto: ['#5a544d', '#a8a29a'] }; // fundo, manchas
+  const manchas = ([fundo, mancha]) => {
+    const cv = document.createElement('canvas');
+    cv.width = 64; cv.height = 32;
+    const g = cv.getContext('2d');
+    g.fillStyle = fundo; g.fillRect(0, 0, 64, 32);
+    g.fillStyle = mancha;
+    for (let i = 0; i < 40; i++) { g.beginPath(); g.arc((i * 29) % 64, 3 + ((i * 17) % 27), 1 + (i % 4), 0, Math.PI * 2); g.fill(); }
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const luas = new THREE.Group(), bola = new THREE.SphereGeometry(1, 24, 12);
+  for (const [nome, cara] of Object.entries(CARA)) {
+    const m = new THREE.Mesh(bola, new THREE.MeshStandardMaterial({ map: manchas(cara), roughness: 1, fog: false }));
+    m.material.defines.SEM_SOMBRA_PLANETA = '';
+    m.name = nome;
+    luas.add(m);
+  }
+  luas.visible = false;
+  group.add(luas);
+  let orbita = null, tLuas = 0; // direção de Júpiter, eixo dele e a fase de cada lua
+  const porLuas = () => {
+    for (const m of luas.children) {
+      const lua = LUAS_JUPITER[m.name], r = luaDeJupiter(orbita.dir, orbita.eixo, lua, orbita.fases[m.name] ?? 0, tLuas);
+      const longe = r.atras ? 3300 : 2400; // Júpiter (2800 m, raio ~360) tapa a que passa por trás
+      m.position.fromArray(r.dir).multiplyScalar(longe);
+      m.scale.setScalar((longe * lua.raioKm) / r.dist);
+    }
+  };
   let jupiterGiro = 0;
   const jupiterEixo = new THREE.Quaternion();
   for (const corpo of [earth, jupiter]) corpo.material.defines.SEM_SOMBRA_PLANETA = ''; // estão no céu: o planeta do chão não os tapa
@@ -214,6 +246,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
       group.position.copy(cameraPosition);
       const v = marte.update(cameraPosition, dt, altitude);
       if (marte.group.visible) vis.value = v; // Marte: as estrelas aparecem quando o ar fica ralo (altitude) ou o Sol se põe
+      if (orbita) { tLuas += dt; porLuas(); }
       earth.rotateY(dt * 7.27e-5); // rotação real: uma volta em 24 h
       jupiterGiro += dt * 1.76e-4; // rotação real: uma volta em 9,9 h
       jupiter.quaternion.copy(jupiterEixo).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), jupiterGiro));
@@ -226,7 +259,11 @@ export function createSky(tier, corpoNoCeu = 'terra') {
       earth.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...eixos));
     },
     // Lugar e eixo de Júpiter no céu de Europa (js/missions.js orientarJupiter); null = fase sem Júpiter.
-    setJupiter(o) {
+    setJupiter(o, fases) {
+      orbita = o && fases ? { dir: new THREE.Vector3().fromArray(o.pos).normalize().toArray(), eixo: o.eixo, fases } : null;
+      luas.visible = orbita !== null;
+      tLuas = 0;
+      if (orbita) porLuas();
       if (!o) return;
       jupiter.position.fromArray(o.pos);
       jupiter.scale.setScalar(o.escala);

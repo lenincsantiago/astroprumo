@@ -51,3 +51,20 @@ export function luaVista(polo, solMundo, lua, faseGraus, t, up) {
   const dist = Math.hypot(...v);
   return { dir: mul(v, 1 / dist), dist };
 }
+
+// Luas de Júpiter vistas de Europa (dados reais: raio da órbita, período e raio da lua). Todas no plano do equador de Júpiter,
+// então aparecem em fila na linha do equador dele.
+export const EUROPA_ORBITA = { aKm: 671100, periodoD: 3.551 };
+export const LUAS_JUPITER = {
+  io: { aKm: 421800, periodoD: 1.769, raioKm: 1821.6 },
+  ganimedes: { aKm: 1070400, periodoD: 7.155, raioKm: 2634.1 },
+  calisto: { aKm: 1882700, periodoD: 16.689, raioKm: 2410.3 },
+};
+// dirJup e eixo: unitários e perpendiculares, no mundo (js/missions.js orientarJupiter). fase (graus): ângulo da lua em volta de
+// Júpiter a partir da direção de Europa; t em s. Devolve direção, distância (km) e se a lua está além do plano de Júpiter.
+export function luaDeJupiter(dirJup, eixo, lua, faseGraus, t, europa = EUROPA_ORBITA) {
+  const lado = cruz(eixo, dirJup), f = faseGraus * G + (2 * Math.PI * t * (1 / lua.periodoD - 1 / europa.periodoD)) / 86400;
+  const v = [0, 1, 2].map((i) => europa.aKm * dirJup[i] + lua.aKm * (Math.sin(f) * lado[i] - Math.cos(f) * dirJup[i]));
+  const dist = Math.hypot(...v);
+  return { dir: mul(v, 1 / dist), dist, atras: dot(v, dirJup) > europa.aKm };
+}
