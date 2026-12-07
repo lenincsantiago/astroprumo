@@ -6,6 +6,8 @@ import { createRochasLua } from './rochas-lua.js';
 import { materialSoloLua, materialSoloMarte, materialGeloEuropa, materialSoloBennu } from './solo-lua.js';
 import { areiaEm, lavaEm } from '../marte.js';
 import { giroMapa } from './mapa-lua.js';
+import { makeMapaEuropa } from './mapa-europa.js';
+import { repartirIndices } from '../pedacos.js';
 import { objetivoDe } from '../missions.js';
 import { wrapAngle, FUNDO, terrainHeightAt, platformY, colunasMalha, linhasMalha, bigCraters, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
@@ -106,15 +108,14 @@ function marcarMarte(geo, level) {
   geo.setAttribute('marte2', new THREE.BufferAttribute(v, 3));
 }
 
-// Marte tem o triplo da volta da Lua: o chão vai em pedaços, e o que está fora da tela não é desenhado.
+// O chão vai em pedaços (faixas de colunas), e o que está fora da tela ou atrás do horizonte não é desenhado.
 // Os pedaços dividem os mesmos vértices (as normais já calculadas não deixam emenda); cada um tem seu índice.
-function emPedacos(malha, cols, n = 64) {
-  const geo = malha.geometry, idx = geo.index.array, p = geo.attributes.position, linha = (cols - 1) * 6;
+// Em faixas de colunas (n) e de linhas (m): faixas só de colunas são compridas de polo a polo e quase nunca saem do quadro.
+// Marte tem o triplo da volta da Lua; Lua e Europa também ganham, porque a malha inteira era desenhada sempre.
+function emPedacos(malha, cols, n = 64, m = 1) {
+  const geo = malha.geometry, p = geo.attributes.position;
   const grupo = new THREE.Group(), ponto = new THREE.Vector3(), caixa = new THREE.Box3();
-  for (let k = 0; k < n; k++) {
-    const de = Math.floor((k * (cols - 1)) / n) * 6, ate = Math.floor(((k + 1) * (cols - 1)) / n) * 6;
-    const meu = new Uint32Array((idx.length / linha) * (ate - de));
-    for (let j = 0, q = 0; j * linha < idx.length; j++, q += ate - de) meu.set(idx.subarray(j * linha + de, j * linha + ate), q);
+  for (const meu of repartirIndices(geo.index.array, cols, n, m)) {
     const g = new THREE.BufferGeometry();
     for (const [nome, a] of Object.entries(geo.attributes)) g.setAttribute(nome, a);
     g.setIndex(new THREE.BufferAttribute(meu, 1));
@@ -288,16 +289,14 @@ export function createMoon(level, tier) {
   const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
   if (lua) { pintarManchas(geo); pintarDegraus(geo, level); pintarBordas(geo, level); }
   if (corpo.id === 'europa') marcarGelo(geo, level);
-  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : materialSoloBennu(tex));
+  const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras(), giroMapa(level), makeMapaEuropa()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : materialSoloBennu(tex));
   mesh.receiveShadow = true;
   const desenhada = alturaDesenhada(level, tier), raio = raioDe(level);
   group.userData.alturaEm = (theta, phi) => desenhada(raio * wrapAngle(theta - level.platform.angle), raio * phi); // o chão que se vê
   const { us, zs } = eixosDaMalha(level, tier);
   const relevo = createSombraRelevo(level, geo, us, zs, mesh.material); // antes de emPedacos, que reparte os atributos
-  if (corpo.id === 'marte') {
-    marcarMarte(geo, level);
-    group.add(emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length));
-  } else group.add(mesh);
+  if (corpo.id === 'marte') marcarMarte(geo, level);
+  group.add(corpo.id === 'bennu' ? mesh : emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length, corpo.id === 'marte' ? 64 : 32, 8)); // Bennu é pequena: uma peça só
 
   // Referencial local da pista: x = tangente, y = para cima, z = para fora do plano.
   const { angle, halfWidth } = level.platform;

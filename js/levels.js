@@ -56,6 +56,7 @@ export const LEVELS = [
     jupiter: { azimute: -15, altura: -3, escala: 1.2, inclinacao: 18 },
     // Europa: g = 1,315 m/s², sem atmosfera, gelo liso; Sol 27 vezes mais fraco que na Terra (a exposição compensa).
     fuel: 400, wind: { amp: 0, freq: 0.1 }, limits: { vy: 1.8, vx: 0.9, tiltDeg: 9 },
+    local: { lat: 9, lon: -86 }, // Conamara Chaos real (9°N, 274°E); só orienta o mapa global de longe (js/render/mapa-europa.js)
     terrain: { seed: 83, amp: 2, gelo: true, vale: true, craters: [] }, // blocos, cristas e o vale da pista: js/europa.js
     platform: { angle: -2.2, halfWidth: 7 },
     start: { angle: 1.989, alt: 250, orbit: true }, // 120° a oeste da pista: de dia (o Sol está a oeste)

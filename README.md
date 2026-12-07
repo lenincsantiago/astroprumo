@@ -116,3 +116,5 @@ As manchas claras e escuras vistas de longe vêm do mapa de cor da sonda LRO, no
 A imagem da Terra (`assets/terra.jpg`) é da NASA Earth Observatory, *Blue Marble: Next Generation*, reduzida para 2048×1024 e com os oceanos clareados. Fonte: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg
 
 O mapa de Júpiter (`assets/jupiter.jpg`) é o mosaico cilíndrico *Cassini's Best Maps of Jupiter* (PIA07782), da NASA / JPL / Instituto de Ciência Espacial, em domínio público, recortado nos polos e reduzido para 2048×1024. Fonte: https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/ . A NASA é a fonte da imagem e não endossa este jogo.
+
+O desenho de Europa visto de longe vem do mosaico global *Europa Voyager-Galileo SSI* (https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg), do U.S. Geological Survey / Planetary Data System, em domínio público, 1024×512: `assets/texturas/europa_nasa.jpg`. Só o brilho dele é usado. A fonte da imagem não endossa este jogo.

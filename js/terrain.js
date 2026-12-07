@@ -1,6 +1,7 @@
 import { raioDe, bodyOf, semChao } from './bodies.js';
 import { alturaEuropa, colunasEuropa } from './europa.js';
 import { alturaMarte } from './marte.js';
+import { alturaFeicoes } from './relevo-longe.js';
 
 // Altura do terreno h(θ, φ) sobre a Lua esférica: pura e determinística (usada pela física e pelo desenho).
 // θ = ângulo no plano de jogo (0 = topo, cresce para +x); φ = latitude (só relevo visual).
@@ -146,8 +147,13 @@ const craterDrop = (R, theta, phi, c, borda) => {
   return tigela - 0.25 * c.depth * (d < 1 ? d ** 4 : ((1.5 - d) / 0.5) ** 2);
 };
 
-// Terreno sem a área plana: ondulações + crateras da fase + (fora do plano) crateras visuais.
+// Terreno sem a área plana: o do mundo + as feições grandes do horizonte (js/relevo-longe.js, só longe da rota).
 function rawHeight(level, theta, phi = 0) {
+  return alturaBase(level, theta, phi) + alturaFeicoes(level, theta, phi);
+}
+
+// Ondulações + crateras da fase + (fora do plano) crateras visuais.
+function alturaBase(level, theta, phi) {
   if (level.terrain.gelo) return alturaEuropa(level, theta, phi);
   if (level.terrain.marte) return alturaMarte(level, theta, phi);
   const { seed, amp, craters, campo, pico } = level.terrain;

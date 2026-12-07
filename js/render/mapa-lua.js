@@ -13,3 +13,13 @@ export function giroMapa(level) {
     sul[i],
   ]);
 }
+
+// Inverso de giroMapa: um lugar do mapa real (graus) vira { theta, phi } do jogo (theta como em terrainHeightAt, não relativo à pista; phi em radianos).
+// A matriz de giroMapa é ortogonal, então o inverso é a transposta.
+export function jogoDoMapa(level, lat, lon) {
+  if (!level.local) throw new Error('level.local ausente');
+  const m = giroMapa(level), a = (lat * Math.PI) / 180, o = (lon * Math.PI) / 180;
+  const g = [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)];
+  const [x, y, z] = [0, 1, 2].map((j) => m[j] * g[0] + m[3 + j] * g[1] + m[6 + j] * g[2]);
+  return { theta: Math.atan2(x, y), phi: Math.asin(Math.max(-1, Math.min(1, z))) };
+}

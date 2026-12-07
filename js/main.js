@@ -54,7 +54,8 @@ try {
 
 $('carregando').remove(); // só chega aqui com o three.js carregado e o 3D funcionando
 const hud = createHud($('hud'));
-const governor = createFpsGovernor(); // baixa a qualidade sozinho se o FPS ficar abaixo de 45
+// ?semgovernador (só diagnóstico: tools/): mede e captura a qualidade pedida em ?q=, sem o jogo baixá-la no meio
+const governor = params.has('semgovernador') ? { sample: () => false, reset() {} } : createFpsGovernor(); // baixa a qualidade sozinho se o FPS ficar abaixo de 45
 const touchEl = $('toque');
 const pauseBtn = $('pausa');
 const muteBtn = $('mudo');
