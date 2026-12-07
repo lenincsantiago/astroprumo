@@ -14,3 +14,25 @@ export function repartirIndices(indices, cols, n, m = 1) {
   }
   return partes;
 }
+
+// Normais por vértice de uma malha indexada, o mesmo que computeVertexNormals do three.js (soma dos produtos vetoriais, que pesa
+// pela área), mas em passos (`yield` a cada 20 mil triângulos) para não congelar a tela na construção do chão.
+export function* normaisEmPassos(pos, idx) {
+  const n = new Float32Array(pos.length);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const ux = pos[c] - pos[b], uy = pos[c + 1] - pos[b + 1], uz = pos[c + 2] - pos[b + 2];
+    const vx = pos[a] - pos[b], vy = pos[a + 1] - pos[b + 1], vz = pos[a + 2] - pos[b + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    n[a] += x; n[a + 1] += y; n[a + 2] += z;
+    n[b] += x; n[b + 1] += y; n[b + 2] += z;
+    n[c] += x; n[c + 1] += y; n[c + 2] += z;
+    if (t % 60000 === 59997) yield;
+  }
+  for (let i = 0; i < n.length; i += 3) {
+    const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1;
+    n[i] /= l; n[i + 1] /= l; n[i + 2] /= l;
+    if (i % 60000 === 59997) yield;
+  }
+  return n;
+}

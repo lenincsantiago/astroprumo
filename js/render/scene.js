@@ -7,7 +7,7 @@ import { modificadoresDe, orientarTerra, orientarJupiter } from '../missions.js'
 import { alvoEstado } from '../docking.js';
 import { createEstacao } from './estacao.js';
 import { createDeposito } from './deposito.js';
-import { createMoon, disposeGroup } from './moon.js';
+import { montarLua, disposeGroup } from './moon.js';
 import { createSky } from './sky.js';
 import { orientarCeu } from '../ceu.js';
 import { createLanderModel } from './lander.js';
@@ -111,6 +111,31 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
     rig.reset();
   }
 
+  // Constrói o terreno em fatias de ~12 ms por quadro (de uma vez eram 2 a 3 s de tela parada).
+  // A promessa vale true quando o chão da fase está pronto, false se a fase mudou no meio.
+  let obra = Promise.resolve(true), vez = 0;
+  function construir(lv) {
+    const minha = ++vez, passos = montarLua(lv, tier);
+    return new Promise((ok, erro) => {
+      const fatia = () => {
+        if (minha !== vez) { ok(false); return; }
+        try {
+          const t0 = performance.now(); let r;
+          do r = passos.next(); while (!r.done && performance.now() - t0 < 12);
+          if (!r.done) { requestAnimationFrame(fatia); return; }
+          // shaders compilados antes de o chão entrar na cena: senão o primeiro quadro com ele para a tela
+          renderer.compileAsync(r.value, camera, scene).catch(() => {}).then(() => {
+            if (minha !== vez) { disposeGroup(r.value); ok(false); return; }
+            moon = r.value;
+            scene.add(moon);
+            ok(true);
+          });
+        } catch (e) { erro(e); }
+      };
+      requestAnimationFrame(fatia);
+    });
+  }
+
   function setLevel(lv) {
     definirPlaneta(semChao(lv) ? 0 : raioDe(lv)); // no lado da noite o planeta tapa o Sol
     definirPreenchimento(lv); // luz de dia ou de noite conforme o lugar
@@ -133,10 +158,9 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu; o resto é lanterna e farol
       sun.intensity = sunBase;
       sun.visible = !noite; hemi.intensity = noite ? 0.3 : 0.7;
-      if (moon) { scene.remove(moon); disposeGroup(moon); }
+      if (moon) { scene.remove(moon); disposeGroup(moon); moon = null; }
       currentLevel = lv;
-      moon = createMoon(lv, tier);
-      scene.add(moon);
+      obra = construir(lv);
       if (alvoObj) { scene.remove(alvoObj); disposeGroup(alvoObj); alvoObj = null; }
       if (lv.alvo) {
         alvoObj = lv.alvo.tipo === 'estacao' ? createEstacao(lv.alvo.rs) : createDeposito(lv.alvo.rs);
@@ -154,6 +178,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       }
     }
     reset();
+    return obra;
   }
 
   // Composer só com bloom ligado (carregado sob demanda: aparelhos fracos não baixam isso).
@@ -183,8 +208,9 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
   }
   window.addEventListener('resize', resize);
 
-  setLevel(level);
+  const pronto = setLevel(level);
   resize();
+  await pronto;
 
   // Compila os shaders antes do primeiro quadro (a chama fica invisível, então precisa ser forçada).
   lander.flame.mesh.visible = true;

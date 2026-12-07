@@ -121,12 +121,20 @@ function showPreview(index = 0) { // pano de fundo do menu (fase 1) e do briefin
   resolved = false;
   lanterna = null;
   audio.silence();
-  view.setLevel(level);
+  $('preparando').hidden = false;
+  view.setLevel(level).then((feito) => { if (feito) $('preparando').hidden = true; });
 }
 
 const actions = {
   play() { audio.unlock(); game.startCampaign(0); },
-  begin() { game.beginMission(); startLevel(); }, // do briefing para o voo
+  begin() { // do briefing para o voo, só com o chão pronto
+    $('preparando').hidden = false;
+    view.setLevel(LEVELS[game.levelIndex]).then((feito) => {
+      if (!feito) return;
+      $('preparando').hidden = true;
+      if (game.phase === 'briefing') { game.beginMission(); startLevel(); }
+    });
+  },
   levels() { audio.unlock(); game.openLevelSelect(); },
   back() { game.goMenu(); },
   startLevel(i) { game.startCampaign(i); }, // abre o briefing da fase

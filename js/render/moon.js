@@ -7,7 +7,7 @@ import { materialSoloLua, materialSoloMarte, materialGeloEuropa, materialSoloBen
 import { areiaEm, lavaEm } from '../marte.js';
 import { giroMapa } from './mapa-lua.js';
 import { makeMapaEuropa } from './mapa-europa.js';
-import { repartirIndices } from '../pedacos.js';
+import { repartirIndices, normaisEmPassos } from '../pedacos.js';
 import { objetivoDe } from '../missions.js';
 import { wrapAngle, FUNDO, terrainHeightAt, platformY, colunasMalha, linhasMalha, bigCraters, temBase, PAD_HALF_DEPTH, BASE_ZONE } from '../terrain.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
@@ -83,19 +83,20 @@ function makeRachaduras(size = 1024) {
 }
 
 // Por vértice: x = quanto é marrom (cristas), y = paredão de placa.
-function marcarGelo(geo, level) {
+function* marcarGelo(geo, level) {
   const p = geo.attributes.position, v = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const theta = Math.atan2(x, y), phi = Math.asin(z / Math.hypot(x, y, z));
     v[i * 2] = faixaEm(level, theta, phi);
     v[i * 2 + 1] = paredeEm(level, theta, phi);
+    if (i % 4000 === 3999) yield;
   }
   geo.setAttribute('gelo2', new THREE.BufferAttribute(v, 2));
 }
 
 // Por vértice em Marte: x = rocha exposta (onde o chão é íngreme), y = areia das dunas, z = lava escura.
-function marcarMarte(geo, level) {
+function* marcarMarte(geo, level) {
   const p = geo.attributes.position, n = geo.attributes.normal, v = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, y, z);
@@ -104,6 +105,7 @@ function marcarMarte(geo, level) {
     v[i * 3] = Math.min(1, Math.max(0, (ingreme - 0.03) / 0.16));
     v[i * 3 + 1] = areiaEm(level, theta, phi);
     v[i * 3 + 2] = lavaEm(level, theta, phi);
+    if (i % 4000 === 3999) yield;
   }
   geo.setAttribute('marte2', new THREE.BufferAttribute(v, 3));
 }
@@ -112,7 +114,7 @@ function marcarMarte(geo, level) {
 // Os pedaços dividem os mesmos vértices (as normais já calculadas não deixam emenda); cada um tem seu índice.
 // Em faixas de colunas (n) e de linhas (m): faixas só de colunas são compridas de polo a polo e quase nunca saem do quadro.
 // Marte tem o triplo da volta da Lua; Lua e Europa também ganham, porque a malha inteira era desenhada sempre.
-function emPedacos(malha, cols, n = 64, m = 1) {
+function* emPedacos(malha, cols, n = 64, m = 1) {
   const geo = malha.geometry, p = geo.attributes.position;
   const grupo = new THREE.Group(), ponto = new THREE.Vector3(), caixa = new THREE.Box3();
   for (const meu of repartirIndices(geo.index.array, cols, n, m)) {
@@ -125,6 +127,7 @@ function emPedacos(malha, cols, n = 64, m = 1) {
     const m = new THREE.Mesh(g, malha.material);
     m.receiveShadow = true;
     grupo.add(m);
+    yield;
   }
   return grupo;
 }
@@ -136,7 +139,7 @@ function sorteio(semente) {
 }
 
 // Manchas grandes (mares e áreas claras) como cor por vértice: soma de ondas na posição 3D, sem emenda nem repetição.
-function pintarManchas(geo) {
+function* pintarManchas(geo) {
   const rnd = sorteio(977);
   const ondas = Array.from({ length: 14 }, (_, i) => {
     const f = (2 * Math.PI) / (i < 7 ? 220 + rnd() * 500 : 45 + rnd() * 130);
@@ -148,12 +151,13 @@ function pintarManchas(geo) {
     let v = 0;
     for (const [a, b, c, fase] of ondas) v += Math.sin(a * p.getX(i) + b * p.getY(i) + c * p.getZ(i) + fase);
     cor.fill(Math.min(1.18, Math.max(0.68, 0.95 + v * 0.065)), i * 3, i * 3 + 3);
+    if (i % 5000 === 4999) yield;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
 }
 
 // Cratera grande: parede mais escura no meio e borda clara, para o relevo aparecer mesmo com o Sol de frente.
-function pintarDegraus(geo, level) {
+function* pintarDegraus(geo, level) {
   const p = geo.attributes.position, cor = geo.attributes.color, R = raioDe(level);
   const { pico } = level.terrain;
   for (let i = 0; pico && i < p.count; i++) { // pico central claro (rocha exposta): sem isso ele parecia uma sombra
@@ -163,6 +167,7 @@ function pintarDegraus(geo, level) {
   }
   for (const c of level.terrain.craters.filter((x) => x.degraus)) {
     for (let i = 0; i < p.count; i++) {
+      if (i % 10000 === 9999) yield;
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       const d = Math.hypot(R * wrapAngle(Math.atan2(x, y) - c.angle), R * Math.asin(z / Math.hypot(x, y, z))) / c.r;
       if (d <= FUNDO || d >= 1.25) continue;
@@ -174,10 +179,11 @@ function pintarDegraus(geo, level) {
 }
 
 // Crateras grandes ao fundo: borda clara e interior escuro, para aparecerem de longe mesmo com o Sol de frente.
-function pintarBordas(geo, level) {
+function* pintarBordas(geo, level) {
   const p = geo.attributes.position, cor = geo.attributes.color, R = raioDe(level);
   for (const c of bigCraters(level)) {
     for (let i = 0; i < p.count; i++) {
+      if (i % 10000 === 9999) yield;
       const z = p.getZ(i);
       if (Math.abs(z - R * Math.sin(c.phi)) > 1.4 * c.r) continue;
       const x = p.getX(i), y = p.getY(i);
@@ -213,7 +219,7 @@ function alturaDesenhada(level, tier) {
   };
 }
 
-function buildMoonGeometry(level, tier, azulejo) {
+function* buildMoonGeometry(level, tier, azulejo) {
   const R = raioDe(level);
   const half = Math.PI * R;
   const { us, zs } = eixosDaMalha(level, tier);
@@ -237,6 +243,7 @@ function buildMoonGeometry(level, tier, azulejo) {
       uv[k * 2] = ((us[i] + half) / (2 * half)) * tiles;
       uv[k * 2 + 1] = zs[j] / azulejo;
     }
+    yield;
   }
   // Muitos vértices (> 65 535): índices de 32 bits, senão o desenho quebra.
   const idx = new Uint32Array((cols - 1) * (rows - 1) * 6);
@@ -251,7 +258,9 @@ function buildMoonGeometry(level, tier, azulejo) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.computeVertexNormals();
+  yield;
+  geo.setAttribute('normal', new THREE.BufferAttribute(yield* normaisEmPassos(pos, idx), 3));
+  yield;
   return geo;
 }
 
@@ -278,25 +287,26 @@ function materialPista(estilo, largura, profundidade) {
   return mat;
 }
 
-// Lua + pista de pouso (e, depois, a base). Retorna um Group (descartar com disposeGroup).
-export function createMoon(level, tier) {
+// Lua + pista de pouso (e, depois, a base). O Group (descartar com disposeGroup) sai em passos: cada `yield` é um ponto onde a cena
+// pode devolver a vez ao navegador, para a tela não congelar enquanto o terreno é construído (js/render/scene.js).
+export function* montarLua(level, tier) {
   const group = new THREE.Group();
   if (semChao(level)) return group; // espaço profundo: sem Lua, sem chão, sem pista
 
   const corpo = bodyOf(level);
   const lua = corpo.id === 'lua';
   const tex = lua ? null : makeMoonTexture(corpo.corTerreno, corpo.id);
-  const geo = buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
-  if (lua) { pintarManchas(geo); pintarDegraus(geo, level); pintarBordas(geo, level); }
-  if (corpo.id === 'europa') marcarGelo(geo, level);
+  const geo = yield* buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
+  if (lua) { yield* pintarManchas(geo); yield* pintarDegraus(geo, level); yield* pintarBordas(geo, level); }
+  if (corpo.id === 'europa') yield* marcarGelo(geo, level);
   const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras(), giroMapa(level), makeMapaEuropa()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : materialSoloBennu(tex));
   mesh.receiveShadow = true;
   const desenhada = alturaDesenhada(level, tier), raio = raioDe(level);
   group.userData.alturaEm = (theta, phi) => desenhada(raio * wrapAngle(theta - level.platform.angle), raio * phi); // o chão que se vê
   const { us, zs } = eixosDaMalha(level, tier);
   const relevo = createSombraRelevo(level, geo, us, zs, mesh.material); // antes de emPedacos, que reparte os atributos
-  if (corpo.id === 'marte') marcarMarte(geo, level);
-  group.add(corpo.id === 'bennu' ? mesh : emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length, corpo.id === 'marte' ? 64 : 32, 8)); // Bennu é pequena: uma peça só
+  if (corpo.id === 'marte') yield* marcarMarte(geo, level);
+  group.add(corpo.id === 'bennu' ? mesh : yield* emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length, corpo.id === 'marte' ? 64 : 32, 8)); // Bennu é pequena: uma peça só
 
   // Referencial local da pista: x = tangente, y = para cima, z = para fora do plano.
   const { angle, halfWidth } = level.platform;
@@ -309,6 +319,7 @@ export function createMoon(level, tier) {
   const ticks = []; // chamados pela cena a cada quadro, com o tempo e o estado do módulo
   group.userData.tick = (t, estado) => { for (const f of ticks) f(t, estado); };
   if (relevo) ticks.push(relevo.tick);
+  yield;
   if (lua || corpo.id === 'marte' || corpo.id === 'bennu') {
     const rochas = createRochasLua(level, tier, alturaDesenhada(level, tier));
     frame.add(rochas);

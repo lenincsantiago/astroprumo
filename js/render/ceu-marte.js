@@ -19,7 +19,7 @@ export function createCeuMarte(px) { // px: { value } pixels da tela por pixel C
   };
   const domo = new THREE.Mesh(new THREE.SphereGeometry(2980, 32, 16), new THREE.ShaderMaterial({
     uniforms: u,
-    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = (projectionMatrix * modelViewMatrix * vec4(position, 1.0)).xyww; }', // xyww: só os pixels sem chão
     fragmentShader: `varying vec3 vDir; uniform vec3 uSol, uUp, uHor, uZen; uniform float uAr, uDia;
       void main() {
         vec3 d = normalize(vDir);
@@ -31,9 +31,9 @@ export function createCeuMarte(px) { // px: { value } pixels da tela por pixel C
         vec2 p = gl_FragCoord.xy; // ruído de ±1 nível de tela, depois da conversão de cor: sem faixas no degradê
         gl_FragColor.rgb += (fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) + fract(sin(dot(p, vec2(39.3468, 11.135))) * 24634.6345) - 1.0) / 255.0;
       }`,
-    side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false, fog: false,
+    side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
   }));
-  domo.renderOrder = -9; // depois da Via Láctea (-10), antes de tudo
+  domo.renderOrder = -9; // primeiro dos transparentes: por cima da Via Láctea, por baixo das estrelas
   domo.frustumCulled = false;
   group.add(domo);
 

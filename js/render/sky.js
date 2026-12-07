@@ -83,7 +83,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   const mapa = { value: null }; // a foto, usada pela Via Láctea e pelas estrelas da faixa
   const viaLactea = new THREE.Mesh(new THREE.SphereGeometry(2990, 32, 16), new THREE.ShaderMaterial({
     uniforms: { uMapa: mapa, uVis: vis },
-    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = (projectionMatrix * modelViewMatrix * vec4(position, 1.0)).xyww; }', // xyww: no fundo da cena
     fragmentShader: `varying vec3 vDir; uniform sampler2D uMapa; uniform float uVis;
       void main() {
         vec3 d = normalize(vDir);
@@ -97,10 +97,10 @@ export function createSky(tier, corpoNoCeu = 'terra') {
         vec2 p = gl_FragCoord.xy;
         gl_FragColor.rgb += (fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) + fract(sin(dot(p, vec2(39.3468, 11.135))) * 24634.6345) - 1.0) / 255.0;
       }`,
-    side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false,
+    side: THREE.BackSide, depthWrite: false, fog: false,
   }));
   viaLactea.visible = false; // até a imagem chegar
-  viaLactea.renderOrder = -10;
+  viaLactea.renderOrder = 1000; // depois do chão: só pinta os pixels que sobram (antes pintava a tela toda e o chão cobria)
   viaLactea.frustumCulled = false;
   new THREE.TextureLoader().load('assets/ceu/via-lactea.webp', (t) => {
     t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
