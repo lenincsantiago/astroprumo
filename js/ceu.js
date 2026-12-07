@@ -67,7 +67,7 @@ export const LUAS_JUPITER = {
 // dirJup e eixo: unitários e perpendiculares, no mundo (js/missions.js orientarJupiter). fase (graus): ângulo da lua em volta de
 // Júpiter a partir da direção de Europa; t em s. Devolve direção, distância (km) e se a lua está além do plano de Júpiter.
 export function luaDeJupiter(dirJup, eixo, lua, faseGraus, t, europa = EUROPA_ORBITA) {
-  const lado = cruz(eixo, dirJup), f = faseGraus * G + (2 * Math.PI * t * (1 / lua.periodoD - 1 / europa.periodoD)) / 86400;
+  const lado = cruz(dirJup, eixo), f = faseGraus * G + (2 * Math.PI * t * (1 / lua.periodoD - 1 / europa.periodoD)) / 86400;
   const v = [0, 1, 2].map((i) => europa.aKm * dirJup[i] + lua.aKm * (Math.sin(f) * lado[i] - Math.cos(f) * dirJup[i]));
   const dist = Math.hypot(...v);
   return { dir: mul(v, 1 / dist), dist, atras: dot(v, dirJup) > europa.aKm };

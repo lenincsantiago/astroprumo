@@ -346,7 +346,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
         ex = { alcance: Math.hypot(state.x - a.x, state.y - a.y), alvo: { x: a.x, y: a.y }, livre: semChao(lv) };
       }
       rig.update(state.x, state.y, altitude, frameDt, ex);
-      sky.update(camera.position, frameDt, altitude, bodyOf(lv).id === 'lua' ? brilhoEstrelasDe(sol) : undefined);
+      sky.update(camera.position, frameDt, altitude, ['lua', 'europa'].includes(bodyOf(lv).id) ? brilhoEstrelasDe(sol) : undefined);
     },
     // Espetáculo da missão de escuta (js/render/oceano.js); dt = 0 com o jogo parado.
     cena(estado, dt) { estadoCena = estado; moon?.userData.cena?.(estado, dt, reducedMotion); },

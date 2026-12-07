@@ -10,7 +10,7 @@ export function exposicaoDe(seno) {
   return 1 + (aberta - 1) * t * t * (3 - 2 * t);
 }
 
-// Estrelas na Lua como o olho vê: o clarão do chão iluminado as esconde. seno = altura do Sol no chão sob o módulo.
+// Estrelas na Lua e em Europa como o olho vê: o clarão do chão iluminado as esconde. seno = altura do Sol no chão sob o módulo.
 // Pontos [altura do Sol em graus, brilho do céu de 0 a 1], ajustados no olho.
 const CEU_LUA = [[-5, 1], [3, 0.45], [11, 0.2], [20, 0.08]];
 export function brilhoEstrelasDe(seno) {

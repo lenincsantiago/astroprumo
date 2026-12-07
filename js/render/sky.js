@@ -203,9 +203,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
     m.needsUpdate = true;
   });
   group.add(jupiter);
-  // Io, Ganimedes e Calisto: posição pela órbita real, cor e manchas pintadas por código; o Sol da cena dá a fase. Tamanho real,
-  // menos Io, aumentada para aparecer como um disco ao lado de Júpiter (escolha artística).
-  const AUMENTO = { io: 3.5 };
+  // Io, Ganimedes e Calisto: posição pela órbita real, cor e manchas pintadas por código; o Sol da cena dá a fase. Tamanho real.
   const CARA = { io: ['#d9c05a', '#8a5a24'], ganimedes: ['#8f867a', '#c4bdb2'], calisto: ['#5a544d', '#a8a29a'] }; // fundo, manchas
   const manchas = ([fundo, mancha]) => {
     const cv = document.createElement('canvas');
@@ -233,7 +231,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
       const lua = LUAS_JUPITER[m.name], r = luaDeJupiter(orbita.dir, orbita.eixo, lua, orbita.fases[m.name] ?? 0, tLuas);
       const longe = r.atras ? 3300 : 2400; // Júpiter (2800 m, raio ~360) tapa a que passa por trás
       m.position.fromArray(r.dir).multiplyScalar(longe);
-      m.scale.setScalar((longe * lua.raioKm * (AUMENTO[m.name] ?? 1)) / r.dist);
+      m.scale.setScalar((longe * lua.raioKm) / r.dist);
     }
   };
   let jupiterGiro = 0;
