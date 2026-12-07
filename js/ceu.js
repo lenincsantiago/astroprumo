@@ -30,3 +30,24 @@ export function orientarCeu(level) {
   const polo = bodyOf(level).polo;
   return girarCeu(direcaoDoSol(level), poloDoMundo(level), solEq(level.solLong ?? 0), vetorEq(polo.ra, polo.dec));
 }
+
+// Luas de Marte (dados reais). Observador na superfície; o Sol do jogo fica parado, então o observador gira com o planeta:
+// a lua anda no céu à taxa da órbita menos a rotação de Marte (Fobos nasce no oeste, Deimos no leste, devagar).
+export const MARTE = { raioKm: 3389.5, diaSideralH: 24.6229 };
+export const LUAS_MARTE = {
+  fobos: { aKm: 9376, periodoH: 7.6539, raioKm: 11.08 },
+  deimos: { aKm: 23463.2, periodoH: 30.312, raioKm: 6.2 },
+};
+const sub = (a, b) => a.map((c, i) => c - b[i]);
+const mul = (a, k) => a.map((c) => c * k);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+// Direção unitária e distância (km) da lua vista de `up` (vertical do observador, unitária). A órbita é circular no equador:
+// fase (graus) conta a partir da projeção do Sol no plano do equador; t em segundos; polo = eixo de Marte no mundo.
+export function luaVista(polo, solMundo, lua, faseGraus, t, up) {
+  const p = unit(polo), e1 = unit(sub(solMundo, mul(p, dot(solMundo, p)))), e2 = cruz(p, e1);
+  const w = 2 * Math.PI * (1 / (lua.periodoH * 3600) - 1 / (MARTE.diaSideralH * 3600)), f = faseGraus * G + w * t;
+  const v = [0, 1, 2].map((i) => lua.aKm * (Math.cos(f) * e1[i] + Math.sin(f) * e2[i]) - MARTE.raioKm * up[i]);
+  const dist = Math.hypot(...v);
+  return { dir: mul(v, 1 / dist), dist };
+}

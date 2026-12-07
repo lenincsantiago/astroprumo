@@ -66,6 +66,7 @@ export const LEVELS = [
   {
     id: 6, nome: 'Monte Olimpo', solLong: 100, corpo: 'marte',
     sol: { altura: 20, azimute: 270 },
+    luas: { fobos: 60, deimos: 120 }, // fase (graus) das luas na órbita: onde Fobos e Deimos estão no céu (js/ceu.js)
     local: { lat: 17.6, lon: -133.8 }, // cume do Monte Olimpo no mapa real (o vulcão do jogo fica 110 m ao norte da pista)
     // Marte: g = 3,71 m/s², ar fino (0,020 kg/m³) com arrasto real e vento. Módulo reforçado: motor de 18 kN.
     fuel: 900, wind: { amp: 0, freq: 0.1 }, ventoMs: { amp: 8, freq: 0.05 }, limits: LIMITES,

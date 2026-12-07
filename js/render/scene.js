@@ -127,8 +127,8 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       dustRgb = corpo.corPoeira;
       sky.setCorpo(corpo.corpoNoCeu);
       sky.setSol(sunDir, corpo.solGraus);
-      // Céu real girado pelo eixo do corpo; com atmosfera (Marte) as estrelas somem de dia (Sol acima de 0°) e voltam ao cair de −6°.
-      sky.setCeu(orientarCeu(lv), corpo.atmosfera ? Math.min(1, Math.max(0, -(lv.sol?.altura ?? 0) / 6)) : 1);
+      // Céu real girado pelo eixo do corpo; Marte tem céu próprio (js/render/ceu-marte.js).
+      sky.setCeu(orientarCeu(lv)); sky.setMundo(lv);
       const noite = modificadoresDe(lv).includes('noite');
       // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu; o resto é lanterna e farol
       sun.intensity = sunBase;
@@ -205,6 +205,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       tier = tierSettings(next, reducedMotion);
       const pr = Math.min(window.devicePixelRatio, tier.pixelRatio);
       renderer.setPixelRatio(pr);
+      sky.setPixelRatio(pr);
       composer?.setPixelRatio(pr);
       // Sem desligar castShadow: isso recompila todos os shaders (~0,5 s parado). Só para de redesenhar a sombra e a esconde.
       if (!tier.shadows) { sun.shadow.autoUpdate = false; sun.shadow.intensity = 0; }
@@ -318,7 +319,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
         ex = { alcance: Math.hypot(state.x - a.x, state.y - a.y), alvo: { x: a.x, y: a.y }, livre: semChao(lv) };
       }
       rig.update(state.x, state.y, altitude, frameDt, ex);
-      sky.update(camera.position, frameDt);
+      sky.update(camera.position, frameDt, altitude);
     },
     // Espetáculo da missão de escuta (js/render/oceano.js); dt = 0 com o jogo parado.
     cena(estado, dt) { estadoCena = estado; moon?.userData.cena?.(estado, dt, reducedMotion); },

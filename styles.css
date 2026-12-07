@@ -260,3 +260,5 @@ kbd { font: inherit; font-size: 0.85rem; padding: 2px 8px; border: 1px solid var
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+.dica.beta { margin-top: 14px; font-size: 0.85rem; color: var(--suave); text-align: center; }

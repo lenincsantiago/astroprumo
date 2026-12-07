@@ -91,7 +91,8 @@ export function createScreens(root, actions) {
         h('details', { class: 'ajuda' }, h('summary', {}, T.comoJogar),
           h('dl', { class: 'controles' }, T.controles.map(([k, v]) => h('div', {}, h('dt', {}, h('kbd', {}, k)), h('dd', {}, v)))),
           h('p', { class: 'dica' }, T.dica),
-          h('p', { class: 'dica' }, T.dicaOrbita)));
+          h('p', { class: 'dica' }, T.dicaOrbita)),
+        h('p', { class: 'dica beta' }, `${T.versao} · ${T.aviso}`));
     },
 
     levels(levels, game) {

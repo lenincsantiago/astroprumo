@@ -1,8 +1,8 @@
 // Níveis de qualidade gráfica. (A adaptação pelo FPS medido entra na etapa 6.)
 export const TIERS = {
-  high:   { name: 'alta',  pixelRatio: 2,   shadows: true,  shadowMap: 2048, dust: 700, explosion: 400, stars: 5070, bloom: true,  moonCap: { lon: 10, lat: 60, latFar: 300 } },
-  medium: { name: 'média', pixelRatio: 1.5, shadows: true,  shadowMap: 1024, dust: 350, explosion: 220, stars: 3000, bloom: false, moonCap: { lon: 12, lat: 80, latFar: 400 } },
-  low:    { name: 'baixa', pixelRatio: 1,   shadows: false, shadowMap: 512,  dust: 150, explosion: 100, stars: 1200,  bloom: false, moonCap: { lon: 18, lat: 120, latFar: 600 } },
+  high:   { name: 'alta',  pixelRatio: 2,   shadows: true,  shadowMap: 2048, dust: 700, explosion: 400, stars: 83479, estrelasFaixa: 150000, bloom: true,  moonCap: { lon: 10, lat: 60, latFar: 300 } },
+  medium: { name: 'média', pixelRatio: 1.5, shadows: true,  shadowMap: 1024, dust: 350, explosion: 220, stars: 40000, estrelasFaixa: 80000, bloom: false, moonCap: { lon: 12, lat: 80, latFar: 400 } },
+  low:    { name: 'baixa', pixelRatio: 1,   shadows: false, shadowMap: 512,  dust: 150, explosion: 100, stars: 15000, estrelasFaixa: 30000,  bloom: false, moonCap: { lon: 18, lat: 120, latFar: 600 } },
 };
 
 export function prefersReducedMotion() {

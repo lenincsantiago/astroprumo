@@ -2,6 +2,8 @@
 
 Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular. Você pilota um módulo em **9 missões com física real**: pousa na Lua, em Marte, em Europa e num asteroide, e se encontra e acopla com uma estação e um depósito de combustível em movimento.
 
+> **Versão 0.10.0-beta.** O jogo está em **beta e em desenvolvimento ativo**: pode ter erros, e as missões, os gráficos e os controles ainda mudam. Se achar um problema, abra uma *issue*.
+
 **Jogue aqui:** https://lenincsantiago.github.io/astroprumo/ (também em https://alert-ivory-pony-34.hostingersite.com/)
 
 ![O módulo chegando à pista da Base Prumo, na Lua](imagens/01-lua-base.jpg)
@@ -120,3 +122,9 @@ A imagem da Terra (`assets/terra.jpg`) é da NASA Earth Observatory, *Blue Marbl
 O mapa de Júpiter (`assets/jupiter.jpg`) é o mosaico cilíndrico *Cassini's Best Maps of Jupiter* (PIA07782), da NASA / JPL / Instituto de Ciência Espacial, em domínio público, recortado nos polos e reduzido para 2048×1024. Fonte: https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/ . A NASA é a fonte da imagem e não endossa este jogo.
 
 O desenho de Europa visto de longe vem do mosaico global *Europa Voyager-Galileo SSI* (https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg), do U.S. Geological Survey / Planetary Data System, em domínio público, 1024×512: `assets/texturas/europa_nasa.jpg`. Só o brilho dele é usado. A fonte da imagem não endossa este jogo.
+## Versões
+
+O projeto começou em 25/11/2026 e já passou de 100 alterações em poucas semanas (até 07/12/2026). Enquanto estiver em beta, a versão é `0.N.0-beta`, em que **N sobe a cada cerca de 10 alterações** (v0.10.0-beta = 105 alterações). A versão 1.0 chega quando o jogo sair do beta. O número aparece na tela inicial do jogo.
+
+- **0.10.0-beta (07/12/2026):** céu real em todas as missões (83 mil estrelas do catálogo HYG e a Via Láctea da ESO, nítidas), céu de Marte com Fobos, Deimos e a Terra, e a versão beta na tela inicial.
+
