@@ -160,14 +160,15 @@ export function createSky(tier, corpoNoCeu = 'terra') {
 
   const earth = new THREE.Mesh(
     new THREE.SphereGeometry(TERRA_RAIO, 48, 24),
-    new THREE.MeshStandardMaterial({ map: makeEarthTexture(), roughness: 1, emissive: 0x0a2040, emissiveIntensity: 0.6, fog: false }),
+    new THREE.MeshStandardMaterial({ map: makeEarthTexture(), roughness: 1, emissive: 0x0a2040, emissiveIntensity: 0.1, fog: false }),
   );
   new THREE.TextureLoader().load('assets/terra.jpg', (foto) => { // sem a foto, fica a pintura procedural
     foto.colorSpace = THREE.SRGBColorSpace;
     const m = earth.material;
     m.map = m.emissiveMap = foto;
     m.emissive.set(0xffffff);
-    m.emissiveIntensity = 0.55; // brilho próprio: a Terra aparece também na missão noturna
+    m.color.setScalar(1.9); // a Terra é muito mais clara que o chão da Lua: o lado de dia brilha
+    m.emissiveIntensity = 0.04; // brilho mínimo: o Sol faz o dia e a noite da Terra (a fase dela vista da Lua)
     m.needsUpdate = true;
   });
   group.add(earth);

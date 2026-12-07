@@ -1,7 +1,8 @@
 // Luz de preenchimento (o que o Sol não alcança), conforme a altura do Sol em cada lugar (puro).
 // As cores são lineares e já incluem a força da luz. A conta em GLSL está em js/render/luz-preenchimento.js.
 import { bodyOf, semChao } from './bodies.js';
-import { modificadoresDe } from './missions.js';
+import { modificadoresDe, orientarTerra } from './missions.js';
+import { direcaoDoSol } from './sombra-rocha.js';
 
 export const CURVA_DIA = [-0.15, 0.2]; // seno da altura do Sol: toda noite e todo dia
 export const CURVA_POEIRA = [-0.2, 0.3]; // Marte: o brilho da poeira no ar demora um pouco mais
@@ -21,6 +22,16 @@ const DIA = {
 const suave = ([a, b], v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const quantoDia = (seno) => suave(CURVA_DIA, seno);
 export const brilhoPoeira = (seno) => POEIRA.noite + (POEIRA.dia - POEIRA.noite) * suave(CURVA_POEIRA, seno);
+
+// Luar da Terra: à noite a Terra ilumina a Lua com um cinza azulado, mais forte quanto mais "cheia" ela está vista de lá
+// (Sol do lado oposto ao da Terra). Cor linear, só para o chão (o módulo continua escuro sem a lanterna).
+export const LUAR_CHEIO = [0.05, 0.068, 0.105];
+export function luarDaTerra(level) {
+  const terra = orientarTerra(level);
+  if (!terra || bodyOf(level).id !== 'lua') return [0, 0, 0];
+  const t = terra.pos, s = direcaoDoSol(level), cos = (t[0] * s[0] + t[1] * s[1] + t[2] * s[2]) / (Math.hypot(...t) * Math.hypot(...s));
+  return LUAR_CHEIO.map((c) => (c * (1 - cos)) / 2); // fração iluminada da Terra: 0 (nova) a 1 (cheia)
+}
 
 // null = a fase fica com a luz de sempre (noturna e espaço profundo).
 export function preenchimentoDe(level) {

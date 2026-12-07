@@ -301,6 +301,7 @@ export function* montarLua(level, tier) {
   if (corpo.id === 'europa') yield* marcarGelo(geo, level);
   const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras(), giroMapa(level), makeMapaEuropa()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : materialSoloBennu(tex));
   mesh.receiveShadow = true;
+  if (lua) mesh.material.defines = { ...mesh.material.defines, LUAR_TERRA: '' }; // a Terra ilumina o chão da Lua à noite
   const desenhada = alturaDesenhada(level, tier), raio = raioDe(level);
   group.userData.alturaEm = (theta, phi) => desenhada(raio * wrapAngle(theta - level.platform.angle), raio * phi); // o chão que se vê
   const { us, zs } = eixosDaMalha(level, tier);
