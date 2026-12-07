@@ -6,6 +6,7 @@
 import { bodyOf } from './bodies.js';
 import { direcaoDoSol } from './sombra-rocha.js';
 import { poloDoMundo } from './missions.js';
+import { vista } from './planetas.js';
 
 const G = Math.PI / 180, OBLIQUIDADE = 23.4392911 * G;
 const unit = (v) => v.map((c) => c / Math.hypot(...v));
@@ -25,10 +26,13 @@ export function girarCeu(solMundo, poloMundo, solCeu, poloCeu) {
 }
 export const aplicar = (m, v) => m.map((l) => l[0] * v[0] + l[1] * v[1] + l[2] * v[2]);
 
+// Onde o Sol está entre as estrelas: com `level.data`, o Sol visto de Bennu naquele dia (js/planetas.js); senão `solLong`.
+export const solCeuDe = (level) => (level.data ? vista(null, 'bennu', level.data).dir : solEq(level.solLong ?? 0));
+
 // Rotação do céu da fase. `solLong` omitido: 0 (Sol no equinócio de março).
 export function orientarCeu(level) {
   const polo = bodyOf(level).polo;
-  return girarCeu(direcaoDoSol(level), poloDoMundo(level), solEq(level.solLong ?? 0), vetorEq(polo.ra, polo.dec));
+  return girarCeu(direcaoDoSol(level), poloDoMundo(level), solCeuDe(level), vetorEq(polo.ra, polo.dec));
 }
 
 // Luas de Marte (dados reais). Observador na superfície; o Sol do jogo fica parado, então o observador gira com o planeta:

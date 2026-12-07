@@ -4,6 +4,7 @@
 // start: alt = altura do módulo sobre o raio da Lua; orbit = começa em órbita circular.
 // corpo: mundo da fase (js/bodies.js; padrão lua). modulo: troca o módulo (js/physics.js). ventoMs: vento do ar (corpos com atmosfera).
 // local: lugar real na Lua (graus), que decide onde a Terra fica no céu. terra: face da Terra voltada para a Lua. Só nas fases lunares.
+// data: dia real (ISO) em que o Sol e os planetas são calculados, vistos de Bennu; sem ela vale solLong.
 // solLong: longitude eclíptica do Sol (graus) = a data do céu real (js/ceu.js); a fase 1 usa a de Apollo 11 (20/07/1969).
 // objetivo e modificadores: veja js/missions.js (omitidos = pista, sem modificadores).
 // sol: altura (graus) do Sol na pista e azimute (0 = norte, 90 = leste, o sentido do voo); omitido nas órbitas.
@@ -78,7 +79,8 @@ export const LEVELS = [
     objetivo: { tipo: 'retorno', segundos: 5, altitude: 150 }, // recolhe lava jovem e volta à órbita
   },
   {
-    id: 7, nome: 'Local Nightingale', solLong: 207, corpo: 'bennu',
+    id: 7, nome: 'Local Nightingale', corpo: 'bennu',
+    data: '2020-10-20T22:12:00Z', // a OSIRIS-REx toca Nightingale: Sol e planetas desse dia (js/planetas.js)
     sol: { altura: 40, azimute: 270 },
     local: { lat: 56, lon: 43 }, // Nightingale, no mapa real; só a latitude importa (orienta o eixo do céu: js/ceu.js)
     // Bennu: tamanho e gravidade reais (raio 245 m, g = 6e-5 m/s²). Propulsores de controle fino (30 N): toque e arremetida.
@@ -106,7 +108,8 @@ export const LEVELS = [
     objetivo: { tipo: 'acoplagem', segundos: 3 },
   },
   {
-    id: 9, nome: 'Depósito em órbita profunda', solLong: 30, corpo: 'espaco',
+    id: 9, nome: 'Depósito em órbita profunda', corpo: 'espaco',
+    data: '2020-10-20T22:12:00Z', // o jogo não diz onde fica: mesmo ponto e dia de Bennu (js/planetas.js)
     // Espaço profundo: sem planeta, gravidade ou atmosfera. Depósito de combustível girando a 0,5°/s; a origem é o depósito.
     fuel: 40, rcsFuel: 16, wind: { amp: 0, freq: 0.1 }, limits: LIMITES,
     terrain: { seed: 1, amp: 0, craters: [] },

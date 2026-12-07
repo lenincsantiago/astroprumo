@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TERRA_RAIO, JUPITER_RAIO } from '../missions.js';
 import { createCeuMarte } from './ceu-marte.js';
 import { luaDeJupiter, LUAS_JUPITER } from '../ceu.js';
+import { vista, NOMES } from '../planetas.js';
 
 const SOL_DIST = 2900; // m da câmera: logo antes das estrelas
 
@@ -80,6 +81,21 @@ export function createSky(tier, corpoNoCeu = 'terra') {
 
   // A matriz equatorial→galáctica (J2000) leva uma correção medida: a foto da ESO está ~3° fora do catálogo (mediana 3,5°); o ajuste rígido
   // sobre 33 regiões deixou 0,3° (mediana). Sem ela cada estrela da foto aparecia dobrada, uma nítida e uma borrada ao lado.
+  // Planetas como pontos mais fortes que as estrelas, no mesmo referencial e shader delas (só nas fases com `data`).
+  const CARA_PLANETA = { venus: [8, 1, 0.97, 0.86], terra: [5, 0.72, 0.85, 1], marte: [5.5, 1, 0.66, 0.45], jupiter: [7.5, 1, 0.94, 0.84], saturno: [5.5, 0.98, 0.9, 0.68] }; // tamanho, cor
+  const matPlaneta = estrelas.material.clone();
+  matPlaneta.fragmentShader = matPlaneta.fragmentShader.replace('smoothstep(0.6, 1.1, d)', 'smoothstep(1.1, 1.9, d)'); // miolo maior que o das estrelas
+  matPlaneta.uniforms = estrelas.material.uniforms;
+  const planetas = new THREE.Points(new THREE.BufferGeometry(), matPlaneta);
+  planetas.frustumCulled = false;
+  planetas.visible = false;
+  planetas.name = 'planetas';
+  const corP = new THREE.Color();
+  planetas.geometry.setAttribute('aTam', new THREE.BufferAttribute(new Float32Array(NOMES.map((n) => CARA_PLANETA[n][0])), 1));
+  planetas.geometry.setAttribute('aCor', new THREE.BufferAttribute(new Float32Array(NOMES.flatMap((n) => { corP.setRGB(...CARA_PLANETA[n].slice(1), THREE.SRGBColorSpace); return [corP.r, corP.g, corP.b]; })), 3));
+  planetas.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NOMES.length * 3), 3));
+  ceu.add(planetas);
+
   // Via Láctea: imagem em coordenadas galácticas (centro da galáxia no meio, l cresce para a esquerda), lida pela direção equatorial.
   const mapa = { value: null }; // a foto, usada pela Via Láctea e pelas estrelas da faixa
   const viaLactea = new THREE.Mesh(new THREE.SphereGeometry(2990, 32, 16), new THREE.ShaderMaterial({
@@ -273,7 +289,14 @@ export function createSky(tier, corpoNoCeu = 'terra') {
     // Pixels da tela por pixel CSS (muda com a qualidade): o tamanho das estrelas segue.
     setPixelRatio(p) { px.value = p; },
     // Liga o céu próprio do mundo da fase (hoje só Marte).
-    setMundo(lv) { marte.ligar(lv); },
+    setMundo(lv) {
+      marte.ligar(lv);
+      planetas.visible = !!lv.data;
+      if (!lv.data) return;
+      const p = planetas.geometry.attributes.position;
+      NOMES.forEach((n, i) => p.setXYZ(i, ...vista(n, 'bennu', lv.data).dir.map((c) => c * 2999)));
+      p.needsUpdate = true;
+    },
     // Troca o corpo visível no céu quando a fase muda de mundo.
     setCorpo(corpo) { earth.visible = corpo === 'terra'; jupiter.visible = corpo === 'jupiter'; },
   };
