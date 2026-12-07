@@ -42,6 +42,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   const px = { value: Math.min(window.devicePixelRatio || 1, tier.pixelRatio) }; // pixels da tela por pixel CSS: o tamanho das estrelas é em pixels da tela
   group.add(ceu);
   const vis = { value: 1 }; // 0 = escondido (dia com atmosfera), 1 = visível
+  const visVia = { value: 1 }; // o mesmo para a Via Láctea, que na Lua some antes das estrelas
   const COR_ESTRELA = [[-0.3, 0.62, 0.72, 1], [0, 0.8, 0.86, 1], [0.6, 1, 0.96, 0.88], [1, 1, 0.82, 0.62], [1.6, 1, 0.65, 0.4]]; // índice de cor B−V → RGB
   const corDe = (ci) => {
     const t = COR_ESTRELA; let i = 0;
@@ -99,7 +100,7 @@ export function createSky(tier, corpoNoCeu = 'terra') {
   // Via Láctea: imagem em coordenadas galácticas (centro da galáxia no meio, l cresce para a esquerda), lida pela direção equatorial.
   const mapa = { value: null }; // a foto, usada pela Via Láctea e pelas estrelas da faixa
   const viaLactea = new THREE.Mesh(new THREE.SphereGeometry(2990, 32, 16), new THREE.ShaderMaterial({
-    uniforms: { uMapa: mapa, uVis: vis },
+    uniforms: { uMapa: mapa, uVis: visVia },
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = (projectionMatrix * modelViewMatrix * vec4(position, 1.0)).xyww; }', // xyww: no fundo da cena
     fragmentShader: `varying vec3 vDir; uniform sampler2D uMapa; uniform float uVis;
       void main() {
@@ -259,10 +260,12 @@ export function createSky(tier, corpoNoCeu = 'terra') {
       disco.position.copy(direcao).multiplyScalar(SOL_DIST);
       disco.scale.setScalar(SOL_DIST * Math.tan((graus * Math.PI) / 360));
     },
-    update(cameraPosition, dt, altitude = 0) {
+    update(cameraPosition, dt, altitude = 0, brilho) {
       group.position.copy(cameraPosition);
+      if (brilho !== undefined) vis.value = brilho; // Lua: o clarão do chão esconde as estrelas (js/sol.js)
       const v = marte.update(cameraPosition, dt, altitude);
       if (marte.group.visible) vis.value = v; // Marte: as estrelas aparecem quando o ar fica ralo (altitude) ou o Sol se põe
+      visVia.value = brilho === undefined ? vis.value : brilho ** 3; // luz difusa: o clarão a apaga bem antes das estrelas
       if (orbita) { tLuas += dt; porLuas(); }
       earth.rotateY(dt * 7.27e-5); // rotação real: uma volta em 24 h
       jupiterGiro += dt * 1.76e-4; // rotação real: uma volta em 9,9 h

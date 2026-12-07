@@ -22,7 +22,7 @@ import { luzPosicao, VERMELHA, VERDE, BRANCA } from './posicao.js';
 import { createSombraModulo } from './sombra-modulo.js';
 import { definirPreenchimento } from './luz-preenchimento.js';
 import { direcaoDoSol } from '../sombra-rocha.js';
-import { exposicaoDe } from '../sol.js';
+import { exposicaoDe, brilhoEstrelasDe } from '../sol.js';
 import { solNoRelevo } from '../sombra-relevo.js';
 
 // Monta a cena 3D inteira. tierKey: 'high' | 'medium' | 'low' (pode baixar ao vivo com downgrade()).
@@ -146,7 +146,8 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       const corpo = bodyOf(lv);
       // Visual do mundo: céu, neblina de poeira (Marte), cor e força do Sol, cor da poeira e o corpo no céu.
       scene.background = new THREE.Color(corpo.ceu.fundo);
-      scene.fog = corpo.ceu.neblina ? new THREE.Fog(corpo.ceu.neblina, 400, 4200) : new THREE.Fog(corpo.ceu.fundo, 600, 3500);
+      scene.fog = corpo.ceu.neblina ? new THREE.Fog(corpo.ceu.neblina, 400, 4200) : corpo.id === 'lua' ? new THREE.Fog(corpo.ceu.fundo, 1e5, 2e5) // Lua: sem ar, o longe fica nítido (o objeto continua, para não recompilar os shaders)
+        : new THREE.Fog(corpo.ceu.fundo, 600, 3500);
       sunBase = 3.4 * corpo.solFator;
       sun.color.set(corpo.id === 'marte' ? 0xffd9b0 : corpo.id === 'europa' ? 0xeaf2ff : 0xfff4e6);
       dustRgb = corpo.corPoeira;
@@ -345,7 +346,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
         ex = { alcance: Math.hypot(state.x - a.x, state.y - a.y), alvo: { x: a.x, y: a.y }, livre: semChao(lv) };
       }
       rig.update(state.x, state.y, altitude, frameDt, ex);
-      sky.update(camera.position, frameDt, altitude);
+      sky.update(camera.position, frameDt, altitude, bodyOf(lv).id === 'lua' ? brilhoEstrelasDe(sol) : undefined);
     },
     // Espetáculo da missão de escuta (js/render/oceano.js); dt = 0 com o jogo parado.
     cena(estado, dt) { estadoCena = estado; moon?.userData.cena?.(estado, dt, reducedMotion); },
