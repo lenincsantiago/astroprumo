@@ -2,7 +2,7 @@
 
 Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular. Você pilota um módulo em **9 missões com física real**: pousa na Lua, em Marte, em Europa e num asteroide, e se encontra e acopla com uma estação e um depósito de combustível em movimento.
 
-> **Versão 0.12.0-beta.** O jogo está em **beta e em desenvolvimento ativo**: pode ter erros, e as missões, os gráficos e os controles ainda mudam. Se achar um problema, abra uma *issue*.
+> **Versão 0.13.0-beta.** O jogo está em **beta e em desenvolvimento ativo**: pode ter erros, e as missões, os gráficos e os controles ainda mudam. Se achar um problema, abra uma *issue*.
 
 **Jogue aqui:** https://lenincsantiago.github.io/astroprumo/ (também em https://alert-ivory-pony-34.hostingersite.com/)
 
@@ -126,8 +126,9 @@ O mapa de Júpiter (`assets/jupiter.jpg`) é o mosaico cilíndrico *Cassini's Be
 O desenho de Europa visto de longe vem do mosaico global *Europa Voyager-Galileo SSI* (https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg), do U.S. Geological Survey / Planetary Data System, em domínio público, 1024×512: `assets/texturas/europa_nasa.jpg`. Só o brilho dele é usado. A fonte da imagem não endossa este jogo.
 ## Versões
 
-O projeto começou em 25/11/2026 e já passou de 100 alterações em poucas semanas (até 07/12/2026). Enquanto estiver em beta, a versão é `0.N.0-beta`, em que **N sobe a cada cerca de 10 alterações** (v0.10.0-beta = 105 alterações). A versão 1.0 chega quando o jogo sair do beta. O número aparece na tela inicial do jogo.
+O projeto começou em 25/11/2026 e já passou de 100 alterações em poucas semanas (até 08/12/2026). Enquanto estiver em beta, a versão é `0.N.0-beta`, em que **N sobe a cada cerca de 10 alterações** (v0.10.0-beta = 105 alterações). A versão 1.0 chega quando o jogo sair do beta. O número aparece na tela inicial do jogo.
 
+- **0.13.0-beta (08/12/2026):** na missão 5, a fenda agora se abre em pedaços de gelo, com um vão azul e três jatos de água que congelam e caem com a gravidade de Europa.
 - **0.12.0-beta (07/12/2026):** Bennu realista e claro (chão de entulho, cratera Nightingale, paredão e milhares de pedras); Europa com gelo rachado, lascas 3D, muralha de blocos e céu em tamanho real; cores reais de Marte; céu da Lua como o olho vê.
 - **0.11.0-beta (07/12/2026):** o mapa é montado em fatias (a tela não congela mais ao carregar); Io, Ganimedes e Calisto no céu de Europa; luar da Terra no lado escuro da Lua e Terra com fases; planetas reais no céu de Bennu (posições de 20/10/2020); Via Láctea sem riscos.
 - **0.10.0-beta (07/12/2026):** céu real em todas as missões (83 mil estrelas do catálogo HYG e a Via Láctea da ESO, nítidas), céu de Marte com Fobos, Deimos e a Terra, e a versão beta na tela inicial.
