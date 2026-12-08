@@ -92,6 +92,8 @@ O código deste projeto está sob a licença MIT (arquivo `LICENSE`). Os modelos
 
 Quatro das rochas são os modelos *Moon Rock 01, 02, 05 e 06*, do Poly Haven (https://polyhaven.com/models/nature), em domínio público (CC0), simplificados e acinzentados: `assets/modelos/SM_RochaC` a `SM_RochaF`.
 
+A fenda que se abre na missão 5 (`assets/modelos/SM_Fenda.bin`) usa os pedaços do modelo *Bomb Crack Ground Line (Free)* (https://sketchfab.com/3d-models/bomb-crack-ground-line-free-5e906b5785004affae6b5c53c58d736a), de paulyang, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Alterações: a placa parada e as texturas saíram, o modelo foi girado, reduzido e convertido, e o movimento original foi trocado por quedas calculadas com a gravidade de Europa. Esse arquivo fica fora da licença MIT. Os gêiseres são feitos por código.
+
 O instrumento de escuta da missão 5 (`assets/modelos/SM_Sismografo`) foi gerado por IA na Tripo, a partir de texto, e reduzido para o jogo. Vale para ele o mesmo que para os demais modelos da Tripo.
 
 O solo de Marte usa as texturas *Red Laterite Soil Stones* (https://polyhaven.com/a/red_laterite_soil_stones) e *Dirt Aerial 03* (https://polyhaven.com/a/dirt_aerial_03), do Poly Haven, em domínio público (CC0): `assets/texturas/marte_*.jpg`. No jogo a cor é clareada para o laranja de Marte.

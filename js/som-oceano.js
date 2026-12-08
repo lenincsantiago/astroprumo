@@ -35,3 +35,38 @@ export function cenaDoGelo({ escuta = null, fuga = null, motivo = null }) {
   const relogio = fuga ? fuga.tempo ?? 0 : escuta?.t;
   return { instrumento, pulso: relogio === undefined ? 0 : estaloEm(relogio), abertura, jatos: abertura > 0.35, rompeu: motivo === 'vale_rompeu' };
 }
+
+// ---- fenda e gêiseres (desenhados em js/render/oceano.js) ----
+export const NASCE_ATE = 11; // s: os últimos pedaços se soltam (a fuga dura 15)
+export const VAO = 3; // m: meia-largura que fica livre no meio, para se ver o fundo
+export const Z_MAX = 12; // m: nenhum pedaço cai mais longe que isso do meio da fenda (o módulo está a 24)
+export const U_MAX = 32; // m: nem além das pontas dela
+
+// assets/modelos/SM_Fenda.bin: cabeçalho [peças, vértices, índices, 0] e os blocos abaixo, cada um alinhado em 4 bytes.
+export function lerFenda(buffer) {
+  const [n, nv, ni] = new Uint32Array(buffer, 0, 4);
+  let em = 16;
+  const bloco = (Tipo, quantos) => { const a = new Tipo(buffer, em, quantos); em += Math.ceil(a.byteLength / 4) * 4; return a; };
+  return {
+    n,
+    tabela: bloco(Float32Array, n * 8), // centro x,y,z · quando se solta (0..1) · deslocamento x,y,z · 1 = é arremessado
+    pos: bloco(Int16Array, nv * 3), // mm em relação ao centro da peça
+    nor: bloco(Int8Array, nv * 4), // normal e, no 4º, 127 = face de cima
+    ids: bloco(Uint16Array, nv),
+    idx: bloco(Uint16Array, ni),
+  };
+}
+
+// Instante (s) em que algo lançado de y0 com velocidade vertical vy chega à altura yChao. Sem ar: só a gravidade.
+export const tempoDeVoo = (g, y0, yChao, vy) => (vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, y0 - yChao))) / g;
+
+// Velocidade [vx, vy, vz] e tempo de voo de um pedaço arremessado: direção da animação original, caindo entre VAO e
+// Z_MAX do meio e sem passar de U_MAX ao longo dela. x, z = m (z do meio da fenda); chao(x, z) = altura onde ele cai.
+export function lancamento(g, [x, y0, z], [dx, dy, dz], sorte, chao) {
+  const dist = Math.hypot(dx, dy, dz) || 1, v = 2.5 + 5 * Math.min(1, dist / 40) * (0.6 + 0.4 * sorte);
+  const vy = 1.5 + Math.abs(dy / dist) * v, estimado = tempoDeVoo(g, 0, 0, vy);
+  const cai = z + (dz / dist) * v * estimado, alvoZ = (cai < 0 ? -1 : 1) * Math.max(VAO, Math.min(Z_MAX, Math.abs(cai)));
+  const alvoX = Math.max(-U_MAX, Math.min(U_MAX, x + (dx / dist) * v * 0.3 * estimado));
+  const t = tempoDeVoo(g, y0, chao(alvoX, alvoZ), vy); // um só tempo, o do chão de verdade: o pedaço cai no alvo
+  return [(alvoX - x) / t, vy, (alvoZ - z) / t, t];
+}
