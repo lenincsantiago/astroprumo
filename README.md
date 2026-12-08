@@ -100,7 +100,7 @@ A cor de Marte vista de longe vem do mosaico colorido *Viking MDIM 2.1* (https:/
 
 Os paredões e as dunas de Marte usam as texturas *Rock Face* (https://polyhaven.com/a/rock_face) e a ondulação de *Sand 03* (https://polyhaven.com/a/sand_03), do Poly Haven, em domínio público (CC0): `assets/texturas/marte_rocha_*.jpg` (rock_face) e `marte_duna_nor_gl.jpg` (sand_03). As rochas de Marte são os mesmos modelos da Lua, tingidos.
 
-O solo de Bennu usa a textura *Rocks Ground 09* (https://polyhaven.com/a/rocks_ground_09), do Poly Haven, em domínio público (CC0): `assets/texturas/bennu_diff.jpg` (acinzentada e escurecida para os 4% de albedo do asteroide) e `bennu_nor_gl.jpg`.
+O solo de Bennu usa a textura *Gray Rocks* (https://polyhaven.com/a/gray_rocks), e os veios claros de algumas rochas usam *Dark Rock* (https://polyhaven.com/a/dark_rock), ambas do Poly Haven, em domínio público (CC0): `assets/texturas/bennu_diff.jpg`, `bennu_nor_gl.jpg` e `bennu_rocha.jpg`. No jogo o asteroide é bem mais claro que o real (cerca de 4% de albedo), como nas fotos tratadas da NASA, para mostrar os detalhes.
 
 
 O céu usa estrelas reais do catálogo *HYG v4.1* (https://www.astronexus.com/projects/hyg), de David Nash, licença CC BY-SA 4.0: as 5.070 estrelas de brilho até 6,0, em `assets/ceu/estrelas.json` (só posição, brilho e cor, reorganizados). A Via Láctea é o panorama *The Milky Way panorama* (eso0932a, https://www.eso.org/public/images/eso0932a/), de ESO / S. Brunier, licença CC BY 4.0, reduzido para 4096×2048: `assets/ceu/via-lactea.jpg`. As fontes não endossam este jogo.

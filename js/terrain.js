@@ -156,14 +156,15 @@ function rawHeight(level, theta, phi = 0) {
 function alturaBase(level, theta, phi) {
   if (level.terrain.gelo) return alturaEuropa(level, theta, phi);
   if (level.terrain.marte) return alturaMarte(level, theta, phi);
-  const { seed, amp, craters, campo, pico } = level.terrain;
+  const { seed, amp, craters, campo, pico, entulho: solto } = level.terrain;
   const [p1, p2] = phases(seed);
   // As cristas das ondas serpenteiam em z (os termos em sin(z) valem 0 no plano de jogo, φ = 0): sem listras retas vistas de cima.
   const R = raioDe(level), K = ondas(R);
   const z = R * phi;
   const e = R / 2000; // as ondas fora do plano de voo acompanham o tamanho do corpo (Lua = 1)
   let h = amp * (0.65 * Math.sin(K[0] * theta + 62 * e * phi + 2.5 * Math.sin(z / 30) + p1) + 0.35 * Math.sin(K[1] * theta - 94 * e * phi + 2 * Math.sin(z / 21) + p2));
-  for (const c of craters) h -= craterDrop(R, theta, phi, c, campo);
+  for (const c of craters) h -= craterDrop(R, theta, phi, c, campo || c.borda);
+  if (solto) h += entulho(R, theta, phi);
   if (pico) { // pico central de cratera, fora da linha de voo
     const d = Math.hypot(R * wrapAngle(theta - pico.angle), z - pico.z) / pico.r;
     if (d < 1) h += pico.altura * (1 - d * d) ** 2;
@@ -188,6 +189,25 @@ function alturaBase(level, theta, phi) {
     }
   }
   return h;
+}
+
+// Entulho de Bennu (terrain.entulho): ruído em 3D sobre a esfera (fecha sozinho, sem emenda), em três tamanhos de monte.
+const sorte = (i, j, k) => {
+  let n = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1442695041);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+};
+const mistura = (a, b, t) => a + (b - a) * t;
+function ruido(x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+  const [u, v, w] = [x - i, y - j, z - k].map((t) => t * t * (3 - 2 * t));
+  const face = (dk) => mistura(mistura(sorte(i, j, k + dk), sorte(i + 1, j, k + dk), u), mistura(sorte(i, j + 1, k + dk), sorte(i + 1, j + 1, k + dk), u), v);
+  return mistura(face(0), face(1), w);
+}
+const MONTES = [[24, 3.2], [11, 1.8], [6, 0.8]]; // [tamanho, altura] em metros
+function entulho(R, theta, phi) {
+  const x = R * Math.sin(theta) * Math.cos(phi), y = R * Math.cos(theta) * Math.cos(phi), z = R * Math.sin(phi);
+  return MONTES.reduce((h, [l, a]) => h + a * (ruido(x / l, y / l, z / l) - 0.5), 0);
 }
 
 // Altura da pista: fixa por fase, então é calculada uma vez.
@@ -243,6 +263,10 @@ export function meshAxis(c, lo, hi, fine, cap, plateau, far = null) {
 // Colunas da malha (m ao longo da superfície, a partir da pista). cap = passo máximo longe dela (qualidade).
 export function colunasMalha(level, cap, half = Math.PI * raioDe(level)) {
   if (level.terrain.marte) return colunasMarte(half, cap);
+  if (level.terrain.entulho) { // Bennu é pequena: colunas iguais e curtas na volta toda, para o entulho aparecer
+    const n = Math.ceil((2 * half) / (cap > 12 ? 3.5 : 2.5));
+    return Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * 2 * half);
+  }
   if (!level.terrain.gelo) return meshAxis(0, -half, half, 1.5, cap, plateauMalha(level));
   const n = colunasEuropa(raioDe(level)); // Europa: colunas iguais em toda qualidade, as mesmas da física
   return Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * 2 * half);
@@ -254,6 +278,7 @@ export function linhasMalha(level, tier) {
   const half = (Math.PI * raioDe(level)) / 2;
   if (level.terrain.marte) return faixas(half, tier, tier.shadows
     ? [[70, 2.5], [480, 9], [900, 24]] : [[60, 5], [480, 16], [900, 36]], tier.shadows ? [[70, 3], [220, 12], [600, 28]] : [[60, 5], [220, 20], [600, 44]]);
+  if (level.terrain.entulho) return meshAxis(-30, -half, half, 2.5, tier.shadows ? 8 : 14, 60);
   if (!level.terrain.gelo) return meshAxis(-30, -half, half, 2.5, tier.moonCap.lat, 60, { from: 700, cap: tier.moonCap.latFar });
   // Europa: finas no voo (±70 m) e quase tanto ao fundo, até os blocos grandes acabarem (−520 m); depois abrem.
   const [fino, fundo] = tier.shadows ? [2.5, 6] : [5, 14];

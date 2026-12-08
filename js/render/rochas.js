@@ -63,8 +63,8 @@ export function criarSombras(pedras, chao, cima, sol, mat = materialSombra()) {
 const malhaDe = (modelo) => modelo.getObjectByProperty('isMesh', true);
 
 // Forma bem simples (80 triângulos) para as rochas distantes: bola facetada e irregular.
-function formaDistante() {
-  const g = new THREE.IcosahedronGeometry(0.5, 1), p = g.attributes.position, v = new THREE.Vector3();
+function formaDistante(detalhe = 1) { // 0: só 20 triângulos, para o pedrisco
+  const g = new THREE.IcosahedronGeometry(0.5, detalhe), p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i); // o fator depende só da posição: vértices repetidos continuam juntos
     v.multiplyScalar(1 + 0.28 * Math.sin(v.x * 17 + v.y * 31 + v.z * 13));
@@ -89,23 +89,24 @@ export function prepararRocha(modelo, leve) {
   const mat = malhaDe(modelo).material.clone();
   mat.vertexColors = true;
   mat.color.setRGB(2.3, 2.2, 2.05); // as fotos das rochas são ~2,5x mais escuras que a do solo: isto iguala o tom
-  return { mat, geo: sombrear(normalizar(modelo)), leve: leve && sombrear(normalizar(leve)), distante: leve && formaDistante() };
+  return { mat, geo: sombrear(normalizar(modelo)), leve: leve && sombrear(normalizar(leve)), distante: leve && formaDistante(), miuda: leve && formaDistante(0) };
 }
 
 // para = { geo, mat }; cima(ponto) (opcional): vertical do lugar, para quem está longe da pista numa esfera.
 export function criarRochas({ geo, mat }, pedras, chao, cima) {
   const inst = new THREE.InstancedMesh(geo, mat, pedras.length);
   inst.receiveShadow = true; // sem projetar no mapa de sombra: custaria o dobro; a sombra é a desenhada
-  const o = new THREE.Object3D(), eixo = new THREE.Vector3(0, 1, 0), giro = new THREE.Quaternion();
+  const o = new THREE.Object3D(), eixo = new THREE.Vector3(0, 1, 0), giro = new THREE.Quaternion(), tom = new THREE.Color();
   pedras.forEach((p, i) => {
     o.position.copy(chao(p.x, p.z));
     const n = cima ? cima(o.position) : eixo;
-    o.position.addScaledVector(n, 0.18 * p.tam); // parte de baixo enterrada
+    o.position.addScaledVector(n, 0.18 * p.tam + (p.sobe ?? 0)); // parte de baixo enterrada (sobe: blocos empilhados)
     o.quaternion.setFromUnitVectors(eixo, n).multiply(giro.setFromAxisAngle(eixo, p.giro));
     if (p.inclina) o.rotateX(p.inclina); // lascas de gelo tombadas
     o.scale.setScalar(p.tam);
     o.updateMatrix();
     inst.setMatrixAt(i, o.matrix);
+    if (p.tom) inst.setColorAt(i, tom.setScalar(p.tom));
   });
   inst.computeBoundingSphere();
   return inst;

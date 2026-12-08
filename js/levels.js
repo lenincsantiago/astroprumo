@@ -87,7 +87,8 @@ export const LEVELS = [
     // Bennu: tamanho e gravidade reais (raio 245 m, g = 6e-5 m/s²). Propulsores de controle fino (30 N): toque e arremetida.
     fuel: 60, wind: { amp: 0, freq: 0.1 }, limits: { vy: 0.2, vx: 0.2, tiltDeg: 10 },
     modulo: { dryMass: 1500, maxThrust: 30, maxFuelFlow: 0.0139 },
-    terrain: { seed: 97, amp: 6, craters: [{ angle: 0.8, r: 12, depth: 3 }] },
+    // entulho solto e a cratera onde fica o local Nightingale (a pista é o fundo dela)
+    terrain: { seed: 97, amp: 4, entulho: true, craters: [{ angle: 0.3, r: 34, depth: 5, borda: true }, { angle: 0.8, r: 12, depth: 3, borda: true }] },
     platform: { angle: 0.3, halfWidth: 8 },
     start: { angle: 0.22, alt: 60, vr: -0.3, vt: 0.08 }, // já descendo a 0,3 m/s (cair do repouso levaria 27 min)
     objetivo: { tipo: 'amostra', segundos: 5 },

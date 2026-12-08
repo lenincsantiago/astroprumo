@@ -139,11 +139,12 @@ ${sh.fragmentShader}`
   return mat;
 }
 
-// Solo de Bennu: Rocks Ground 09 do Poly Haven (CC0), já acinzentada e escurecida (~4% de albedo). uv: 1 unidade = 40 m,
+// Solo de Bennu: Gray Rocks do Poly Haven (CC0), acinzentada. Mais clara que a real (4% de albedo), como nas fotos tratadas da NASA. uv: 1 unidade = 40 m,
 // foto a cada 40/REPETE m. Até a foto chegar (ou se falhar) fica a textura pintada por código.
-const REPETE_BENNU = 3;
+const REPETE_BENNU = 4;
 export function materialSoloBennu(textura) {
-  const mat = new THREE.MeshStandardMaterial({ map: textura, roughness: 1, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ map: textura, roughness: 1, metalness: 0, vertexColors: true });
+  mat.normalScale.set(1.4, 1.4);
   const loader = new THREE.TextureLoader();
   Promise.all(['bennu_diff', 'bennu_nor_gl'].map((n) => loader.loadAsync(`assets/texturas/${n}.jpg`))).then(([cor, relevo]) => {
     for (const t of [cor, relevo]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(REPETE_BENNU, REPETE_BENNU); }

@@ -23,7 +23,7 @@ export const BODIES = {
   },
   bennu: {
     id: 'bennu', nome: 'Bennu', raio: 245, g: 6e-5, atmosfera: null, limiteAltura: 300,
-    solGraus: 0.47, ceu: { fundo: 0x000003, neblina: null }, solFator: 1, corTerreno: [62, 60, 58], corPoeira: [0.3, 0.3, 0.3], corpoNoCeu: null, polo: { ra: 86.6, dec: -65.1 },
+    solGraus: 0.47, ceu: { fundo: 0x000003, neblina: null }, solFator: 1, corTerreno: [128, 124, 118], corPoeira: [0.45, 0.44, 0.42], corpoNoCeu: null, polo: { ra: 86.6, dec: -65.1 },
   },
 
   // Espaço profundo: sem planeta (g = 0), sem atmosfera e sem chão. A origem das coordenadas é o alvo da missão;

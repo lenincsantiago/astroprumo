@@ -16,7 +16,7 @@ const DIA = {
   lua: { ceu: [0.05, 0.05, 0.05], chao: [0.07, 0.07, 0.07] },
   europa: { ceu: [0.04, 0.052, 0.075], chao: [0.06, 0.075, 0.1] },
   marte: { ceu: [0.078, 0.058, 0.04], chao: [0.065, 0.043, 0.026] },
-  bennu: { ceu: [0.035, 0.035, 0.035], chao: [0.03, 0.03, 0.03] },
+  bennu: { ceu: [0.13, 0.13, 0.13], chao: [0.11, 0.11, 0.11] }, // forte: as sombras mostram os detalhes
 };
 
 const suave = ([a, b], v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };

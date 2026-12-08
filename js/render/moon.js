@@ -299,6 +299,7 @@ export function* montarLua(level, tier) {
   const geo = yield* buildMoonGeometry(level, tier, lua ? 90 : 40); // tamanho (m) de cada repetição da textura
   if (lua) { yield* pintarManchas(geo); yield* pintarDegraus(geo, level); yield* pintarBordas(geo, level); }
   if (corpo.id === 'europa') yield* marcarGelo(geo, level);
+  if (corpo.id === 'bennu') yield* pintarManchas(geo); // manchas claras e escuras: a foto repetida não marca
   const mesh = new THREE.Mesh(geo, lua ? materialSoloLua(corpo.corTerreno, !tier.shadows, giroMapa(level)) : corpo.id === 'europa' ? materialGeloEuropa(tex, makeRachaduras(), giroMapa(level), makeMapaEuropa()) : corpo.id === 'marte' ? materialSoloMarte(tex, giroMapa(level), raioDe(level)) : materialSoloBennu(tex));
   mesh.receiveShadow = true;
   if (lua) mesh.material.defines = { ...mesh.material.defines, LUAR_TERRA: '' }; // a Terra ilumina o chão da Lua à noite
@@ -307,7 +308,7 @@ export function* montarLua(level, tier) {
   const { us, zs } = eixosDaMalha(level, tier);
   const relevo = createSombraRelevo(level, geo, us, zs, mesh.material); // antes de emPedacos, que reparte os atributos
   if (corpo.id === 'marte') yield* marcarMarte(geo, level);
-  group.add(corpo.id === 'bennu' ? mesh : yield* emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length, corpo.id === 'marte' ? 64 : 32, 8)); // Bennu é pequena: uma peça só
+  group.add(yield* emPedacos(mesh, colunasMalha(level, tier.moonCap.lon).length, corpo.id === 'marte' ? 64 : corpo.id === 'bennu' ? 8 : 32, corpo.id === 'bennu' ? 4 : 8));
 
   // Referencial local da pista: x = tangente, y = para cima, z = para fora do plano.
   const { angle, halfWidth } = level.platform;

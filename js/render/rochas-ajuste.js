@@ -59,21 +59,28 @@ export function rochasDaLua(level) {
   return lista;
 }
 
-// Bennu (raio 245 m, volta de ~1,5 km): entulho grosso e uns poucos blocos grandes, como na foto da OSIRIS-REx.
+// Bennu (raio 245 m, volta de ~1,5 km): monte de entulho, como nas fotos da OSIRIS-REx. Milhares de pedrinhas, blocos
+// médios, uns poucos enormes e o paredão de blocos na borda da cratera Nightingale. tom = claro ou escuro de cada pedra.
 function rochasDeBennu(level) {
   let a = level.terrain.seed + 77;
   const rnd = () => (a = (a * 48271) % 2147483647) / 2147483647;
   const volta = 2 * Math.PI * raioDe(level), { halfWidth } = level.platform;
   const lista = [];
-  const por = (u, z, tam) => {
-    if (z > 0 && (z < 60 || tam > 3)) return; // na frente: longe e pequenas, para não tapar a câmera
-    if (Math.abs(z) < 12 + tam) return;
-    if (Math.abs(u) <= halfWidth + 20 && Math.abs(z) <= 25) return; // local da amostra
-    lista.push({ u, z, tam, giro: rnd() * 2 * Math.PI, modelo: Math.floor(rnd() * NOMES_ROCHA.length) });
+  const por = (u, z, tam, extra) => {
+    if (z > 0 && tam > 3) return; // na frente: só pequenas, para não tapar a câmera
+    if (Math.abs(z) < 12 + tam && tam > 0.9) return; // linha de voo (sem colisão): só pedrisco
+    if (Math.abs(u) <= halfWidth + 2 && Math.abs(z) <= 11) return; // local da amostra
+    const tom = rnd() < 0.06 ? 1.5 + 0.4 * rnd() : 0.7 + 0.5 * rnd();
+    lista.push({ u, z, tam, tom, giro: rnd() * 2 * Math.PI, modelo: Math.floor(rnd() * NOMES_ROCHA.length), ...extra });
   };
-  for (let i = 0; i < 90; i++) por((rnd() - 0.5) * 400, -15 - rnd() * 110, i % 3 ? 0.8 + 2 * rnd() ** 2 : 3 + 4 * rnd() ** 2); // em volta do local
-  for (let i = 0; i < 160; i++) por((rnd() - 0.5) * volta, (rnd() * 2 - 1) * 170, 0.8 + 3.5 * rnd() ** 3);
-  for (let i = 0; i < 14; i++) por((rnd() - 0.5) * volta, -40 - rnd() * 130, 10 + 14 * rnd() ** 2); // blocos grandes
+  for (let i = 0; i < 7000; i++) por((rnd() - 0.5) * volta, -100 + 140 * rnd(), 0.5 + 2 * rnd() ** 3, { longe: true, miuda: true });
+  for (let i = 0; i < 220; i++) por((rnd() - 0.5) * 400, -14 - rnd() * 110, i % 4 ? 1.2 + 2 * rnd() ** 2 : 3 + 4 * rnd() ** 2); // em volta do local
+  for (let i = 0; i < 260; i++) por((rnd() - 0.5) * volta, (rnd() * 2 - 1) * 170, 1.2 + 3.5 * rnd() ** 3);
+  for (let i = 0; i < 24; i++) por((rnd() - 0.5) * volta, -40 - rnd() * 130, 9 + 15 * rnd() ** 2); // blocos grandes
+  for (let i = 0; i < 18; i++) { // paredão: três andares, mais estreito em cima
+    const andar = i < 9 ? 0 : i < 15 ? 1 : 2;
+    por(30 + (rnd() - 0.5) * (22 - 7 * andar), -46 - 8 * rnd(), 10 - 2 * andar + 3 * rnd(), { sobe: 5 * andar });
+  }
   return lista;
 }
 
