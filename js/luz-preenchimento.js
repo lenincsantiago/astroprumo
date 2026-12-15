@@ -1,7 +1,7 @@
 // Luz de preenchimento (o que o Sol não alcança), conforme a altura do Sol em cada lugar (puro).
 // As cores são lineares e já incluem a força da luz. A conta em GLSL está em js/render/luz-preenchimento.js.
 import { bodyOf, semChao } from './bodies.js';
-import { modificadoresDe, orientarTerra } from './missions.js';
+import { orientarTerra } from './missions.js';
 import { direcaoDoSol } from './sombra-rocha.js';
 
 export const CURVA_DIA = [-0.15, 0.2]; // seno da altura do Sol: toda noite e todo dia
@@ -35,7 +35,7 @@ export function luarDaTerra(level) {
 
 // null = a fase fica com a luz de sempre (noturna e espaço profundo).
 export function preenchimentoDe(level) {
-  if (semChao(level) || modificadoresDe(level).includes('noite')) return null;
+  if (semChao(level)) return null;
   const id = bodyOf(level).id, dia = DIA[id] ?? DIA.lua;
   return { diaCeu: dia.ceu, diaChao: dia.chao, noiteCeu: NOITE_CEU, noiteChao: NOITE_CHAO, poeira: id === 'marte' };
 }

@@ -4,11 +4,11 @@ export const DESLIGA = 0.035; // 2° // folga entre os dois limites: não pisca 
 
 // antes: estava acesa. manual: true/false = escolha do jogador; null = automática.
 // moduloAoSol (0..1, só na acoplagem em órbita): lá no alto o que importa é o próprio módulo ter Sol, não o chão.
-export function lanternaLigada(antes, { sol, noite, semChao, manual, moduloAoSol, relevo = 1 }) {
+export function lanternaLigada(antes, { sol, semChao, manual, moduloAoSol, relevo = 1 }) {
   if (manual !== null) return manual;
   if (semChao) return false; // espaço profundo: não há lado escuro de um mundo
   if (moduloAoSol !== undefined) return moduloAoSol < 0.5 ? true : moduloAoSol > 0.8 ? false : antes;
-  if (noite || sol < LIGA || relevo < 0.5) return true; // relevo (0..1): o morro tapando o Sol no lugar
+  if (sol < LIGA || relevo < 0.5) return true; // relevo (0..1): o morro tapando o Sol no lugar
   return sol > DESLIGA && relevo > 0.8 ? false : antes;
 }
 

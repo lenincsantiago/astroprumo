@@ -6,7 +6,7 @@
 // local: lugar real na Lua (graus), que decide onde a Terra fica no céu. terra: face da Terra voltada para a Lua. Só nas fases lunares.
 // data: dia real (ISO) em que o Sol e os planetas são calculados, vistos de Bennu; sem ela vale solLong.
 // solLong: longitude eclíptica do Sol (graus) = a data do céu real (js/ceu.js); a fase 1 usa a de Apollo 11 (20/07/1969).
-// objetivo e modificadores: veja js/missions.js (omitidos = pista, sem modificadores).
+// objetivo: veja js/missions.js (omitido = pista).
 // sol: altura (graus) do Sol na pista e azimute (0 = norte, 90 = leste, o sentido do voo); omitido nas órbitas.
 // wind.amp: aceleração lateral máxima aproximada (m/s²); freq: Hz das rajadas.
 const LIMITES = { vy: 2, vx: 1, tiltDeg: 10 };

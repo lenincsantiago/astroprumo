@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { pontoDaSombra, focoDaSombra, areaDaSombra, forcaDaMancha } from '../sombra-area.js';
 import { terrainHeightAt, platformY } from '../terrain.js';
 import { raioDe, semChao } from '../bodies.js';
-import { modificadoresDe } from '../missions.js';
 import { materialSombra } from './rochas.js';
 
 const Z_PISTA = -20; // m: a área da pista fica um pouco para trás, onde estão a base, o rover e os instrumentos
@@ -36,7 +35,7 @@ export function createSombraModulo(sun) {
       const r = R + platformY(level), a = level.platform.angle;
       const area = areaDaSombra(focoDaSombra(sombra), [r * Math.sin(a), r * Math.cos(a), Z_PISTA]);
       enquadrar(...area.centro, area.meio, sunDir);
-      if (comSombraReal || !visivel || modificadoresDe(level).includes('noite')) return;
+      if (comSombraReal || !visivel) return;
 
       const [px, py, pz] = sombra.p, l = Math.hypot(px, py, pz);
       const th = Math.atan2(px, py), ph = Math.asin(pz / l);

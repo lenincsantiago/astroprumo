@@ -1,4 +1,4 @@
-// Objetivos e modificadores das missões (puro). Cada fase pode declarar em levels.js:
+// Objetivos das missões (puro). Cada fase pode declarar em levels.js:
 //   objetivo: { tipo: 'pista' }                       pés dentro da pista (padrão)
 //             { tipo: 'farol', raio }                 pousar a menos de `raio` m do farol (sem pista)
 //             { tipo: 'descarga', segundos }          pousar na pista e ficar estável `segundos` s; pouso duro perde a carga
@@ -6,14 +6,11 @@
 //             { tipo: 'retorno', segundos, altitude } pousar na pista, recolher a carga em `segundos` s e voltar à órbita acima de `altitude` m
 //             { tipo: 'escuta', segundos, fuga, alturaSegura, altitude }  como o retorno, com contagem para sair do vale
 //             { tipo: 'amostra', segundos }           igual à descarga, para a coleta de amostra em Bennu (toque a poucos cm/s)
-//   modificadores: ['noite']
 export const objetivoDe = (level) => level.objetivo ?? { tipo: 'pista' };
 // Objetivos em que o módulo fica parado `segundos` s depois do toque e um pouso duro perde o que ele leva/coleta.
 // Objetivos de ida e volta: depois da espera no chão, o voo continua até a órbita.
 export const temVolta = (objetivo) => objetivo.tipo === 'retorno' || objetivo.tipo === 'escuta';
 export const temEspera = (objetivo) => objetivo.tipo === 'escuta' || objetivo.tipo === 'descarga' || objetivo.tipo === 'amostra' || objetivo.tipo === 'acoplagem' || objetivo.tipo === 'retorno';
-
-export const modificadoresDe = (level) => level.modificadores ?? [];
 
 // Raio (m) em volta do alvo que vale como pouso: meia-largura da pista, ou o raio do farol.
 export const alvoRaio = (level) => {

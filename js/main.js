@@ -4,7 +4,7 @@ import { createScene } from './render/scene.js';
 import { LEVELS } from './levels.js';
 import { createLander, step, prepararDecolagem, circularSpeed } from './physics.js';
 import { raioDe } from './bodies.js';
-import { localFrame, altitude as altitudeOf, padOffset, isStranded, emOrbita, semVolta } from './orbit.js';
+import { localFrame, altitude as altitudeOf, padOffset, isStranded, emOrbita, semVolta, alturaNaPista } from './orbit.js';
 import { evaluateLanding, computeScore, isOutOfBounds } from './scoring.js';
 import { createGame, safeStorage } from './game-state.js';
 import { TIERS, detectTier, prefersReducedMotion } from './render/quality.js';
@@ -19,7 +19,7 @@ import { textoResultado } from './ui/resultado.js';
 import { objetivoDe, temEspera, temVolta } from './missions.js';
 import { criarFuga, passoFuga, avisoMuralha, estaloEm, cenaDoGelo } from './som-oceano.js';
 import { avisoOlimpo } from './marte.js';
-import { platformY, wrapAngle } from './terrain.js';
+import { wrapAngle } from './terrain.js';
 import { checarAcoplagem, acoplar, relativo, assistente } from './docking.js';
 
 export const FIXED_DT = 1 / 120;
@@ -115,7 +115,7 @@ function startLevel() {
 }
 
 function showPreview(index = 0) { // pano de fundo do menu (fase 1) e do briefing (a missão): módulo parado
-  unloading = null; subida = null;
+  unloading = null; subida = null; fuga = null; motivoFim = null;
   level = LEVELS[index];
   state = createLander(level);
   resolved = false;
@@ -186,7 +186,7 @@ function onNav(passo) {
 }
 function onConfirm() { const b = botoesDaTela(); if (b.includes(document.activeElement)) { audio.unlock(); document.activeElement.click(); } }
 function onBack() { if (screens.open) togglePause(); } // continua a partida pausada ou volta ao menu
-const input = createInput({ onPause: togglePause, onRestart: restartIfPlaying, onMute: toggleMute, onLanterna: toggleLanterna, onNav, onConfirm, onBack }, touchEl);
+const input = createInput({ onPause: togglePause, onRestart: restartIfPlaying, onMute: toggleMute, onLanterna: toggleLanterna, onNav, onConfirm, onBack, emMenu: () => screens.open }, touchEl);
 // Clique de mouse não deve deixar o foco no botão: senão Espaço (motor) acionaria o botão.
 const onClick = (fn) => (e) => { fn(); if (e.detail > 0) e.currentTarget.blur(); };
 pauseBtn.addEventListener('click', onClick(togglePause));
@@ -259,7 +259,7 @@ function avisoDeRelevo(dt, vt, alt) {
   if ((level.terrain.vale || level.terrain.vulcao) && game.phase === 'playing' && state.status === 'flying' && !subida && !resolved) {
     const theta = Math.atan2(state.x, state.y);
     d = level.terrain.vulcao ? avisoOlimpo(level, theta, vt, Math.hypot(state.x, state.y) - raioDe(level))
-      : avisoMuralha(raioDe(level) * wrapAngle(theta - level.platform.angle), vt, alt - platformY(level));
+      : avisoMuralha(raioDe(level) * wrapAngle(theta - level.platform.angle), vt, alturaNaPista(state, level));
   }
   if (d === null) { avisando = false; return null; }
   const texto = (level.terrain.vulcao ? T.hud.vulcao : T.hud.muralha)(d);
@@ -271,7 +271,7 @@ function avisoDeRelevo(dt, vt, alt) {
 
 // O gelo acordado: tremor, alarme e a contagem até o módulo passar das muralhas.
 function andarFuga(dt) {
-  const antes = Math.ceil(fuga.restante), r = passoFuga(fuga, dt, altitudeOf(state, level) - platformY(level));
+  const antes = Math.ceil(fuga.restante), r = passoFuga(fuga, dt, alturaNaPista(state, level));
   if (r === 'saiu') { announce(T.anuncios.saiu(level.objetivo.altitude, velocidadeDeOrbita())); audio.ping(); return; }
   if (r === 'rompeu') { view.tremor(2.5); state.status = 'touched'; resolveLanding({ outcome: 'crash', reasons: ['vale_rompeu'] }); return; }
   fuga.relogio -= dt;

@@ -3,7 +3,7 @@ import { gravityAt } from '../physics.js';
 import { raioDe, bodyOf, semChao } from '../bodies.js';
 import { terrainHeightAt, groundRadius } from '../terrain.js';
 import { localFrame, altitude as altitudeOf } from '../orbit.js';
-import { modificadoresDe, orientarTerra, orientarJupiter } from '../missions.js';
+import { orientarTerra, orientarJupiter } from '../missions.js';
 import { alvoEstado } from '../docking.js';
 import { createEstacao } from './estacao.js';
 import { createDeposito } from './deposito.js';
@@ -155,10 +155,8 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       sky.setSol(sunDir, corpo.solGraus);
       // Céu real girado pelo eixo do corpo; Marte tem céu próprio (js/render/ceu-marte.js).
       sky.setCeu(orientarCeu(lv)); sky.setMundo(lv);
-      const noite = modificadoresDe(lv).includes('noite');
-      // noite: sem Sol, só uma luz fraca de fundo (Terra/estrelas), para a Lua não sumir do céu; o resto é lanterna e farol
       sun.intensity = sunBase;
-      sun.visible = !noite; hemi.intensity = noite ? 0.3 : 0.7;
+      hemi.intensity = 0.7;
       if (moon) { scene.remove(moon); disposeGroup(moon); moon = null; }
       currentLevel = lv;
       obra = construir(lv);
@@ -276,7 +274,7 @@ export async function createScene(canvas, level, tierKey, { reducedMotion = fals
       const moduloAoSol = al && !semChao(lv) ? solNoPonto([state.x, state.y, 0], sunDir.toArray(), raioDe(lv)) : undefined;
       // perto do chão, um morro na frente do Sol também escurece o lugar
       const relevo = !al && !semChao(lv) && sol > 0 && altitude < 60 ? solSobreOChao(lv, fr.theta) : 1;
-      acesa = lanternaLigada(acesa, { sol, noite: modificadoresDe(lv).includes('noite'), semChao: semChao(lv), manual, moduloAoSol, relevo });
+      acesa = lanternaLigada(acesa, { sol, semChao: semChao(lv), manual, moduloAoSol, relevo });
       const alvoExp = lv.sol && !semChao(lv) ? exposicaoDe(sol) : 1; // órbitas: como antes
       exposicao = exposicao === null ? alvoExp : exposicao + (alvoExp - exposicao) * Math.min(1, frameDt * 1.5);
       renderer.toneMappingExposure = exposicao;

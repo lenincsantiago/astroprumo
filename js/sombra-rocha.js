@@ -1,6 +1,5 @@
 // Direção do Sol em cada fase e a forma da sombra desenhada das rochas (puro).
 import { wrapAngle } from './terrain.js';
-import { modificadoresDe } from './missions.js';
 
 // Direção do Sol no mundo. Com `level.sol`: a altura e o azimute reais do lugar, medidos na pista. Sem ele (órbitas):
 // o Sol mais perto da pista que da partida (45% do caminho).
@@ -17,7 +16,6 @@ export function direcaoDoSol(level) {
 
 // O mesmo Sol no referencial da pista (x = ao longo do voo, y = para cima); null na fase noturna.
 export function solDaPista(level) {
-  if (modificadoresDe(level).includes('noite')) return null;
   const [x, y, z] = direcaoDoSol(level), c = Math.cos(level.platform.angle), s = Math.sin(level.platform.angle);
   return [x * c - y * s, x * s + y * c, z];
 }

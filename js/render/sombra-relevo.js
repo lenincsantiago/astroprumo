@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { solNoRelevo, suavizarColuna, orcamentoDoQuadro } from '../sombra-relevo.js';
 import { direcaoDoSol } from '../sombra-rocha.js';
-import { modificadoresDe } from '../missions.js';
 import { wrapAngle } from '../terrain.js';
 import { raioDe } from '../bodies.js';
 
@@ -23,7 +22,7 @@ if (instalado) {
 // geo = malha do chão (colunas us ao longo do voo, linhas zs); material = o dela. null se a fase não tem Sol.
 export function createSombraRelevo(level, geo, us, zs, material) {
   if (new URLSearchParams(globalThis.location?.search ?? '').has('semsombrarelevo')) return null; // só diagnóstico (tools/medir-quadros.mjs)
-  if (!instalado || modificadoresDe(level).includes('noite')) return null;
+  if (!instalado) return null;
   const R = raioDe(level), volta = 2 * Math.PI * R, cols = us.length, linhas = zs.length;
   const p = geo.attributes.position.array, sol = direcaoDoSol(level);
   const alturas = new Float32Array(cols * linhas);

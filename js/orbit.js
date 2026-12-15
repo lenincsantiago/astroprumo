@@ -1,5 +1,5 @@
 // Referencial local da Lua: converte o estado (x, y centrado na Lua) em "para cima / tangente / altitude".
-import { groundRadius, wrapAngle } from './terrain.js';
+import { groundRadius, platformY, wrapAngle } from './terrain.js';
 import { raioDe, densidade, bodyOf, velocidadeCircular } from './bodies.js';
 import { feetPositions, PHYS, gravityAt, moduloDe } from './physics.js';
 
@@ -23,6 +23,9 @@ export function altitude(s, level) {
   for (const f of feetPositions(s)) alt = Math.min(alt, Math.hypot(f.x, f.y) - groundRadius(level, Math.atan2(f.x, f.y)));
   return Math.max(0, alt);
 }
+
+// Metros do pé mais baixo acima da pista (não do chão logo abaixo): passar sobre uma muralha não muda a conta.
+export const alturaNaPista = (s, level) => Math.min(...feetPositions(s).map((f) => Math.hypot(f.x, f.y))) - raioDe(level) - platformY(level);
 
 // Metros ao longo da superfície do centro da pista até o módulo (com sinal; + = à frente no sentido da órbita).
 export const padOffset = (s, level) => raioDe(level) * wrapAngle(Math.atan2(s.x, s.y) - level.platform.angle);

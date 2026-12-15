@@ -1,8 +1,9 @@
 // Gamepad opcional (API Gamepad): analógico esquerdo ou direcional gira; gatilho direito ou A acelera; Start pausa.
 const DEAD = 0.2;
 
-export function createGamepad({ onPause, onNav, onConfirm, onBack }) {
+export function createGamepad({ onPause, onNav, onConfirm, onBack, emMenu }) {
   let startWasDown = false;
+  let aDoMenu = false; // A apertado num menu não acelera até ser solto
   let antes = { passo: 0, a: false, b: false }; // menus: age só quando o botão acaba de ser apertado
 
   return {
@@ -15,8 +16,9 @@ export function createGamepad({ onPause, onNav, onConfirm, onBack }) {
       const axis = p.axes[0] ?? 0;
       const dpad = (p.buttons[15]?.pressed ? 1 : 0) - (p.buttons[14]?.pressed ? 1 : 0);
       const rotate = dpad || (Math.abs(axis) > DEAD ? axis : 0);
+      aDoMenu = !!p.buttons[0]?.pressed && (aDoMenu || !!emMenu?.());
       const trigger = p.buttons[7]?.value ?? 0;
-      const throttle = Math.max(trigger, p.buttons[0]?.pressed ? 1 : 0);
+      const throttle = Math.max(trigger, p.buttons[0]?.pressed && !aDoMenu ? 1 : 0);
 
       const start = !!p.buttons[9]?.pressed;
       if (start && !startWasDown) onPause?.();
