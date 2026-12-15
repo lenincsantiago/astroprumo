@@ -1,5 +1,7 @@
 # Astroprumo
 
+**pt-BR** · [English below](#english)
+
 Jogo 3D de pilotagem espacial que roda no navegador, no computador e no celular. Você pilota um módulo em **9 missões com física real**: pousa na Lua, em Marte, em Europa e num asteroide, e se encontra e acopla com uma estação e um depósito de combustível em movimento.
 
 > **Versão 0.13.0-beta.** O jogo está em **beta e em desenvolvimento ativo**: pode ter erros, e as missões, os gráficos e os controles ainda mudam. Se achar um problema, abra uma *issue*.
@@ -133,3 +135,140 @@ O projeto começou em 25/11/2026 e já passou de 100 alterações em poucas sema
 - **0.11.0-beta (07/12/2026):** o mapa é montado em fatias (a tela não congela mais ao carregar); Io, Ganimedes e Calisto no céu de Europa; luar da Terra no lado escuro da Lua e Terra com fases; planetas reais no céu de Bennu (posições de 20/10/2020); Via Láctea sem riscos.
 - **0.10.0-beta (07/12/2026):** céu real em todas as missões (83 mil estrelas do catálogo HYG e a Via Láctea da ESO, nítidas), céu de Marte com Fobos, Deimos e a Terra, e a versão beta na tela inicial.
 
+
+---
+
+## English
+
+A 3D space-piloting game that runs in the browser, on desktop and mobile. You fly a lander through **9 missions with real physics**: land on the Moon, Mars, Europa and an asteroid, and rendezvous and dock with a moving station and a fuel depot.
+
+> **Version 0.13.0-beta.** The game is in **beta and under active development**: it may have bugs, and the missions, graphics and controls are still changing. If you find a problem, open an *issue*.
+
+**Play here:** https://lenincsantiago.github.io/astroprumo/ (also at https://alert-ivory-pony-34.hostingersite.com/)
+
+![The lander approaching the Base Prumo runway on the Moon](imagens/01-lua-base.jpg)
+
+<table>
+  <tr>
+    <td><img src="imagens/06-noite-lanterna.jpg" alt="The flashlight on the ground and the beacon in the night mission, with the lander almost invisible in the dark"><br><sub>Night rescue: the flashlight and the beacon</sub></td>
+    <td><img src="imagens/07-cratera-tycho.jpg" alt="Descent into Tycho crater, with the rover, the wreckage and the rocks"><br><sub>Tycho crater: rover, wreckage and rocks</sub></td>
+  </tr>
+  <tr>
+    <td><img src="imagens/02-marte-olimpo.jpg" alt="Lander on the runway at the summit of Olympus Mons on Mars, with the summit craters in the background"><br><sub>Mars: the summit of Olympus Mons</sub></td>
+    <td><img src="imagens/08-europa-som-do-oceano.jpg" alt="Lander in an ice valley on Europa, with the instrument planted in the ice, the blue crack opening and Jupiter in the sky"><br><sub>Europa, "The Sound of the Ocean": the crack opens and it's time to run</sub></td>
+  </tr>
+  <tr>
+    <td><img src="imagens/04-acoplagem-estacao.jpg" alt="Approach to the door of Prumo Station, in orbit around the Moon"><br><sub>Docking with the station in lunar orbit</sub></td>
+    <td><img src="imagens/05-espaco-deposito.jpg" alt="Approach to the fuel depot in deep space"><br><sub>Depot spinning in deep space</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="imagens/09-bennu-nightingale.jpg" alt="Lander over the sampling site on Bennu, with dark rubble ground and boulders"><br><sub>Bennu, Nightingale site: dark rubble ground and boulders</sub></td>
+  </tr>
+</table>
+
+## The missions
+
+| Mission | World | Objective |
+| --- | --- | --- |
+| 1 | Moon | Qualification landing on the Base Prumo runway (the tutorial) |
+| 2 | Moon | Resupply the base from orbit: the cargo is fragile |
+| 3 | Moon | Night rescue: you start in daylight, cross the terminator and find, in the dark, the beacon of a crashed lander |
+| 4 | Moon | Rover with instruments at the bottom of Tycho crater |
+| 5 | Europa | "The Sound of the Ocean": land in an ice valley, listen to the ocean and run when the crack opens |
+| 6 | Mars | Olympus Mons: land on the summit, collect young lava and return to orbit (g = 3.71 m/s²) |
+| 7 | Bennu (asteroid) | Touch-and-go sample collection, below 0.1 m/s |
+| 8 | Moon | Rendezvous and docking with Prumo Station, in orbit |
+| 9 | Deep space | Docking with a spinning fuel depot |
+
+All missions are unlocked from the start, and there are no lives: you can repeat each one as many times as you like.
+
+When the lander enters shadow, a flashlight turns on by itself and lights the ground ahead and to the sides. During docking it becomes a beacon at the tip of the lander, and position lights mark the lander and the target.
+
+## Real physics
+
+- Newtonian gravity, `g = GM/r²`, with each world's **real gravity**: Moon 1.62, Mars 3.71, Europa 1.31 and Bennu 0.00006 m/s².
+- Real orbits: accelerating forward raises the orbit and you fall behind.
+- Air drag on Mars and dust wind.
+- Light and shadow: the Sun has the real elevation for each place (3° at the Moon's south pole, 11° at Tranquility, as in the Apollo landings), the planet blocks the Sun on the night side, the terrain casts shadows on the ground and the rock shadows follow the Sun. Up high, the lander stays in sunlight after night falls on the ground.
+- Translation thrusters (RCS) with their own tank and docking rules based on the real ones: approach up to 0.10 m/s, lateral up to 0.05 m/s, alignment within 5°.
+- Docking assistant: hold `I` (on mobile, tap the **Auto** button) and it flies the lander along the green line to the door, never exceeding the safe speed.
+- The Moon and Europa (2 km radius) and Mars (6 km) are scaled down, because real orbital speeds don't fit in a game. Bennu uses real size and gravity.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| `←` `→` or `A` `D` | rotate the lander |
+| `Space`, `↑` or `W` | fire the engine |
+| `I` `K` `J` `L` | translation thrusters (RCS): forward, back, left, right (during docking, hold `I`) |
+| `P` or `Esc` | pause |
+| `R` | restart the level |
+| `M` | turn sound on or off |
+| `F` | turn the flashlight on or off |
+| Touch | on-screen buttons (during docking, RCS arrows and the assistant's Auto button) |
+| Gamepad | left stick rotates, trigger fires the engine, right stick controls the RCS; in menus, D-pad moves, `A` confirms and `B` goes back |
+
+## Technology
+
+HTML5, CSS3 and plain JavaScript (ES modules), with [three.js](https://threejs.org/). No framework and no build step. Sounds generated by code (Web Audio). Progress is saved in the browser.
+
+## Graphics quality
+
+The game picks the quality by itself based on the device. To force it, add `?q=low`, `?q=medium` or `?q=high` to the address. The glow around lights and the flame only exists on high.
+
+## Run on your computer
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000/> in your browser.
+
+## Credits and 3D model license
+
+The 3D models of the lunar lander, the habitats, the dome, the solar panels and the base antenna, the rover and the wreckage in Tycho crater, the station (mission 8), the fuel depot (mission 9), the beacon (mission 3), the sampling drill (mission 6), and some of the Moon rocks (`assets/modelos/`, except `SM_RochaC` to `SM_RochaF`) were generated with Tripo, on the free plan. They are here for demonstration only, not for commercial use, and are not part of any code license of this project. Use follows Tripo's terms: https://www.tripo3d.ai/terms
+
+This project's code is under the MIT license (`LICENSE` file). The 3D models in `assets/modelos/` are outside it.
+
+Four of the rocks are the models *Moon Rock 01, 02, 05 and 06*, from Poly Haven (https://polyhaven.com/models/nature), in the public domain (CC0), simplified and grayed: `assets/modelos/SM_RochaC` to `SM_RochaF`.
+
+The crack that opens in mission 5 (`assets/modelos/SM_Fenda.bin`) uses pieces of the model *Bomb Crack Ground Line (Free)* (https://sketchfab.com/3d-models/bomb-crack-ground-line-free-5e906b5785004affae6b5c53c58d736a), by paulyang, CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/). Changes: the static slab and the textures were removed, the model was rotated, reduced and converted, and the original motion was replaced by falls computed with Europa's gravity. This file is outside the MIT license. The geysers are made by code.
+
+The listening instrument in mission 5 (`assets/modelos/SM_Sismografo`) was generated by AI in Tripo, from text, and reduced for the game. The same applies to it as to the other Tripo models.
+
+Mars' ground uses the textures *Red Laterite Soil Stones* (https://polyhaven.com/a/red_laterite_soil_stones) and *Dirt Aerial 03* (https://polyhaven.com/a/dirt_aerial_03), from Poly Haven, in the public domain (CC0): `assets/texturas/marte_*.jpg`. In the game the color is lightened toward Mars orange.
+
+Mars' color seen from afar comes from the color mosaic *Viking MDIM 2.1* (https://commons.wikimedia.org/wiki/File:Mars_Viking_MDIM21_ClrMosaic_1km.jpg), by NASA / JPL / USGS, in the public domain, reduced to 1920×960: `assets/texturas/marte_nasa.jpg`. The image source does not endorse this game.
+
+Mars' cliffs and dunes use the textures *Rock Face* (https://polyhaven.com/a/rock_face) and the ripples of *Sand 03* (https://polyhaven.com/a/sand_03), from Poly Haven, in the public domain (CC0): `assets/texturas/marte_rocha_*.jpg` (rock_face) and `marte_duna_nor_gl.jpg` (sand_03). The Mars rocks are the same models as the Moon's, tinted.
+
+Bennu's ground uses the texture *Gray Rocks* (https://polyhaven.com/a/gray_rocks), and the light veins in some rocks use *Dark Rock* (https://polyhaven.com/a/dark_rock), both from Poly Haven, in the public domain (CC0): `assets/texturas/bennu_diff.jpg`, `bennu_nor_gl.jpg` and `bennu_rocha.jpg`. In the game the asteroid is much brighter than the real one (about 4% albedo), as in NASA's processed photos, to show the details.
+
+The sky uses real stars from the *HYG v4.1* catalog (https://www.astronexus.com/projects/hyg), by David Nash, CC BY-SA 4.0 license: the 5,070 stars of brightness up to 6.0, in `assets/ceu/estrelas.json` (only position, brightness and color, reorganized). The Milky Way is the panorama *The Milky Way panorama* (eso0932a, https://www.eso.org/public/images/eso0932a/), by ESO / S. Brunier, CC BY 4.0 license, reduced to 4096×2048: `assets/ceu/via-lactea.jpg`. The sources do not endorse this game.
+
+The landing pads use the textures *Hangar Concrete Floor* (https://polyhaven.com/a/hangar_concrete_floor), *Metal Plate 02* (https://polyhaven.com/a/metal_plate_02) and *Blue Metal Plate* (https://polyhaven.com/a/blue_metal_plate), from Poly Haven, in the public domain (CC0): `assets/texturas/pista_lua_*.jpg`, `pista_marte_*.jpg` and `pista_europa_*.jpg`. The color images were lightened.
+
+Olympus Mons' lavas use the texture *Dark Rock* (https://polyhaven.com/a/dark_rock), and the second photo of the Moon's ground, at large scale, uses *Rock Boulder Dry* (https://polyhaven.com/a/rock_boulder_dry), both from Poly Haven, in the public domain (CC0): `assets/texturas/marte_lava_*.jpg` and `assets/texturas/lua_longe_*.jpg`. Europa's ice chips reuse the ground ice textures.
+
+Europa's ice uses the textures *Snow 02* (https://polyhaven.com/a/snow_02), from Poly Haven, and *Ice 002* and *Ice 004* (https://ambientcg.com/view?id=Ice004), from ambientCG, all in the public domain (CC0): `assets/texturas/europa_*.jpg`. From the photos only the pattern and relief (snow and cracks) are used; the color, the reddish bands and the ice blocks are made by code.
+
+The rover's tire track in Tycho crater comes from the texture *Moon Track 03*, from Poly Haven (https://polyhaven.com/a/moon_track_03), in the public domain (CC0): `assets/texturas/lua_trilha.jpg`.
+
+The Moon's ground uses the texture *Moon 02*, from Poly Haven (https://polyhaven.com/a/moon_02), in the public domain (CC0): `assets/texturas/`. In the game the color is pulled toward gray.
+
+The light and dark patches seen from afar come from the LRO probe's color map, in the *CGI Moon Kit* of NASA's Scientific Visualization Studio (https://svs.gsfc.nasa.gov/4720): `assets/texturas/lua_nasa.jpg`. NASA is the image source and does not endorse this game.
+
+The Earth image (`assets/terra.jpg`) is from NASA Earth Observatory, *Blue Marble: Next Generation*, reduced to 2048×1024 with the oceans lightened. Source: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg
+
+The Jupiter map (`assets/jupiter.jpg`) is the cylindrical mosaic *Cassini's Best Maps of Jupiter* (PIA07782), by NASA / JPL / Space Science Institute, in the public domain, cropped at the poles and reduced to 2048×1024. Source: https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/ . NASA is the image source and does not endorse this game.
+
+Europa's look from afar comes from the global mosaic *Europa Voyager-Galileo SSI* (https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg), by the U.S. Geological Survey / Planetary Data System, in the public domain, 1024×512: `assets/texturas/europa_nasa.jpg`. Only its brightness is used. The image source does not endorse this game.
+
+## Versions
+
+The project started on Nov 25, 2026 and has passed 100 changes in a few weeks (as of Dec 8, 2026). While in beta, the version is `0.N.0-beta`, where **N goes up about every 10 changes** (v0.10.0-beta = 105 changes). Version 1.0 arrives when the game leaves beta. The number appears on the game's start screen.
+
+- **0.13.0-beta (Dec 8, 2026):** in mission 5, the crack now opens in ice chunks, with a blue gap and three water jets that freeze and fall with Europa's gravity.
+- **0.12.0-beta (Dec 7, 2026):** realistic, bright Bennu (rubble ground, Nightingale crater, cliff wall and thousands of rocks); Europa with cracked ice, 3D chips, a wall of blocks and a true-size sky; real Mars colors; the Moon's sky as the eye sees it.
+- **0.11.0-beta (Dec 7, 2026):** the map is built in slices (the screen no longer freezes while loading); Io, Ganymede and Callisto in Europa's sky; earthshine on the Moon's dark side and Earth with phases; real planets in Bennu's sky (positions of Oct 20, 2020); Milky Way without streaks.
+- **0.10.0-beta (Dec 7, 2026):** real sky in all missions (83 thousand stars from the HYG catalog and ESO's sharp Milky Way), Mars' sky with Phobos, Deimos and Earth, and the beta version on the start screen.
